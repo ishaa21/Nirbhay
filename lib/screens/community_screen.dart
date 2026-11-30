@@ -28,6 +28,7 @@ class _SafetyReportMarkerData {
   final double riskScore;
   final Color color;
   final IconData icon;
+  final int confirmationsCount;
   final SafetyHotspotModel? hotspot;
   final CommunityPost? post;
 
@@ -44,9 +45,102 @@ class _SafetyReportMarkerData {
     required this.riskScore,
     required this.color,
     required this.icon,
+    this.confirmationsCount = 0,
     this.hotspot,
     this.post,
   });
+
+  _SafetyReportMarkerData copyWith({
+    HotspotRiskLevel? riskLevel,
+    double? riskScore,
+    Color? color,
+    int? confirmationsCount,
+  }) {
+    return _SafetyReportMarkerData(
+      id: id,
+      latitude: latitude,
+      longitude: longitude,
+      category: category,
+      title: title,
+      description: description,
+      locationName: locationName,
+      createdAt: createdAt,
+      riskLevel: riskLevel ?? this.riskLevel,
+      riskScore: riskScore ?? this.riskScore,
+      color: color ?? this.color,
+      icon: icon,
+      confirmationsCount: confirmationsCount ?? this.confirmationsCount,
+      hotspot: hotspot,
+      post: post,
+    );
+  }
+}
+
+/// Pure calculation utilities and named constants for Phase 2 Heatmap Density
+class HeatmapDensityCalculator {
+  // Phase 2: Heatmap Density Named Constants
+  // Report score = 1 + 0.25 x confirmations, with maximum 2.0.
+  static const double confirmationWeight = 0.25;
+  static const double maxReportScore = 2.0;
+
+  // Real Haversine density radius R = 250 m
+  static const double heatmapRadiusMeters = 250.0;
+
+  // Fixed score thresholds (never normalised by dataset maximum)
+  // Score below 2: Green (Low). 2 to below 4: Yellow (Moderate). 4 to below 7: Orange (Elevated). 7 or more: Red (High).
+  static const double thresholdGreenMax = 2.0;
+  static const double thresholdYellowMax = 4.0;
+  static const double thresholdOrangeMax = 7.0;
+
+  static const Color colorLowGreen = Color(0xFF00E676);
+  static const Color colorModerateYellow = Color(0xFFFFD600);
+  static const Color colorElevatedOrange = Color(0xFFFF9100);
+  static const Color colorHighRed = Color(0xFFE53935);
+
+  /// Computes individual report score = 1 + 0.25 * confirmations (max 2.0).
+  static double computeReportScore(int confirmations) {
+    final conf = math.max(0, confirmations);
+    return (1.0 + conf * confirmationWeight).clamp(1.0, maxReportScore);
+  }
+
+  /// Maps density score to fixed HotspotRiskLevel
+  static HotspotRiskLevel getRiskLevelForDensity(double score) {
+    if (score < thresholdGreenMax) return HotspotRiskLevel.green;
+    if (score < thresholdYellowMax) return HotspotRiskLevel.yellow;
+    if (score < thresholdOrangeMax) return HotspotRiskLevel.orange;
+    return HotspotRiskLevel.red;
+  }
+
+  /// Maps risk level to its fixed color
+  static Color getColorForRiskLevel(HotspotRiskLevel level) {
+    switch (level) {
+      case HotspotRiskLevel.green:
+        return colorLowGreen;
+      case HotspotRiskLevel.yellow:
+        return colorModerateYellow;
+      case HotspotRiskLevel.orange:
+        return colorElevatedOrange;
+      case HotspotRiskLevel.red:
+        return colorHighRed;
+    }
+  }
+
+  /// Calculates point density score = sum of scores of all reports within radius R (250m)
+  static double computePointDensity({
+    required LatLng targetPoint,
+    required List<({LatLng point, int confirmations})> reports,
+    double radiusMeters = heatmapRadiusMeters,
+  }) {
+    const distanceCalc = Distance();
+    double densityScore = 0.0;
+    for (final report in reports) {
+      final dist = distanceCalc.as(LengthUnit.Meter, targetPoint, report.point);
+      if (dist <= radiusMeters) {
+        densityScore += computeReportScore(report.confirmations);
+      }
+    }
+    return densityScore;
+  }
 }
 
 class CommunityScreen extends StatefulWidget {
@@ -68,6 +162,25 @@ class _CommunityScreenState extends State<CommunityScreen>
   static const Color _onSurfaceVariant = Color(0xFF4E4449);
   static const Color _cardBorder = Color(0x1A301427);
   static const Color _border = Color(0xFFD1C3C9);
+
+  // ── Phase 2: Heatmap Density Named Constants & Helpers (forwarded from HeatmapDensityCalculator) ─
+  static const double heatmapRadiusMeters =
+      HeatmapDensityCalculator.heatmapRadiusMeters;
+  static const Color colorLowGreen = HeatmapDensityCalculator.colorLowGreen;
+  static const Color colorModerateYellow =
+      HeatmapDensityCalculator.colorModerateYellow;
+  static const Color colorElevatedOrange =
+      HeatmapDensityCalculator.colorElevatedOrange;
+  static const Color colorHighRed = HeatmapDensityCalculator.colorHighRed;
+
+  static double computeReportScore(int confirmations) =>
+      HeatmapDensityCalculator.computeReportScore(confirmations);
+
+  static HotspotRiskLevel getRiskLevelForDensity(double score) =>
+      HeatmapDensityCalculator.getRiskLevelForDensity(score);
+
+  static Color getColorForRiskLevel(HotspotRiskLevel level) =>
+      HeatmapDensityCalculator.getColorForRiskLevel(level);
 
   // ── State variables ─────────────────────────────────────────────────────────
   final ScrollController _scrollController = ScrollController();
@@ -246,6 +359,9 @@ class _CommunityScreenState extends State<CommunityScreen>
     final newCount = newUpvoted
         ? oldCount + 1
         : (oldCount > 0 ? oldCount - 1 : 0);
+    final newConfCount = newUpvoted
+        ? post.confirmationsCount + 1
+        : (post.confirmationsCount > 0 ? post.confirmationsCount - 1 : 0);
 
     // Optimistic UI update
     setState(() {
@@ -254,6 +370,7 @@ class _CommunityScreenState extends State<CommunityScreen>
         _posts[index] = post.copyWith(
           hasUpvoted: newUpvoted,
           upvotesCount: newCount,
+          confirmationsCount: newConfCount,
         );
       }
     });
@@ -269,6 +386,7 @@ class _CommunityScreenState extends State<CommunityScreen>
           _posts[index] = post.copyWith(
             hasUpvoted: oldUpvoted,
             upvotesCount: oldCount,
+            confirmationsCount: post.confirmationsCount,
           );
         }
       });
@@ -280,9 +398,14 @@ class _CommunityScreenState extends State<CommunityScreen>
       setState(() {
         final index = _posts.indexWhere((p) => p.id == post.id);
         if (index != -1) {
+          final serverConf =
+              res['confirmationsCount'] as int? ??
+              res['upvotesCount'] as int? ??
+              newCount;
           _posts[index] = _posts[index].copyWith(
             hasUpvoted: res['upvoted'] as bool? ?? newUpvoted,
             upvotesCount: res['upvotesCount'] as int? ?? newCount,
+            confirmationsCount: serverConf,
           );
         }
       });
@@ -413,14 +536,11 @@ class _CommunityScreenState extends State<CommunityScreen>
   }
 
   SafetyHotspotModel _createHotspotForReport(_SafetyReportMarkerData report) {
-    if (report.hotspot != null && report.hotspot!.reports.length <= 1) {
-      return report.hotspot!;
-    }
     return SafetyHotspotModel(
       id: report.id.startsWith('hotspot_') ? report.id : 'hotspot_${report.id}',
       latitude: report.latitude,
       longitude: report.longitude,
-      radiusMeters: 180,
+      radiusMeters: heatmapRadiusMeters,
       riskScore: report.riskScore,
       riskLevel: report.riskLevel,
       primaryCategory: report.category,
@@ -433,7 +553,7 @@ class _CommunityScreenState extends State<CommunityScreen>
           HotspotVerificationStatus.communityReported,
       locationName: report.locationName,
       summary: report.title,
-      confirmationsCount: report.hotspot?.confirmationsCount ?? 0,
+      confirmationsCount: report.confirmationsCount,
       disputesCount: report.hotspot?.disputesCount ?? 0,
       reports: [
         HotspotReportItem(
@@ -445,8 +565,8 @@ class _CommunityScreenState extends State<CommunityScreen>
           latitude: report.latitude,
           longitude: report.longitude,
           createdAt: report.createdAt,
-          upvotesCount: report.post?.upvotesCount ?? 0,
-          confirmationsCount: report.hotspot?.confirmationsCount ?? 0,
+          upvotesCount: report.post?.upvotesCount ?? report.confirmationsCount,
+          confirmationsCount: report.confirmationsCount,
           authorFullName: report.post?.authorName ?? 'Community Member',
         ),
       ],
@@ -479,6 +599,7 @@ class _CommunityScreenState extends State<CommunityScreen>
             riskScore: hotspot.riskScore,
             color: hotspot.color,
             icon: catExt.icon,
+            confirmationsCount: r.confirmationsCount,
             hotspot: hotspot,
           );
         }
@@ -498,6 +619,7 @@ class _CommunityScreenState extends State<CommunityScreen>
           riskScore: hotspot.riskScore,
           color: hotspot.color,
           icon: catExt.icon,
+          confirmationsCount: hotspot.confirmationsCount,
           hotspot: hotspot,
         );
       }
@@ -507,6 +629,7 @@ class _CommunityScreenState extends State<CommunityScreen>
     for (final post in _posts) {
       if (post.latitude == null || post.longitude == null) continue;
       final postId = post.id;
+      final confCount = post.confirmationsCount;
       if (reportMap.containsKey(postId)) {
         final existing = reportMap[postId]!;
         // Maintain exact stored coordinates from post and attach post object
@@ -525,23 +648,11 @@ class _CommunityScreenState extends State<CommunityScreen>
           riskScore: existing.riskScore,
           color: existing.color,
           icon: post.category.icon,
+          confirmationsCount: confCount,
           hotspot: existing.hotspot,
           post: post,
         );
       } else {
-        final isElevatedCat =
-            post.category == CommunityCategory.harassment ||
-            post.category == CommunityCategory.unsafeArea ||
-            post.category == CommunityCategory.theft;
-        final riskLevel = isElevatedCat
-            ? HotspotRiskLevel.orange
-            : HotspotRiskLevel.yellow;
-        final riskScore = isElevatedCat ? 2.0 : 1.0;
-        final color = riskLevel == HotspotRiskLevel.red
-            ? const Color(0xFFE53935)
-            : (riskLevel == HotspotRiskLevel.orange
-                  ? const Color(0xFFFB8C00)
-                  : const Color(0xFFFDD835));
         reportMap[postId] = _SafetyReportMarkerData(
           id: postId,
           latitude: post.latitude!,
@@ -551,10 +662,11 @@ class _CommunityScreenState extends State<CommunityScreen>
           description: post.description,
           locationName: post.locationName ?? 'Report Location',
           createdAt: post.createdAt,
-          riskLevel: riskLevel,
-          riskScore: riskScore,
-          color: color,
+          riskLevel: HotspotRiskLevel.green,
+          riskScore: computeReportScore(confCount),
+          color: colorLowGreen,
           icon: post.category.icon,
+          confirmationsCount: confCount,
           post: post,
         );
       }
@@ -570,7 +682,38 @@ class _CommunityScreenState extends State<CommunityScreen>
           )
           .toList();
     }
-    return list;
+
+    // Phase 2: Compute real density score for each report point = sum of scores within R = 250m
+    const distanceCalc = Distance();
+    final List<_SafetyReportMarkerData> scoredList = [];
+
+    for (int i = 0; i < list.length; i++) {
+      final target = list[i];
+      final targetPoint = LatLng(target.latitude, target.longitude);
+      double densityScore = 0.0;
+
+      for (int j = 0; j < list.length; j++) {
+        final other = list[j];
+        final otherPoint = LatLng(other.latitude, other.longitude);
+        final dist = distanceCalc.as(LengthUnit.Meter, targetPoint, otherPoint);
+        if (dist <= heatmapRadiusMeters) {
+          densityScore += computeReportScore(other.confirmationsCount);
+        }
+      }
+
+      final level = getRiskLevelForDensity(densityScore);
+      final color = getColorForRiskLevel(level);
+
+      scoredList.add(
+        target.copyWith(
+          riskScore: densityScore,
+          riskLevel: level,
+          color: color,
+        ),
+      );
+    }
+
+    return scoredList;
   }
 
   /// Provides individual SafetyHotspotModel points using their exact coordinates
@@ -1507,13 +1650,10 @@ class _CommunityScreenState extends State<CommunityScreen>
 
   Widget _buildHeatmapLegendCard() {
     final effective = _getEffectiveHotspots();
-    final int totalReports = effective.fold<int>(
-      0,
-      (sum, h) => sum + h.reportCount,
-    );
+    final int totalReports = effective.length;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: _cardBg.withOpacity(0.96),
         borderRadius: BorderRadius.circular(14),
@@ -1532,15 +1672,11 @@ class _CommunityScreenState extends State<CommunityScreen>
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.local_fire_department_rounded,
-                color: Color(0xFFE53935),
-                size: 16,
-              ),
+              const Icon(Icons.insights_rounded, color: _primary, size: 16),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '$totalReports Active Report${totalReports == 1 ? '' : 's'}',
+                  'Reported Incident Concentration ($totalReports report${totalReports == 1 ? '' : 's'})',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1563,7 +1699,7 @@ class _CommunityScreenState extends State<CommunityScreen>
           ),
           const SizedBox(height: 6),
 
-          // Continuous Thermal Density Gradient Bar (Low=Green, Advisory=Yellow, Caution=Orange, High Risk=Red)
+          // Continuous Thermal Density Gradient Bar
           Container(
             height: 6,
             width: double.infinity,
@@ -1571,10 +1707,10 @@ class _CommunityScreenState extends State<CommunityScreen>
               borderRadius: BorderRadius.circular(3),
               gradient: const LinearGradient(
                 colors: [
-                  Color(0xFF00E676), // Low Density - Green
-                  Color(0xFFFFD600), // Advisory - Yellow
-                  Color(0xFFFF9100), // Caution - Orange
-                  Color(0xFFE53935), // High Risk - Red
+                  colorLowGreen, // < 2: Green (Low)
+                  colorModerateYellow, // 2 to < 4: Yellow (Moderate)
+                  colorElevatedOrange, // 4 to < 7: Orange (Elevated)
+                  colorHighRed, // >= 7: Red (High)
                 ],
               ),
             ),
@@ -1583,55 +1719,48 @@ class _CommunityScreenState extends State<CommunityScreen>
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
-                child: Text(
-                  'Low Density',
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF2E7D32),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              Text(
+                'Low (<2)',
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF2E7D32),
                 ),
               ),
-              Flexible(
-                child: Text(
-                  'Advisory',
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFFF57F17),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              Text(
+                'Mod (2–<4)',
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFFF57F17),
                 ),
               ),
-              Flexible(
-                child: Text(
-                  'Caution',
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFFE65100),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              Text(
+                'Elev (4–<7)',
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFFE65100),
                 ),
               ),
-              Flexible(
-                child: Text(
-                  'High Risk',
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFFE53935),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              Text(
+                'High (≥7)',
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFFE53935),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Score: Report = 1 pt · Confirmation = +0.25 (max 2) · Radius R = 250m',
+            style: TextStyle(
+              fontSize: 8.5,
+              color: _onSurfaceVariant,
+              fontStyle: FontStyle.italic,
+            ),
           ),
         ],
       ),
@@ -4543,21 +4672,6 @@ class ThermalHeatmapLayer extends StatelessWidget {
   }
 }
 
-class _HeatNode {
-  final Offset center;
-  final double baseRadius;
-  double radius;
-  final double baseIntensity;
-  double intensity;
-
-  _HeatNode({
-    required this.center,
-    required this.baseRadius,
-    required this.baseIntensity,
-  }) : radius = baseRadius,
-       intensity = baseIntensity;
-}
-
 class _ThermalHeatmapPainter extends CustomPainter {
   final List<SafetyHotspotModel> hotspots;
   final MapCamera camera;
@@ -4573,103 +4687,77 @@ class _ThermalHeatmapPainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(viewport);
 
-    // 1. Project each report independently to screen space with zoom-adaptive radius
-    final nodes = <_HeatNode>[];
+    // 1. Project each report to screen space with real Haversine radius R = 250m
+    final List<
+      ({Offset center, double radius, HotspotRiskLevel level, double score})
+    >
+    visibleNodes = [];
+
     for (final h in hotspots) {
       final point = LatLng(h.latitude, h.longitude);
       final center = camera.getOffsetFromOrigin(point);
 
-      // Convert geographic incident radius (100m) to screen pixels
-      const double baseRadiusMeters = 100.0;
-      final offsetPoint = _distance.offset(point, baseRadiusMeters, 90.0);
+      // Convert real Haversine radius R = 250m to screen pixels at current camera zoom
+      final offsetPoint = _distance.offset(
+        point,
+        _CommunityScreenState.heatmapRadiusMeters,
+        90.0,
+      );
       final edge = camera.getOffsetFromOrigin(offsetPoint);
       final double geoPixels = (edge - center).distance;
 
-      // Dynamic zoom-adaptive clamping prevents massive blurry blobs at low zoom
-      final double minPx = (camera.zoom * 2.2).clamp(12.0, 38.0);
-      final double maxPx = (camera.zoom * 6.5).clamp(26.0, 110.0);
+      // Zoom-adaptive clamping ensures smooth pan/zoom without degenerate 0px or infinite bounds
+      final double minPx = (camera.zoom * 2.2).clamp(16.0, 48.0);
+      final double maxPx = (camera.zoom * 14.0).clamp(40.0, 320.0);
       final double radiusPixels = geoPixels.clamp(minPx, maxPx);
 
-      // Single report starts at low baseline intensity (Low Density / Green)
-      // Accumulates if report item has multiple incident confirmations
-      final double baseIntensity = (0.26 + ((h.reportCount - 1) * 0.12)).clamp(
-        0.26,
-        0.85,
-      );
-
-      nodes.add(
-        _HeatNode(
+      if (viewport.overlaps(
+        Rect.fromCircle(center: center, radius: radiusPixels),
+      )) {
+        visibleNodes.add((
           center: center,
-          baseRadius: radiusPixels,
-          baseIntensity: baseIntensity,
-        ),
-      );
-    }
-
-    // 2. Kernel Density overlap amplification: nearby reports organically elevate risk tiers
-    for (int i = 0; i < nodes.length; i++) {
-      for (int j = i + 1; j < nodes.length; j++) {
-        final dx = nodes[i].center.dx - nodes[j].center.dx;
-        final dy = nodes[i].center.dy - nodes[j].center.dy;
-        final combinedRadius = nodes[i].baseRadius + nodes[j].baseRadius;
-        if (dx.abs() > combinedRadius || dy.abs() > combinedRadius) continue;
-
-        final dist = math.sqrt(dx * dx + dy * dy);
-        final reach = combinedRadius * 0.85;
-        if (dist < reach) {
-          final overlap = 1.0 - (dist / reach);
-          final kernel = overlap * overlap; // Quadratic KDE kernel
-          nodes[i].intensity =
-              (nodes[i].intensity + nodes[j].baseIntensity * kernel * 0.40)
-                  .clamp(0.0, 1.0);
-          nodes[j].intensity =
-              (nodes[j].intensity + nodes[i].baseIntensity * kernel * 0.40)
-                  .clamp(0.0, 1.0);
-        }
+          radius: radiusPixels,
+          level: h.riskLevel,
+          score: h.riskScore,
+        ));
       }
     }
 
-    // Cull offscreen nodes for performance and buttery 60fps pan/zoom
-    final visibleNodes = nodes
-        .where(
-          (n) => viewport.overlaps(
-            Rect.fromCircle(center: n.center, radius: n.radius),
-          ),
-        )
-        .toList();
+    // 2. Multi-pass rendering strictly adhering to the 4-tier risk scale:
+    //    Score below 2: Green (Low)
+    //    2 to below 4: Yellow (Moderate)
+    //    4 to below 7: Orange (Elevated)
+    //    7 or more: Red (High)
 
-    // 3. Multi-pass rendering strictly adhering to the 4-tier risk scale:
-    //    Tier 1: Low Density (Green)
-    //    Tier 2: Advisory (Yellow, intensity >= 0.35)
-    //    Tier 3: Caution (Orange, intensity >= 0.58)
-    //    Tier 4: High Risk (Red, intensity >= 0.78)
-
-    // Pass 1: Low Density - Soft Green Field
+    // Pass 1: Low Density - Soft Green Field (all visible reports)
     for (final n in visibleNodes) {
-      _drawGreenField(canvas, n.center, n.radius, n.intensity);
+      _drawGreenField(canvas, n.center, n.radius, 0.40);
     }
 
-    // Pass 2: Advisory - Warm Yellow Field
+    // Pass 2: Moderate - Warm Yellow Field (score >= 2.0)
     for (final n in visibleNodes) {
-      if (n.intensity >= 0.35) {
-        final factor = ((n.intensity - 0.35) / 0.30).clamp(0.30, 1.0);
-        _drawYellowField(canvas, n.center, n.radius * 0.72, factor);
+      if (n.level == HotspotRiskLevel.yellow ||
+          n.level == HotspotRiskLevel.orange ||
+          n.level == HotspotRiskLevel.red) {
+        final factor = (n.score / 4.0).clamp(0.40, 1.0);
+        _drawYellowField(canvas, n.center, n.radius * 0.75, factor);
       }
     }
 
-    // Pass 3: Caution - Vivid Orange Field
+    // Pass 3: Elevated - Vivid Orange Field (score >= 4.0)
     for (final n in visibleNodes) {
-      if (n.intensity >= 0.58) {
-        final factor = ((n.intensity - 0.58) / 0.25).clamp(0.40, 1.0);
-        _drawOrangeField(canvas, n.center, n.radius * 0.48, factor);
+      if (n.level == HotspotRiskLevel.orange ||
+          n.level == HotspotRiskLevel.red) {
+        final factor = (n.score / 7.0).clamp(0.50, 1.0);
+        _drawOrangeField(canvas, n.center, n.radius * 0.50, factor);
       }
     }
 
-    // Pass 4: High Risk - Crimson Core Epicenter
+    // Pass 4: High - Crimson Core Epicenter (score >= 7.0)
     for (final n in visibleNodes) {
-      if (n.intensity >= 0.78) {
-        final factor = ((n.intensity - 0.78) / 0.22).clamp(0.50, 1.0);
-        _drawCrimsonCore(canvas, n.center, n.radius * 0.28, factor);
+      if (n.level == HotspotRiskLevel.red) {
+        final factor = (n.score / 10.0).clamp(0.60, 1.0);
+        _drawCrimsonCore(canvas, n.center, n.radius * 0.30, factor);
       }
     }
 

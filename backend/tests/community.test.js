@@ -44,10 +44,8 @@ describe('Community Hub Unit & Integration Tests', () => {
 
   after(async () => {
     try {
-      if (createdPostId) {
-        await db.query('DELETE FROM community_posts WHERE id = $1', [createdPostId]);
-      }
       if (testUserId1 || testUserId2) {
+        await db.query('DELETE FROM community_posts WHERE user_id IN ($1, $2)', [testUserId1, testUserId2]);
         await db.query("DELETE FROM users WHERE email IN ('comm_test_user1@nirbhay.local', 'comm_test_user2@nirbhay.local')");
       }
       await db.pool.end();

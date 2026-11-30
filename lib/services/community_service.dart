@@ -347,7 +347,13 @@ class CommunityService {
         return {
           'success': true,
           'upvoted': data['upvoted'] as bool? ?? false,
+          'confirmed':
+              data['confirmed'] as bool? ?? data['upvoted'] as bool? ?? false,
           'upvotesCount': data['upvotesCount'] as int? ?? 0,
+          'confirmationsCount':
+              data['confirmationsCount'] as int? ??
+              data['upvotesCount'] as int? ??
+              0,
         };
       } else {
         return {

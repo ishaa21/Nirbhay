@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
-enum HotspotRiskLevel { yellow, orange, red }
+enum HotspotRiskLevel { green, yellow, orange, red }
 
 enum HotspotVerificationStatus {
   communityReported,
@@ -146,15 +146,17 @@ class SafetyHotspotModel {
         HotspotReportItem._parseCoord(json['longitude']) ??
         0.0;
 
-    final riskLevelStr = (json['riskLevel']?.toString() ?? 'YELLOW')
+    final riskLevelStr = (json['riskLevel']?.toString() ?? 'GREEN')
         .toUpperCase();
     HotspotRiskLevel level;
     if (riskLevelStr == 'RED') {
       level = HotspotRiskLevel.red;
     } else if (riskLevelStr == 'ORANGE') {
       level = HotspotRiskLevel.orange;
-    } else {
+    } else if (riskLevelStr == 'YELLOW') {
       level = HotspotRiskLevel.yellow;
+    } else {
+      level = HotspotRiskLevel.green;
     }
 
     final verStr = (json['verificationStatus']?.toString() ?? '').toUpperCase();
@@ -219,6 +221,8 @@ class SafetyHotspotModel {
         return const Color(0xFFFB8C00);
       case HotspotRiskLevel.yellow:
         return const Color(0xFFFDD835);
+      case HotspotRiskLevel.green:
+        return const Color(0xFF00E676);
     }
   }
 
@@ -230,6 +234,8 @@ class SafetyHotspotModel {
         return const Color(0xFFE65100);
       case HotspotRiskLevel.yellow:
         return const Color(0xFFF57F17);
+      case HotspotRiskLevel.green:
+        return const Color(0xFF00C853);
     }
   }
 
@@ -240,6 +246,8 @@ class SafetyHotspotModel {
       case HotspotRiskLevel.orange:
         return l10n.translate('hotspotRiskModerate');
       case HotspotRiskLevel.yellow:
+        return l10n.translate('hotspotRiskModerate');
+      case HotspotRiskLevel.green:
         return l10n.translate('hotspotRiskLow');
     }
   }
