@@ -25,7 +25,7 @@ class WorkflowPanel extends StatelessWidget {
               ),
             ),
           ),
-          
+
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -72,7 +72,7 @@ class WorkflowPanel extends StatelessWidget {
                           children: [
                             // Node 1: AI Engine
                             _buildEngineNode(),
-                            
+
                             // Node 2: Integration Matrix
                             _buildIntegrationMatrix(),
 
@@ -142,7 +142,8 @@ class WorkflowPanel extends StatelessWidget {
             'assets/images/jira_logo.png',
             width: 18,
             height: 18,
-            errorBuilder: (context, error, stackTrace) => const Icon(Icons.blur_circular, size: 18),
+            errorBuilder: (context, error, stackTrace) =>
+                const Icon(Icons.blur_circular, size: 18),
           ),
           hoverColor: AppColors.primary,
         ),
@@ -152,7 +153,8 @@ class WorkflowPanel extends StatelessWidget {
             'assets/images/slack_logo.png',
             width: 18,
             height: 18,
-            errorBuilder: (context, error, stackTrace) => const Icon(Icons.message, size: 18),
+            errorBuilder: (context, error, stackTrace) =>
+                const Icon(Icons.message, size: 18),
           ),
           hoverColor: AppColors.secondary,
         ),
@@ -175,9 +177,7 @@ class WorkflowPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: AppColors.outlineVariant.withOpacity(0.4),
-        ),
+        border: Border.all(color: AppColors.outlineVariant.withOpacity(0.4)),
       ),
       alignment: Alignment.center,
       child: child,
@@ -191,9 +191,7 @@ class WorkflowPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerHigh.withOpacity(0.5),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.outlineVariant.withOpacity(0.15),
-        ),
+        border: Border.all(color: AppColors.outlineVariant.withOpacity(0.15)),
       ),
       child: Column(
         children: [
@@ -226,9 +224,7 @@ class WorkflowPanel extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.surfaceVariant.withOpacity(0.4),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.primary.withOpacity(0.2),
-                ),
+                border: Border.all(color: AppColors.primary.withOpacity(0.2)),
               ),
               alignment: Alignment.center,
               child: const Text(
@@ -257,113 +253,213 @@ class GithubIconPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     final path = Path();
-    
+
     // Scale SVG path down to fit inside the given size
     final scaleX = size.width / 24.0;
     final scaleY = size.height / 24.0;
 
     path.moveTo(12 * scaleX, 0.297 * scaleY);
     path.cubicTo(
-        5.37 * scaleX, 0.297 * scaleY, 
-        0 * scaleX, 5.67 * scaleY, 
-        0 * scaleX, 12.297 * scaleY);
+      5.37 * scaleX,
+      0.297 * scaleY,
+      0 * scaleX,
+      5.67 * scaleY,
+      0 * scaleX,
+      12.297 * scaleY,
+    );
     path.cubicTo(
-        0 * scaleX, 17.6 * scaleY, 
-        3.438 * scaleX, 22.097 * scaleY, 
-        8.205 * scaleX, 23.682 * scaleY);
+      0 * scaleX,
+      17.6 * scaleY,
+      3.438 * scaleX,
+      22.097 * scaleY,
+      8.205 * scaleX,
+      23.682 * scaleY,
+    );
     path.cubicTo(
-        8.805 * scaleX, 23.795 * scaleY, 
-        9.025 * scaleX, 23.424 * scaleY, 
-        9.025 * scaleX, 23.105 * scaleY);
+      8.805 * scaleX,
+      23.795 * scaleY,
+      9.025 * scaleX,
+      23.424 * scaleY,
+      9.025 * scaleX,
+      23.105 * scaleY,
+    );
     path.cubicTo(
-        9.025 * scaleX, 22.82 * scaleY, 
-        9.015 * scaleX, 22.065 * scaleY, 
-        9.01 * scaleX, 21.065 * scaleY);
+      9.025 * scaleX,
+      22.82 * scaleY,
+      9.015 * scaleX,
+      22.065 * scaleY,
+      9.01 * scaleX,
+      21.065 * scaleY,
+    );
     path.cubicTo(
-        5.672 * scaleX, 21.789 * scaleY, 
-        4.968 * scaleX, 19.454 * scaleY, 
-        4.968 * scaleX, 19.454 * scaleY);
+      5.672 * scaleX,
+      21.789 * scaleY,
+      4.968 * scaleX,
+      19.454 * scaleY,
+      4.968 * scaleX,
+      19.454 * scaleY,
+    );
     path.cubicTo(
-        4.422 * scaleX, 18.07 * scaleY, 
-        3.633 * scaleX, 17.7 * scaleY, 
-        3.633 * scaleX, 17.7 * scaleY);
+      4.422 * scaleX,
+      18.07 * scaleY,
+      3.633 * scaleX,
+      17.7 * scaleY,
+      3.633 * scaleX,
+      17.7 * scaleY,
+    );
     path.cubicTo(
-        2.546 * scaleX, 16.956 * scaleY, 
-        3.717 * scaleX, 16.971 * scaleY, 
-        3.717 * scaleX, 16.971 * scaleY);
+      2.546 * scaleX,
+      16.956 * scaleY,
+      3.717 * scaleX,
+      16.971 * scaleY,
+      3.717 * scaleX,
+      16.971 * scaleY,
+    );
     path.cubicTo(
-        4.922 * scaleX, 17.055 * scaleY, 
-        5.555 * scaleX, 18.207 * scaleY, 
-        5.555 * scaleX, 18.207 * scaleY);
+      4.922 * scaleX,
+      17.055 * scaleY,
+      5.555 * scaleX,
+      18.207 * scaleY,
+      5.555 * scaleX,
+      18.207 * scaleY,
+    );
     path.cubicTo(
-        6.625 * scaleX, 20.042 * scaleY, 
-        8.364 * scaleX, 19.512 * scaleY, 
-        9.05 * scaleX, 19.204 * scaleY);
+      6.625 * scaleX,
+      20.042 * scaleY,
+      8.364 * scaleX,
+      19.512 * scaleY,
+      9.05 * scaleX,
+      19.204 * scaleY,
+    );
     path.cubicTo(
-        9.158 * scaleX, 18.428 * scaleY, 
-        9.467 * scaleX, 17.899 * scaleY, 
-        9.81 * scaleX, 17.599 * scaleY);
+      9.158 * scaleX,
+      18.428 * scaleY,
+      9.467 * scaleX,
+      17.899 * scaleY,
+      9.81 * scaleX,
+      17.599 * scaleY,
+    );
     path.cubicTo(
-        7.145 * scaleX, 17.299 * scaleY, 
-        4.344 * scaleX, 16.267 * scaleY, 
-        4.344 * scaleX, 11.669 * scaleY);
+      7.145 * scaleX,
+      17.299 * scaleY,
+      4.344 * scaleX,
+      16.267 * scaleY,
+      4.344 * scaleX,
+      11.669 * scaleY,
+    );
     path.cubicTo(
-        4.344 * scaleX, 10.359 * scaleY, 
-        4.809 * scaleX, 9.289 * scaleY, 
-        5.579 * scaleX, 8.449 * scaleY);
+      4.344 * scaleX,
+      10.359 * scaleY,
+      4.809 * scaleX,
+      9.289 * scaleY,
+      5.579 * scaleX,
+      8.449 * scaleY,
+    );
     path.cubicTo(
-        5.444 * scaleX, 8.146 * scaleY, 
-        5.039 * scaleX, 6.926 * scaleY, 
-        5.684 * scaleX, 5.273 * scaleY);
+      5.444 * scaleX,
+      8.146 * scaleY,
+      5.039 * scaleX,
+      6.926 * scaleY,
+      5.684 * scaleX,
+      5.273 * scaleY,
+    );
     path.cubicTo(
-        5.684 * scaleX, 5.273 * scaleY, 
-        6.689 * scaleX, 4.951 * scaleY, 
-        8.984 * scaleX, 6.504 * scaleY);
+      5.684 * scaleX,
+      5.273 * scaleY,
+      6.689 * scaleX,
+      4.951 * scaleY,
+      8.984 * scaleX,
+      6.504 * scaleY,
+    );
     path.cubicTo(
-        9.944 * scaleX, 6.237 * scaleY, 
-        10.964 * scaleX, 6.105 * scaleY, 
-        11.984 * scaleX, 6.099 * scaleY);
+      9.944 * scaleX,
+      6.237 * scaleY,
+      10.964 * scaleX,
+      6.105 * scaleY,
+      11.984 * scaleX,
+      6.099 * scaleY,
+    );
     path.cubicTo(
-        13.004 * scaleX, 6.105 * scaleY, 
-        14.024 * scaleX, 6.237 * scaleY, 
-        14.984 * scaleX, 6.504 * scaleY);
+      13.004 * scaleX,
+      6.105 * scaleY,
+      14.024 * scaleX,
+      6.237 * scaleY,
+      14.984 * scaleX,
+      6.504 * scaleY,
+    );
     path.cubicTo(
-        17.279 * scaleX, 4.951 * scaleY, 
-        18.284 * scaleX, 5.273 * scaleY, 
-        18.284 * scaleX, 5.273 * scaleY);
+      17.279 * scaleX,
+      4.951 * scaleY,
+      18.284 * scaleX,
+      5.273 * scaleY,
+      18.284 * scaleX,
+      5.273 * scaleY,
+    );
     path.cubicTo(
-        18.929 * scaleX, 6.926 * scaleY, 
-        18.524 * scaleX, 8.146 * scaleY, 
-        18.389 * scaleX, 8.449 * scaleY);
+      18.929 * scaleX,
+      6.926 * scaleY,
+      18.524 * scaleX,
+      8.146 * scaleY,
+      18.389 * scaleX,
+      8.449 * scaleY,
+    );
     path.cubicTo(
-        19.159 * scaleX, 9.289 * scaleY, 
-        19.624 * scaleX, 10.359 * scaleY, 
-        19.624 * scaleX, 11.669 * scaleY);
+      19.159 * scaleX,
+      9.289 * scaleY,
+      19.624 * scaleX,
+      10.359 * scaleY,
+      19.624 * scaleX,
+      11.669 * scaleY,
+    );
     path.cubicTo(
-        19.624 * scaleX, 16.277 * scaleY, 
-        16.82 * scaleX, 17.294 * scaleY, 
-        14.15 * scaleX, 17.589 * scaleY);
+      19.624 * scaleX,
+      16.277 * scaleY,
+      16.82 * scaleX,
+      17.294 * scaleY,
+      14.15 * scaleX,
+      17.589 * scaleY,
+    );
     path.cubicTo(
-        14.58 * scaleX, 17.961 * scaleY, 
-        14.973 * scaleX, 18.691 * scaleY, 
-        14.973 * scaleX, 19.811 * scaleY);
+      14.58 * scaleX,
+      17.961 * scaleY,
+      14.973 * scaleX,
+      18.691 * scaleY,
+      14.973 * scaleX,
+      19.811 * scaleY,
+    );
     path.cubicTo(
-        14.973 * scaleX, 21.417 * scaleY, 
-        14.958 * scaleX, 22.707 * scaleY, 
-        14.958 * scaleX, 23.097 * scaleY);
+      14.973 * scaleX,
+      21.417 * scaleY,
+      14.958 * scaleX,
+      22.707 * scaleY,
+      14.958 * scaleX,
+      23.097 * scaleY,
+    );
     path.cubicTo(
-        14.958 * scaleX, 23.412 * scaleY, 
-        15.168 * scaleX, 23.787 * scaleY, 
-        15.783 * scaleX, 23.667 * scaleY);
+      14.958 * scaleX,
+      23.412 * scaleY,
+      15.168 * scaleX,
+      23.787 * scaleY,
+      15.783 * scaleX,
+      23.667 * scaleY,
+    );
     path.cubicTo(
-        20.565 * scaleX, 22.092 * scaleY, 
-        24 * scaleX, 17.592 * scaleY, 
-        24 * scaleX, 12.297 * scaleY);
+      20.565 * scaleX,
+      22.092 * scaleY,
+      24 * scaleX,
+      17.592 * scaleY,
+      24 * scaleX,
+      12.297 * scaleY,
+    );
     path.cubicTo(
-        24 * scaleX, 5.67 * scaleY, 
-        18.627 * scaleX, 0.297 * scaleY, 
-        12 * scaleX, 0.297 * scaleY);
-    
+      24 * scaleX,
+      5.67 * scaleY,
+      18.627 * scaleX,
+      0.297 * scaleY,
+      12 * scaleX,
+      0.297 * scaleY,
+    );
+
     path.close();
 
     canvas.drawPath(path, paint);

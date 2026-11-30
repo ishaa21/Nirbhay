@@ -5,6 +5,7 @@ import '../services/shake_sos_service.dart';
 import '../services/proactive_route_alert_service.dart';
 import 'signin_screen.dart';
 import '../services/language_service.dart';
+import '../services/theme_service.dart';
 import '../l10n/app_localizations.dart';
 import 'language_selection_screen.dart';
 
@@ -29,10 +30,20 @@ class _ProfileScreenState extends State<ProfileScreen>
   static const Color _outlineVariant = Color(0xFFD1C3C9);
   static const Color _cardBorder = Color(0x1A301427); // 10% Old Burgundy
 
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  Color get _bgDynamic => _isDark ? const Color(0xFF130912) : _surface;
+  Color get _cardBgDynamic => _isDark ? const Color(0xFF221320) : _cardBg;
+  Color get _cardBorderDynamic =>
+      _isDark ? const Color(0x33FFFFFF) : _cardBorder;
+  Color get _textPrimaryDynamic =>
+      _isDark ? const Color(0xFFF5EBF2) : _onSurface;
+  Color get _textSecondaryDynamic =>
+      _isDark ? const Color(0xFFB0A2AA) : _onSurfaceVariant;
+  Color get _headerTitleDynamic => _isDark ? const Color(0xFFFFD8ED) : _primary;
+
   late AnimationController _badgeAnimController;
   late Animation<double> _badgeScaleAnim;
 
-  String _currentTheme = 'Light';
   UserModel? _userProfile;
 
   @override
@@ -43,10 +54,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       duration: const Duration(milliseconds: 600),
     );
     _badgeScaleAnim = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _badgeAnimController,
-        curve: Curves.elasticOut,
-      ),
+      CurvedAnimation(parent: _badgeAnimController, curve: Curves.elasticOut),
     );
     _badgeAnimController.forward();
 
@@ -54,7 +62,9 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Future<void> _loadProfile() async {
-    final user = await AuthService().getCurrentUser() ?? await AuthService().getProfile();
+    final user =
+        await AuthService().getCurrentUser() ??
+        await AuthService().getProfile();
     if (mounted) {
       setState(() {
         _userProfile = user;
@@ -71,7 +81,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: _surface,
+      color: _bgDynamic,
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -120,9 +130,9 @@ class _ProfileScreenState extends State<ProfileScreen>
 
     return Container(
       decoration: BoxDecoration(
-        color: _cardBg,
+        color: _cardBgDynamic,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _cardBorder),
+        border: Border.all(color: _cardBorderDynamic),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
@@ -203,10 +213,10 @@ class _ProfileScreenState extends State<ProfileScreen>
           // User Name
           Text(
             _userProfile?.fullName ?? 'Ananya Sharma',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w600,
-              color: _onSurface,
+              color: _textPrimaryDynamic,
               height: 1.25,
             ),
           ),
@@ -215,10 +225,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           // Email / Member Info
           Text(
             _userProfile?.email ?? 'ananya.sharma@example.com',
-            style: const TextStyle(
-              fontSize: 14,
-              color: _onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 14, color: _textSecondaryDynamic),
           ),
           const SizedBox(height: 16),
 
@@ -233,12 +240,17 @@ class _ProfileScreenState extends State<ProfileScreen>
                     content: Text(AppLocalizations.of(context).safetyScoreDesc),
                     backgroundColor: _primary,
                     behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 );
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: _secondaryContainer,
                   borderRadius: BorderRadius.circular(30),
@@ -246,11 +258,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.shield_rounded,
-                      color: _primary,
-                      size: 20,
-                    ),
+                    const Icon(Icons.shield_rounded, color: _primary, size: 20),
                     const SizedBox(width: 8),
                     RichText(
                       text: const TextSpan(
@@ -290,19 +298,19 @@ class _ProfileScreenState extends State<ProfileScreen>
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Text(
             AppLocalizations.of(context).accountAndSecurity,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: _primary,
+              color: _headerTitleDynamic,
               letterSpacing: 1.5,
             ),
           ),
         ),
         Container(
           decoration: BoxDecoration(
-            color: _cardBg,
+            color: _cardBgDynamic,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: _cardBorder),
+            border: Border.all(color: _cardBorderDynamic),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x0A000000),
@@ -318,7 +326,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                 _buildMenuItemTile(
                   icon: Icons.person_outline_rounded,
                   title: AppLocalizations.of(context).personalInfo,
-                  onTap: () => _showMenuBottomSheet(AppLocalizations.of(context).personalInfo, AppLocalizations.of(context).personalInfoDesc),
+                  onTap: () => _showMenuBottomSheet(
+                    AppLocalizations.of(context).personalInfo,
+                    AppLocalizations.of(context).personalInfoDesc,
+                  ),
                   showDivider: true,
                 ),
                 _buildMenuItemTile(
@@ -330,7 +341,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                 _buildMenuItemTile(
                   icon: Icons.notifications_active_outlined,
                   title: AppLocalizations.of(context).notifications,
-                  onTap: () => _showMenuBottomSheet(AppLocalizations.of(context).notifications, AppLocalizations.of(context).notificationsDesc),
+                  onTap: () => _showMenuBottomSheet(
+                    AppLocalizations.of(context).notifications,
+                    AppLocalizations.of(context).notificationsDesc,
+                  ),
                   showDivider: false,
                 ),
               ],
@@ -352,19 +366,19 @@ class _ProfileScreenState extends State<ProfileScreen>
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Text(
             AppLocalizations.of(context).preferences.toUpperCase(),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: _primary,
+              color: _headerTitleDynamic,
               letterSpacing: 1.5,
             ),
           ),
         ),
         Container(
           decoration: BoxDecoration(
-            color: _cardBg,
+            color: _cardBgDynamic,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: _cardBorder),
+            border: Border.all(color: _cardBorderDynamic),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x0A000000),
@@ -379,7 +393,8 @@ class _ProfileScreenState extends State<ProfileScreen>
               children: [
                 _buildMenuItemTile(
                   icon: Icons.language_rounded,
-                  title: '${AppLocalizations.of(context).language} / भाषा / ભાષા',
+                  title:
+                      '${AppLocalizations.of(context).language} / भाषा / ભાષા',
                   trailingText: LanguageService().currentLanguage.nativeName,
                   onTap: () {
                     Navigator.of(context).push(
@@ -393,25 +408,38 @@ class _ProfileScreenState extends State<ProfileScreen>
                 _buildMenuItemTile(
                   icon: Icons.palette_outlined,
                   title: AppLocalizations.of(context).appTheme,
-                  trailingText: _currentTheme == 'Light' ? AppLocalizations.of(context).lightMode : AppLocalizations.of(context).darkMode,
-                  onTap: () {
-                    setState(() {
-                      _currentTheme = _currentTheme == 'Light' ? 'Dark' : 'Light';
-                    });
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(AppLocalizations.of(context).themeSwitchedMode(_currentTheme == 'Light' ? AppLocalizations.of(context).lightMode : AppLocalizations.of(context).darkMode)),
-                        duration: const Duration(seconds: 2),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
+                  trailingText: ThemeService().isDarkMode
+                      ? AppLocalizations.of(context).darkMode
+                      : AppLocalizations.of(context).lightMode,
+                  onTap: () async {
+                    await ThemeService().toggleTheme();
+                    if (mounted) {
+                      setState(() {});
+                      final isNowDark = ThemeService().isDarkMode;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            AppLocalizations.of(context).themeSwitchedMode(
+                              isNowDark
+                                  ? AppLocalizations.of(context).darkMode
+                                  : AppLocalizations.of(context).lightMode,
+                            ),
+                          ),
+                          duration: const Duration(seconds: 2),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    }
                   },
                   showDivider: true,
                 ),
                 _buildMenuItemTile(
                   icon: Icons.help_center_outlined,
                   title: AppLocalizations.of(context).helpAndSupport,
-                  onTap: () => _showMenuBottomSheet(AppLocalizations.of(context).helpAndSupport, AppLocalizations.of(context).helpAndSupportSubtitle),
+                  onTap: () => _showMenuBottomSheet(
+                    AppLocalizations.of(context).helpAndSupport,
+                    AppLocalizations.of(context).helpAndSupportSubtitle,
+                  ),
                   showDivider: false,
                 ),
               ],
@@ -441,10 +469,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           decoration: showDivider
               ? const BoxDecoration(
                   border: Border(
-                    bottom: BorderSide(
-                      color: Color(0x1AD1C3C9),
-                      width: 1,
-                    ),
+                    bottom: BorderSide(color: Color(0x1AD1C3C9), width: 1),
                   ),
                 )
               : null,
@@ -459,11 +484,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   shape: BoxShape.circle,
                   color: _secondaryContainer.withOpacity(0.5),
                 ),
-                child: Icon(
-                  icon,
-                  color: _primary,
-                  size: 22,
-                ),
+                child: Icon(icon, color: _primary, size: 22),
               ),
               const SizedBox(width: 16),
 
@@ -471,10 +492,10 @@ class _ProfileScreenState extends State<ProfileScreen>
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w400,
-                    color: _onSurface,
+                    color: _textPrimaryDynamic,
                   ),
                 ),
               ),
@@ -483,10 +504,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               if (trailingText != null) ...[
                 Text(
                   trailingText,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: _outline,
-                  ),
+                  style: TextStyle(fontSize: 14, color: _textSecondaryDynamic),
                 ),
                 const SizedBox(width: 4),
               ],
@@ -578,7 +596,8 @@ class _ProfileScreenState extends State<ProfileScreen>
         String sensitivity = 'DEFAULT';
         bool isLoading = true;
         bool isRouteAlertsEnabled = ProactiveRouteAlertService().isEnabled;
-        int routeAlertDistance = ProactiveRouteAlertService().warningDistanceMeters;
+        int routeAlertDistance =
+            ProactiveRouteAlertService().warningDistanceMeters;
         bool routeAlertVibrate = ProactiveRouteAlertService().vibrate;
         bool routeAlertSound = ProactiveRouteAlertService().sound;
 
@@ -595,285 +614,382 @@ class _ProfileScreenState extends State<ProfileScreen>
               });
             }
 
-
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 24,
-                right: 24,
-                top: 24,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+            return ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(ctx).size.height * 0.85,
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: 24,
+                    right: 24,
+                    top: 24,
+                    bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Icon(Icons.gpp_maybe_outlined, color: _primary, size: 24),
-                          const SizedBox(width: 8),
-                          Text(
-                            AppLocalizations.of(context).safetySettings,
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: _primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      IconButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        icon: const Icon(Icons.close),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: _surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: _cardBorder),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.vibration, color: _primary, size: 22),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    AppLocalizations.of(context).shakeSosDetectionTitle,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                      color: _onSurface,
-                                    ),
-                                  ),
-                                  Text(
-                                    AppLocalizations.of(context).shakeBackgroundLock,
-                                    style: const TextStyle(fontSize: 12, color: _onSurfaceVariant),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            isLoading
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : Switch(
-                                    value: isShakeEnabled,
-                                    activeColor: _primary,
-                                    onChanged: (val) async {
-                                      setSheetState(() => isLoading = true);
-                                      if (val) {
-                                        await ShakeSosService().requestNotificationPermission();
-                                      }
-                                      final ok = val
-                                          ? await ShakeSosService().startShakeService()
-                                          : await ShakeSosService().stopShakeService();
-                                      if (ctx.mounted) {
-                                        setSheetState(() {
-                                          isLoading = false;
-                                          if (ok) isShakeEnabled = val;
-                                        });
-                                      }
-                                    },
-                                  ),
-                          ],
-                        ),
-                        if (isShakeEnabled) ...[
-                          const Divider(height: 24),
-                          Text(
-                            AppLocalizations.of(context).shakeSensitivity,
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: _onSurface),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: ['LOW', 'DEFAULT', 'HIGH'].map((lvl) {
-                              final isSelected = sensitivity == lvl;
-                              final label = lvl == 'LOW'
-                                  ? AppLocalizations.of(context).sensitivityLow
-                                  : (lvl == 'HIGH'
-                                      ? AppLocalizations.of(context).sensitivityHigh
-                                      : AppLocalizations.of(context).sensitivityDefault);
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
-                                  label: Text(label, style: TextStyle(
-                                    fontSize: 12,
-                                    color: isSelected ? Colors.white : _onSurfaceVariant,
-                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                  )),
-                                  selected: isSelected,
-                                  selectedColor: _primary,
-                                  onSelected: (selected) {
-                                    if (selected) {
-                                      setSheetState(() => sensitivity = lvl);
-                                      ShakeSosService().setSensitivity(lvl);
-                                    }
-                                  },
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-
-                  // ── Proactive Route Safety Alerts Card ─────────────────────
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: _surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: _cardBorder),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.shield_outlined, color: _primary, size: 22),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    AppLocalizations.of(context).enableRouteAlerts,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                      color: _onSurface,
-                                    ),
-                                  ),
-                                  Text(
-                                    AppLocalizations.of(context).enableRouteAlertsDesc,
-                                    style: const TextStyle(fontSize: 12, color: _onSurfaceVariant),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Switch(
-                              value: isRouteAlertsEnabled,
-                              activeColor: _primary,
-                              onChanged: (val) async {
-                                await ProactiveRouteAlertService().setEnabled(val);
-                                setSheetState(() => isRouteAlertsEnabled = val);
-                              },
-                            ),
-                          ],
-                        ),
-                        if (isRouteAlertsEnabled) ...[
-                          const Divider(height: 20),
-                          Text(
-                            AppLocalizations.of(context).alertWarningDistance,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
-                              color: _onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [300, 500, 800].map((dist) {
-                              final isSelected = routeAlertDistance == dist;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
-                                  label: Text(
-                                    '${dist}m',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: isSelected ? Colors.white : _onSurfaceVariant,
-                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                    ),
-                                  ),
-                                  selected: isSelected,
-                                  selectedColor: _primary,
-                                  onSelected: (selected) {
-                                    if (selected) {
-                                      setSheetState(() => routeAlertDistance = dist);
-                                      ProactiveRouteAlertService().setWarningDistance(dist);
-                                    }
-                                  },
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                          const SizedBox(height: 12),
                           Row(
                             children: [
-                              // Vibration Toggle
-                              Expanded(
-                                child: CheckboxListTile(
-                                  contentPadding: EdgeInsets.zero,
-                                  visualDensity: VisualDensity.compact,
-                                  title: Text(
-                                    AppLocalizations.of(context).alertVibrate,
-                                    style: const TextStyle(fontSize: 13, color: _onSurface),
-                                  ),
-                                  value: routeAlertVibrate,
-                                  activeColor: _primary,
-                                  controlAffinity: ListTileControlAffinity.leading,
-                                  onChanged: (val) {
-                                    final v = val ?? true;
-                                    setSheetState(() => routeAlertVibrate = v);
-                                    ProactiveRouteAlertService().setVibrate(v);
-                                  },
-                                ),
+                              const Icon(
+                                Icons.gpp_maybe_outlined,
+                                color: _primary,
+                                size: 24,
                               ),
-                              // Sound Toggle
-                              Expanded(
-                                child: CheckboxListTile(
-                                  contentPadding: EdgeInsets.zero,
-                                  visualDensity: VisualDensity.compact,
-                                  title: Text(
-                                    AppLocalizations.of(context).alertSound,
-                                    style: const TextStyle(fontSize: 13, color: _onSurface),
-                                  ),
-                                  value: routeAlertSound,
-                                  activeColor: _primary,
-                                  controlAffinity: ListTileControlAffinity.leading,
-                                  onChanged: (val) {
-                                    final s = val ?? true;
-                                    setSheetState(() => routeAlertSound = s);
-                                    ProactiveRouteAlertService().setSound(s);
-                                  },
+                              const SizedBox(width: 8),
+                              Text(
+                                AppLocalizations.of(context).safetySettings,
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: _primary,
                                 ),
                               ),
                             ],
                           ),
+                          IconButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            icon: const Icon(Icons.close),
+                          ),
                         ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _primary,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      onPressed: () => Navigator.pop(ctx),
-                      child: Text(AppLocalizations.of(context).done, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                    ),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: _surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: _cardBorder),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.vibration,
+                                  color: _primary,
+                                  size: 22,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).shakeSosDetectionTitle,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                          color: _onSurface,
+                                        ),
+                                      ),
+                                      Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).shakeBackgroundLock,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: _onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                isLoading
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Switch(
+                                        value: isShakeEnabled,
+                                        activeColor: _primary,
+                                        onChanged: (val) async {
+                                          setSheetState(() => isLoading = true);
+                                          if (val) {
+                                            await ShakeSosService()
+                                                .requestNotificationPermission();
+                                          }
+                                          final ok = val
+                                              ? await ShakeSosService()
+                                                    .startShakeService()
+                                              : await ShakeSosService()
+                                                    .stopShakeService();
+                                          if (ctx.mounted) {
+                                            setSheetState(() {
+                                              isLoading = false;
+                                              if (ok) isShakeEnabled = val;
+                                            });
+                                          }
+                                        },
+                                      ),
+                              ],
+                            ),
+                            if (isShakeEnabled) ...[
+                              const Divider(height: 24),
+                              Text(
+                                AppLocalizations.of(context).shakeSensitivity,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                  color: _onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: ['LOW', 'DEFAULT', 'HIGH'].map((lvl) {
+                                  final isSelected = sensitivity == lvl;
+                                  final label = lvl == 'LOW'
+                                      ? AppLocalizations.of(
+                                          context,
+                                        ).sensitivityLow
+                                      : (lvl == 'HIGH'
+                                            ? AppLocalizations.of(
+                                                context,
+                                              ).sensitivityHigh
+                                            : AppLocalizations.of(
+                                                context,
+                                              ).sensitivityDefault);
+                                  return Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: ChoiceChip(
+                                      label: Text(
+                                        label,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: isSelected
+                                              ? Colors.white
+                                              : _onSurfaceVariant,
+                                          fontWeight: isSelected
+                                              ? FontWeight.bold
+                                              : FontWeight.normal,
+                                        ),
+                                      ),
+                                      selected: isSelected,
+                                      selectedColor: _primary,
+                                      onSelected: (selected) {
+                                        if (selected) {
+                                          setSheetState(
+                                            () => sensitivity = lvl,
+                                          );
+                                          ShakeSosService().setSensitivity(lvl);
+                                        }
+                                      },
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // ── Proactive Route Safety Alerts Card ─────────────────────
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: _surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: _cardBorder),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.shield_outlined,
+                                  color: _primary,
+                                  size: 22,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).enableRouteAlerts,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                          color: _onSurface,
+                                        ),
+                                      ),
+                                      Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).enableRouteAlertsDesc,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: _onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Switch(
+                                  value: isRouteAlertsEnabled,
+                                  activeColor: _primary,
+                                  onChanged: (val) async {
+                                    await ProactiveRouteAlertService()
+                                        .setEnabled(val);
+                                    setSheetState(
+                                      () => isRouteAlertsEnabled = val,
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                            if (isRouteAlertsEnabled) ...[
+                              const Divider(height: 20),
+                              Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).alertWarningDistance,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                  color: _onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [300, 500, 800].map((dist) {
+                                  final isSelected = routeAlertDistance == dist;
+                                  return Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: ChoiceChip(
+                                      label: Text(
+                                        '${dist}m',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: isSelected
+                                              ? Colors.white
+                                              : _onSurfaceVariant,
+                                          fontWeight: isSelected
+                                              ? FontWeight.bold
+                                              : FontWeight.normal,
+                                        ),
+                                      ),
+                                      selected: isSelected,
+                                      selectedColor: _primary,
+                                      onSelected: (selected) {
+                                        if (selected) {
+                                          setSheetState(
+                                            () => routeAlertDistance = dist,
+                                          );
+                                          ProactiveRouteAlertService()
+                                              .setWarningDistance(dist);
+                                        }
+                                      },
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  // Vibration Toggle
+                                  Expanded(
+                                    child: CheckboxListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      visualDensity: VisualDensity.compact,
+                                      title: Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        ).alertVibrate,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          color: _onSurface,
+                                        ),
+                                      ),
+                                      value: routeAlertVibrate,
+                                      activeColor: _primary,
+                                      controlAffinity:
+                                          ListTileControlAffinity.leading,
+                                      onChanged: (val) {
+                                        final v = val ?? true;
+                                        setSheetState(
+                                          () => routeAlertVibrate = v,
+                                        );
+                                        ProactiveRouteAlertService().setVibrate(
+                                          v,
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                  // Sound Toggle
+                                  Expanded(
+                                    child: CheckboxListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      visualDensity: VisualDensity.compact,
+                                      title: Text(
+                                        AppLocalizations.of(context).alertSound,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          color: _onSurface,
+                                        ),
+                                      ),
+                                      value: routeAlertSound,
+                                      activeColor: _primary,
+                                      controlAffinity:
+                                          ListTileControlAffinity.leading,
+                                      onChanged: (val) {
+                                        final s = val ?? true;
+                                        setSheetState(
+                                          () => routeAlertSound = s,
+                                        );
+                                        ProactiveRouteAlertService().setSound(
+                                          s,
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _primary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          onPressed: () => Navigator.pop(ctx),
+                          child: Text(
+                            AppLocalizations.of(context).done,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             );
           },
@@ -882,63 +998,73 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-
   void _showMenuBottomSheet(String title, String description) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       backgroundColor: Colors.white,
       builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: _primary,
+        return SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: _primary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  description,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: _onSurfaceVariant,
+                    height: 1.4,
                   ),
-                  IconButton(
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                description,
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: _onSurfaceVariant,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                    child: Text(
+                      AppLocalizations.of(context).gotItBtn,
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ),
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(AppLocalizations.of(context).gotItBtn, style: const TextStyle(color: Colors.white)),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -950,18 +1076,31 @@ class _ProfileScreenState extends State<ProfileScreen>
       context: context,
       builder: (context) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Text(AppLocalizations.of(context).logOutTitle, style: const TextStyle(color: _primary, fontWeight: FontWeight.bold)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            AppLocalizations.of(context).logOutTitle,
+            style: const TextStyle(
+              color: _primary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           content: Text(AppLocalizations.of(context).confirmLogout),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: _onSurfaceVariant)),
+              child: Text(
+                AppLocalizations.of(context).cancel,
+                style: const TextStyle(color: _onSurfaceVariant),
+              ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: _primary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               onPressed: () async {
                 Navigator.pop(context);
@@ -973,7 +1112,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                   MaterialPageRoute(builder: (_) => const SignInScreen()),
                 );
               },
-              child: Text(AppLocalizations.of(context).logOutTitle, style: const TextStyle(color: Colors.white)),
+              child: Text(
+                AppLocalizations.of(context).logOutTitle,
+                style: const TextStyle(color: Colors.white),
+              ),
             ),
           ],
         );

@@ -17,7 +17,7 @@ const CATEGORY_WEIGHTS = {
   ROAD_SAFETY: 0.65,
   OTHER: 0.50,
   LOST_PERSON: 0.35,
-  HELPFUL_INFO: 0.05,
+  HELPFUL_INFO: 0.15,
 };
 
 // Earth radius in meters for geospatial calculations
@@ -131,8 +131,8 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
     authorMap.get(userId).push(report);
   }
 
-  const centerLat = sumLat / cluster.length;
-  const centerLng = sumLng / cluster.length;
+  const centerLat = cluster.length === 1 ? parseFloat(cluster[0].latitude) : (sumLat / cluster.length);
+  const centerLng = cluster.length === 1 ? parseFloat(cluster[0].longitude) : (sumLng / cluster.length);
 
   // Determine radius in meters to cover all cluster reports (min 150m, max 400m)
   let maxDistFromCenter = 0;
@@ -178,7 +178,14 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
   // Dispute penalty (-0.4 per dispute)
   const disputePenalty = totalDisputes * 0.4;
 
-  const finalScore = Math.max(0, Math.round((baseScore + confirmationBonus - disputePenalty) * 10) / 10);
+  // If all reports in cluster are expired (baseScore is 0), do not create active hotspot
+  if (baseScore <= 0) {
+    return null;
+  }
+
+  const rawScore = Math.round((baseScore + confirmationBonus - disputePenalty) * 10) / 10;
+  // Ensure unexpired report clusters retain minimum display score of 0.5 even if disputed
+  const finalScore = Math.max(0.5, rawScore);
   const independentAuthorCount = authorMap.size;
 
   // Primary Category is the most frequent category (or highest weighted on tie)
@@ -198,12 +205,12 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
     riskLevel = 'RED';
   } else if (finalScore >= 2.0 || (finalScore >= 1.5 && independentAuthorCount >= 2)) {
     riskLevel = 'ORANGE';
-  } else if (finalScore >= 0.7) {
-    riskLevel = 'YELLOW';
   } else {
-    // Insignificant confidence
-    return null;
+    riskLevel = 'YELLOW';
   }
+
+  // Ensure minimum display score for any active report cluster
+  const displayScore = Math.max(0.5, finalScore);
 
   // Verification Status
   let verificationStatus = 'COMMUNITY_REPORTED';
@@ -213,22 +220,22 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
     verificationStatus = 'COMMUNITY_VERIFIED';
   }
 
-  // Deterministic ID based on center coordinates to 3 decimals
-  const id = `hotspot_${Math.round(centerLat * 1000)}_${Math.round(centerLng * 1000)}`;
+  const topReport = cluster[0];
+  // Deterministic ID based on report ID or center coordinates to 3 decimals
+  const id = cluster.length === 1 ? `hotspot_${topReport.id}` : `hotspot_${Math.round(centerLat * 1000)}_${Math.round(centerLng * 1000)}`;
 
   // Human-readable summary
-  const topReport = cluster[0];
   const locationName = topReport.location_name || `Area near ${centerLat.toFixed(3)}, ${centerLng.toFixed(3)}`;
   const summary = `${independentAuthorCount} community report${independentAuthorCount > 1 ? 's' : ''} regarding ${primaryCategory.toLowerCase().replace(/_/g, ' ')}.`;
 
   return {
     id,
     center: {
-      latitude: Math.round(centerLat * 1000000) / 1000000,
-      longitude: Math.round(centerLng * 1000000) / 1000000,
+      latitude: cluster.length === 1 ? parseFloat(topReport.latitude) : Math.round(centerLat * 1000000) / 1000000,
+      longitude: cluster.length === 1 ? parseFloat(topReport.longitude) : Math.round(centerLng * 1000000) / 1000000,
     },
     radiusMeters,
-    riskScore: finalScore,
+    riskScore: displayScore,
     riskLevel,
     primaryCategory,
     categoryCounts,
@@ -246,6 +253,8 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
       title: r.title,
       description: r.description,
       locationName: r.location_name,
+      latitude: parseFloat(r.latitude),
+      longitude: parseFloat(r.longitude),
       createdAt: r.created_at,
       upvotesCount: parseInt(r.upvotes_count || 0, 10),
       confirmationsCount: parseInt(r.confirmations_count || 0, 10),

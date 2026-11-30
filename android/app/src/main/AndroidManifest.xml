@@ -74,6 +74,16 @@
             android:turnScreenOn="true"
             android:launchMode="singleInstance"
             android:excludeFromRecents="true" />
+
+        <!-- Native incoming Fake Call activity shown over lock screen and all other apps -->
+        <activity
+            android:name=".FakeCallActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:launchMode="singleInstance"
+            android:excludeFromRecents="true" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

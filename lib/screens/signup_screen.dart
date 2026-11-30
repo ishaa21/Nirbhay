@@ -15,7 +15,7 @@ class SignUpScreen extends StatefulWidget {
 
 class _SignUpScreenState extends State<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
-  
+
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
@@ -37,12 +37,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
-    
+
     _nameFocus.dispose();
     _emailFocus.dispose();
     _phoneFocus.dispose();
     _passwordFocus.dispose();
-    
+
     super.dispose();
   }
 
@@ -70,7 +70,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
       fullName: _nameController.text.trim(),
       email: _emailController.text.trim(),
       password: _passwordController.text,
-      phone: _phoneController.text.trim().isNotEmpty ? _phoneController.text.trim() : null,
+      phone: _phoneController.text.trim().isNotEmpty
+          ? _phoneController.text.trim()
+          : null,
     );
 
     if (!mounted) return;
@@ -85,8 +87,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
         SnackBar(
           backgroundColor: const Color(0xFF301427),
           content: Text(
-            AppLocalizations.of(context).accountCreatedSuccessfullyWelcome(result['user']?.fullName ?? ''),
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            AppLocalizations.of(
+              context,
+            ).accountCreatedSuccessfullyWelcome(result['user']?.fullName ?? ''),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       );
@@ -94,7 +101,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       // Navigate to the DashboardScreen
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) => const DashboardScreen(),
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              const DashboardScreen(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return FadeTransition(opacity: animation, child: child);
           },
@@ -103,7 +111,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
       );
     } else {
       setState(() {
-        _errorMessage = AppLocalizations.of(context).localizeBackendMessage(result['message'], fallback: AppLocalizations.of(context).registrationFailedDefault);
+        _errorMessage = AppLocalizations.of(context).localizeBackendMessage(
+          result['message'],
+          fallback: AppLocalizations.of(context).registrationFailedDefault,
+        );
       });
     }
   }
@@ -151,7 +162,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
         ),
         prefixIconColor: const Color(0xFF807479),
         suffixIconColor: const Color(0xFF4E4449),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10), // Ensures 50-54px field height
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 10,
+        ), // Ensures 50-54px field height
       ),
     );
 
@@ -171,7 +185,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      const Color(0xFFF2D9E4).withOpacity(0.3), // secondary-container
+                      const Color(
+                        0xFFF2D9E4,
+                      ).withOpacity(0.3), // secondary-container
                       Colors.transparent,
                     ],
                   ),
@@ -188,7 +204,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      const Color(0xFFCCE5FF).withOpacity(0.3), // tertiary-fixed
+                      const Color(
+                        0xFFCCE5FF,
+                      ).withOpacity(0.3), // tertiary-fixed
                       Colors.transparent,
                     ],
                   ),
@@ -206,7 +224,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   style: TextButton.styleFrom(
                     foregroundColor: const Color(0xFF301427),
                     backgroundColor: Colors.white.withOpacity(0.9),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                       side: const BorderSide(color: Color(0x33301427)),
@@ -216,7 +237,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   icon: const Icon(Icons.language_rounded, size: 18),
                   label: Text(
                     LanguageService().currentLanguage.nativeName,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ),
@@ -224,27 +248,29 @@ class _SignUpScreenState extends State<SignUpScreen> {
             SafeArea(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
                   child: Container(
-                    constraints: const BoxConstraints(maxWidth: 440), // Slightly narrower for a cleaner premium feel
+                    constraints: const BoxConstraints(
+                      maxWidth: 440,
+                    ), // Slightly narrower for a cleaner premium feel
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         // Header Section
                         _buildHeader(),
                         const SizedBox(height: 16), // Reduced gap to form
-
                         // Signup Form Card
                         _buildFormCard(),
                         const SizedBox(height: 16), // Reduced gap
-
                         // Error Card displayed above social login buttons
                         _buildErrorCard(),
 
                         // Social Authentication Separator & Buttons
                         _buildSocialSection(),
                         const SizedBox(height: 24), // Reduced spacing
-
                         // Footer Navigation Links
                         _buildFooter(),
                         const SizedBox(height: 12), // Buffer so it doesn't clip
@@ -276,18 +302,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 color: Colors.black.withOpacity(0.02),
                 blurRadius: 8,
                 offset: const Offset(0, 3),
-              )
+              ),
             ],
           ),
           padding: const EdgeInsets.all(6),
           child: Image.asset(
             'assets/images/app_logo.png',
             fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => const Icon(
-              Icons.shield,
-              size: 32,
-              color: Color(0xFF301427),
-            ),
+            errorBuilder: (context, error, stackTrace) =>
+                const Icon(Icons.shield, size: 32, color: Color(0xFF301427)),
           ),
         ),
         const SizedBox(height: 10), // Reduced gap
@@ -325,7 +348,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             color: Colors.black.withOpacity(0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
-          )
+          ),
         ],
       ),
       padding: const EdgeInsets.all(16), // Reduced card padding
@@ -357,14 +380,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return AppLocalizations.of(context).fullNameRequiredValidation;
+                    return AppLocalizations.of(
+                      context,
+                    ).fullNameRequiredValidation;
                   }
                   return null;
                 },
               ),
             ),
             const SizedBox(height: 10), // Reduced field spacing
-
             // Email Address Input
             Text(
               AppLocalizations.of(context).emailAddress,
@@ -383,16 +407,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 keyboardType: TextInputType.emailAddress,
                 style: const TextStyle(color: Color(0xFF1B1B1C), fontSize: 14),
                 decoration: InputDecoration(
-                  hintText: AppLocalizations.of(context).emailAddressPlaceholder,
+                  hintText: AppLocalizations.of(
+                    context,
+                  ).emailAddressPlaceholder,
                   prefixIcon: const Icon(Icons.mail_outline, size: 20),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return AppLocalizations.of(context).emailAddressRequiredValidation;
+                    return AppLocalizations.of(
+                      context,
+                    ).emailAddressRequiredValidation;
                   }
                   final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
                   if (!emailRegex.hasMatch(value.trim())) {
-                    return AppLocalizations.of(context).enterValidEmailValidation;
+                    return AppLocalizations.of(
+                      context,
+                    ).enterValidEmailValidation;
                   }
                   return null;
                 },
@@ -423,7 +453,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return AppLocalizations.of(context).phoneNumberRequiredValidation;
+                    return AppLocalizations.of(
+                      context,
+                    ).phoneNumberRequiredValidation;
                   }
                   return null;
                 },
@@ -449,11 +481,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 obscureText: _obscurePassword,
                 style: const TextStyle(color: Color(0xFF1B1B1C), fontSize: 14),
                 decoration: InputDecoration(
-                  hintText: AppLocalizations.of(context).createStrongPasswordHint,
+                  hintText: AppLocalizations.of(
+                    context,
+                  ).createStrongPasswordHint,
                   prefixIcon: const Icon(Icons.lock_outline, size: 20),
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                      _obscurePassword
+                          ? Icons.visibility
+                          : Icons.visibility_off,
                       size: 20,
                     ),
                     onPressed: () {
@@ -465,10 +501,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return AppLocalizations.of(context).passwordRequiredValidation;
+                    return AppLocalizations.of(
+                      context,
+                    ).passwordRequiredValidation;
                   }
                   if (value.length < 6) {
-                    return AppLocalizations.of(context).passwordMin6CharsValidation;
+                    return AppLocalizations.of(
+                      context,
+                    ).passwordMin6CharsValidation;
                   }
                   return null;
                 },
@@ -504,9 +544,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         height: 1.3,
                       ),
                       children: [
-                        TextSpan(text: AppLocalizations.of(context).agreeTermsPrefix),
                         TextSpan(
-                          text: AppLocalizations.of(context).termsOfServiceShort,
+                          text: AppLocalizations.of(context).agreeTermsPrefix,
+                        ),
+                        TextSpan(
+                          text: AppLocalizations.of(
+                            context,
+                          ).termsOfServiceShort,
                           style: const TextStyle(
                             color: Color(0xFF301427),
                             fontWeight: FontWeight.bold,
@@ -574,18 +618,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFDAD6), // light red background from error-container
+        color: const Color(
+          0xFFFFDAD6,
+        ), // light red background from error-container
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFBA1A1A).withOpacity(0.5), width: 1),
+        border: Border.all(
+          color: const Color(0xFFBA1A1A).withOpacity(0.5),
+          width: 1,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.error_outline,
-            color: Color(0xFFBA1A1A),
-            size: 18,
-          ),
+          const Icon(Icons.error_outline, color: Color(0xFFBA1A1A), size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -604,11 +649,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 _errorMessage = null;
               });
             },
-            child: const Icon(
-              Icons.close,
-              color: Color(0xFFBA1A1A),
-              size: 16,
-            ),
+            child: const Icon(Icons.close, color: Color(0xFFBA1A1A), size: 16),
           ),
         ],
       ),
@@ -621,9 +662,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         // "Or sign up with" divider
         Row(
           children: [
-            const Expanded(
-              child: Divider(color: Color(0xFFD1C3C9)),
-            ),
+            const Expanded(child: Divider(color: Color(0xFFD1C3C9))),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
@@ -636,13 +675,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
               ),
             ),
-            const Expanded(
-              child: Divider(color: Color(0xFFD1C3C9)),
-            ),
+            const Expanded(child: Divider(color: Color(0xFFD1C3C9))),
           ],
         ),
         const SizedBox(height: 12), // Reduced gap
-
         // Google button
         SizedBox(
           width: double.infinity,
@@ -686,26 +722,24 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
-
   Widget _buildFooter() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           '${AppLocalizations.of(context).alreadyHaveAccount} ',
-          style: TextStyle(
-            fontSize: 13.5,
-            color: Color(0xFF4E4449),
-          ),
+          style: TextStyle(fontSize: 13.5, color: Color(0xFF4E4449)),
         ),
         GestureDetector(
           onTap: () {
             Navigator.of(context).pushReplacement(
               PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) => const SignInScreen(),
-                transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                  return FadeTransition(opacity: animation, child: child);
-                },
+                pageBuilder: (context, animation, secondaryAnimation) =>
+                    const SignInScreen(),
+                transitionsBuilder:
+                    (context, animation, secondaryAnimation, child) {
+                      return FadeTransition(opacity: animation, child: child);
+                    },
                 transitionDuration: const Duration(milliseconds: 500),
               ),
             );
@@ -723,7 +757,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ],
     );
   }
-
 }
 
 // Custom widget to animate focus scaling (increases size by 1% on focus)

@@ -57,11 +57,12 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
                       child: Image.asset(
                         'assets/images/avatar_profile.png',
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => const Icon(
-                          Icons.person,
-                          size: 18,
-                          color: AppColors.onSurfaceVariant,
-                        ),
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(
+                              Icons.person,
+                              size: 18,
+                              color: AppColors.onSurfaceVariant,
+                            ),
                       ),
                     ),
                     const SizedBox(width: 12),

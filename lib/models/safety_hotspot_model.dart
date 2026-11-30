@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
-enum HotspotRiskLevel {
-  yellow,
-  orange,
-  red,
-}
+enum HotspotRiskLevel { yellow, orange, red }
 
 enum HotspotVerificationStatus {
   communityReported,
@@ -19,6 +15,8 @@ class HotspotReportItem {
   final String title;
   final String description;
   final String? locationName;
+  final double? latitude;
+  final double? longitude;
   final DateTime createdAt;
   final int upvotesCount;
   final int confirmationsCount;
@@ -30,11 +28,20 @@ class HotspotReportItem {
     required this.title,
     required this.description,
     this.locationName,
+    this.latitude,
+    this.longitude,
     required this.createdAt,
     this.upvotesCount = 0,
     this.confirmationsCount = 0,
     this.authorFullName = 'Nirbhay Member',
   });
+
+  static double? _parseCoord(dynamic v) {
+    if (v == null) return null;
+    if (v is num) return v.toDouble();
+    if (v is String) return double.tryParse(v);
+    return null;
+  }
 
   factory HotspotReportItem.fromJSON(Map<String, dynamic> json) {
     return HotspotReportItem(
@@ -43,6 +50,8 @@ class HotspotReportItem {
       title: json['title']?.toString() ?? 'Safety Report',
       description: json['description']?.toString() ?? '',
       locationName: json['locationName']?.toString(),
+      latitude: _parseCoord(json['latitude']),
+      longitude: _parseCoord(json['longitude']),
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
           : DateTime.now(),
@@ -128,14 +137,17 @@ class SafetyHotspotModel {
 
   factory SafetyHotspotModel.fromJSON(Map<String, dynamic> json) {
     final center = json['center'] as Map<String, dynamic>? ?? {};
-    final lat = center['latitude'] != null
-        ? (center['latitude'] as num).toDouble()
-        : (json['latitude'] as num?)?.toDouble() ?? 0.0;
-    final lng = center['longitude'] != null
-        ? (center['longitude'] as num).toDouble()
-        : (json['longitude'] as num?)?.toDouble() ?? 0.0;
+    final lat =
+        HotspotReportItem._parseCoord(center['latitude']) ??
+        HotspotReportItem._parseCoord(json['latitude']) ??
+        0.0;
+    final lng =
+        HotspotReportItem._parseCoord(center['longitude']) ??
+        HotspotReportItem._parseCoord(json['longitude']) ??
+        0.0;
 
-    final riskLevelStr = (json['riskLevel']?.toString() ?? 'YELLOW').toUpperCase();
+    final riskLevelStr = (json['riskLevel']?.toString() ?? 'YELLOW')
+        .toUpperCase();
     HotspotRiskLevel level;
     if (riskLevelStr == 'RED') {
       level = HotspotRiskLevel.red;
@@ -156,7 +168,9 @@ class SafetyHotspotModel {
     }
 
     final catCountsRaw = json['categoryCounts'] as Map<String, dynamic>? ?? {};
-    final catCounts = catCountsRaw.map((k, v) => MapEntry(k, (v as num).toInt()));
+    final catCounts = catCountsRaw.map(
+      (k, v) => MapEntry(k, (v as num).toInt()),
+    );
 
     final rawReports = json['reports'] as List<dynamic>? ?? [];
     final reportsList = rawReports
@@ -180,13 +194,16 @@ class SafetyHotspotModel {
       primaryCategory: json['primaryCategory']?.toString() ?? 'OTHER',
       categoryCounts: catCounts,
       reportCount: (json['reportCount'] as num?)?.toInt() ?? 1,
-      independentAuthorCount: (json['independentAuthorCount'] as num?)?.toInt() ?? 1,
+      independentAuthorCount:
+          (json['independentAuthorCount'] as num?)?.toInt() ?? 1,
       latestReportAt: json['latestReportAt'] != null
-          ? DateTime.tryParse(json['latestReportAt'].toString()) ?? DateTime.now()
+          ? DateTime.tryParse(json['latestReportAt'].toString()) ??
+                DateTime.now()
           : DateTime.now(),
       verificationStatus: ver,
       locationName: json['locationName']?.toString() ?? 'Reported Safety Area',
-      summary: json['summary']?.toString() ?? 'Community-reported safety concern.',
+      summary:
+          json['summary']?.toString() ?? 'Community-reported safety concern.',
       confirmationsCount: (json['confirmationsCount'] as num?)?.toInt() ?? 0,
       disputesCount: (json['disputesCount'] as num?)?.toInt() ?? 0,
       reports: reportsList,

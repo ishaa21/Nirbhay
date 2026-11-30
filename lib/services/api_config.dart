@@ -33,17 +33,21 @@ class ApiConfig {
   // Map Provider Configuration (OpenFreeMap & OpenStreetMap)
   // ─────────────────────────────────────────────────────────────────────────
   /// OpenFreeMap vector MapLibre style URL (Liberty / Positron)
-  static const String openFreeMapStyleUrl = 'https://tiles.openfreemap.org/styles/liberty';
+  static const String openFreeMapStyleUrl =
+      'https://tiles.openfreemap.org/styles/liberty';
 
   /// OpenStreetMap standard raster tile template
-  static const String mapRasterTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  static const String mapRasterTileUrl =
+      'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
   /// Fast high-availability raster tile alternative (CartoDB Voyager)
-  static const String cartoRasterTileUrl = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+  static const String cartoRasterTileUrl =
+      'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 
   /// Application identifier for OSM tile usage policy
   static const String mapUserAgentPackage = 'com.ishaa21.nirbhay';
 
   /// Mandatory legal attribution for OpenStreetMap data & tiles
-  static const String mapAttribution = 'Data © OpenStreetMap contributors, ODbL 1.0';
+  static const String mapAttribution =
+      'Data © OpenStreetMap contributors, ODbL 1.0';
 }

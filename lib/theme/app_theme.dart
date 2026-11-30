@@ -5,24 +5,107 @@ import 'app_colors.dart';
 class AppTheme {
   AppTheme._();
 
+  static ThemeData get lightTheme {
+    final baseTheme = ThemeData.light();
+    final textTheme = GoogleFonts.manropeTextTheme(baseTheme.textTheme);
+
+    const primaryColor = Color(0xFF301427);
+    const surfaceColor = Color(0xFFFCF8F9);
+    const onSurfaceColor = Color(0xFF1B1B1C);
+    const onSurfaceVariantColor = Color(0xFF4E4449);
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      scaffoldBackgroundColor: surfaceColor,
+      primaryColor: primaryColor,
+      colorScheme: const ColorScheme.light(
+        primary: primaryColor,
+        secondary: Color(0xFF705D67),
+        surface: surfaceColor,
+        onSurface: onSurfaceColor,
+        onSurfaceVariant: onSurfaceVariantColor,
+        error: Color(0xFFBA1A1A),
+        onError: Colors.white,
+        outline: Color(0xFFD1C3C9),
+        outlineVariant: Color(0xFFE5DCE0),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: primaryColor,
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      cardTheme: CardThemeData(
+        color: Colors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Color(0x1A301427)),
+        ),
+      ),
+      textTheme: textTheme.copyWith(
+        displayLarge: textTheme.displayLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: onSurfaceColor,
+        ),
+        displayMedium: textTheme.displayMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: onSurfaceColor,
+        ),
+        titleLarge: textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: primaryColor,
+        ),
+        titleMedium: textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: primaryColor,
+        ),
+        bodyLarge: textTheme.bodyLarge?.copyWith(color: onSurfaceColor),
+        bodyMedium: textTheme.bodyMedium?.copyWith(
+          color: onSurfaceVariantColor,
+        ),
+      ),
+    );
+  }
+
   static ThemeData get darkTheme {
     final baseTheme = ThemeData.dark();
     final textTheme = GoogleFonts.manropeTextTheme(baseTheme.textTheme);
 
+    const primaryColor = Color(0xFFFFD8ED);
+    const surfaceColor = Color(0xFF130912);
+    const cardBgColor = Color(0xFF221320);
+    const onSurfaceColor = Color(0xFFF5EBF2);
+    const onSurfaceVariantColor = Color(0xFFB0A2AA);
+
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: surfaceColor,
+      primaryColor: primaryColor,
       colorScheme: const ColorScheme.dark(
-        primary: AppColors.primary,
-        secondary: AppColors.secondary,
-        surface: AppColors.surface,
-        onSurface: AppColors.onSurface,
-        onSurfaceVariant: AppColors.onSurfaceVariant,
-        error: AppColors.error,
-        onError: AppColors.onError,
-        outline: AppColors.outline,
-        outlineVariant: AppColors.outlineVariant,
+        primary: primaryColor,
+        secondary: Color(0xFFD9C8D4),
+        surface: surfaceColor,
+        onSurface: onSurfaceColor,
+        onSurfaceVariant: onSurfaceVariantColor,
+        error: Color(0xFFFFB4AB),
+        onError: Color(0xFF690005),
+        outline: Color(0xFF998D94),
+        outlineVariant: Color(0xFF4C4449),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: cardBgColor,
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      cardTheme: CardThemeData(
+        color: cardBgColor,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Color(0x33FFFFFF)),
+        ),
       ),
       textTheme: textTheme.copyWith(
         displayLarge: textTheme.displayLarge?.copyWith(
@@ -70,11 +153,15 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.surfaceContainerHigh.withOpacity(0.4),
         border: UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.outlineVariant.withOpacity(0.3)),
+          borderSide: BorderSide(
+            color: AppColors.outlineVariant.withOpacity(0.3),
+          ),
           borderRadius: BorderRadius.circular(8),
         ),
         enabledBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.outlineVariant.withOpacity(0.3)),
+          borderSide: BorderSide(
+            color: AppColors.outlineVariant.withOpacity(0.3),
+          ),
           borderRadius: BorderRadius.circular(8),
         ),
         focusedBorder: UnderlineInputBorder(
@@ -85,9 +172,7 @@ class AppTheme {
           color: AppColors.onSurfaceVariant,
           fontSize: 10,
         ),
-        hintStyle: textTheme.bodyMedium?.copyWith(
-          color: AppColors.outline,
-        ),
+        hintStyle: textTheme.bodyMedium?.copyWith(color: AppColors.outline),
       ),
       // Configure checkbox style
       checkboxTheme: CheckboxThemeData(
@@ -98,9 +183,7 @@ class AppTheme {
           return null;
         }),
         side: const BorderSide(color: AppColors.outlineVariant, width: 2),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
       ),
     );
   }

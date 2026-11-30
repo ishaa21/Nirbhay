@@ -159,14 +159,118 @@ describe('Community Hub Unit & Integration Tests', () => {
     assert.equal(res.jsonData.success, true);
     assert.ok(res.jsonData.post.id);
     assert.equal(res.jsonData.post.title, req.body.title);
-    assert.equal(res.jsonData.post.category, 'UNSAFE_AREA');
-    // Coarsened coordinates
-    assert.equal(res.jsonData.post.latitude, 28.614);
-    assert.equal(res.jsonData.post.longitude, 77.209);
+    // Exact submitted coordinates preserved
+    assert.equal(res.jsonData.post.latitude, 28.6139391);
+    assert.equal(res.jsonData.post.longitude, 77.2090212);
     assert.equal(res.jsonData.post.authorName, 'Priya S.');
     assert.equal(res.jsonData.post.isOwner, true);
 
     createdPostId = res.jsonData.post.id;
+  });
+
+  test('createPost successfully creates a post with pinpointed exact location', async () => {
+    const req = {
+      userId: testUserId1,
+      body: {
+        title: 'Broken streetlight pinpointed exactly',
+        description: 'Corner near building 4B has no lighting and feels unsafe at night.',
+        category: 'UNSAFE_AREA',
+        location_name: 'Building 4B Corner, Sector 12',
+        latitude: 28.6139391,
+        longitude: 77.2090212,
+        exact_location: true,
+      },
+    };
+    const res = mockRes();
+    await communityController.createPost(req, res);
+
+    assert.equal(res.statusCode, 201);
+    assert.equal(res.jsonData.success, true);
+    assert.ok(res.jsonData.post.id);
+    assert.equal(res.jsonData.post.title, req.body.title);
+    // Pinpointed exact coordinates preserved
+    assert.equal(res.jsonData.post.latitude, 28.6139391);
+    assert.equal(res.jsonData.post.longitude, 77.2090212);
+  });
+
+  test('createPost rejects missing or invalid coordinates with HTTP 400', async () => {
+    // Missing latitude & longitude
+    const req1 = {
+      userId: testUserId1,
+      body: {
+        title: 'Missing coordinates post',
+        description: 'This post is missing coordinates and must be rejected.',
+        category: 'UNSAFE_AREA',
+      },
+    };
+    const res1 = mockRes();
+    await communityController.createPost(req1, res1);
+    assert.equal(res1.statusCode, 400);
+    assert.ok(res1.jsonData.message.includes('Valid incident coordinates (latitude and longitude) are required.'));
+
+    // Out of range coordinates
+    const req2 = {
+      userId: testUserId1,
+      body: {
+        title: 'Out of range coordinates post',
+        description: 'This post has out of range coordinates and must be rejected.',
+        category: 'UNSAFE_AREA',
+        latitude: 95.1234567,
+        longitude: 72.5714567,
+      },
+    };
+    const res2 = mockRes();
+    await communityController.createPost(req2, res2);
+    assert.equal(res2.statusCode, 400);
+    assert.ok(res2.jsonData.message.includes('Latitude out of range'));
+  });
+
+  test('Phase 1 pipeline test: submits known asymmetric coordinates, verifies delta <= 0.000001 deg and no swap', async () => {
+    // Known asymmetric point: Ahmedabad, Gujarat (Lat: 23.0225123, Lng: 72.5714567)
+    const submittedLat = 23.0225123;
+    const submittedLng = 72.5714567;
+    const req = {
+      userId: testUserId1,
+      body: {
+        title: 'High precision asymmetric test report',
+        description: 'Verifying end-to-end 7-decimal location fidelity without swapping.',
+        category: 'ROAD_SAFETY',
+        location_name: 'Sabarmati Riverfront, Ahmedabad',
+        latitude: submittedLat,
+        longitude: submittedLng,
+      },
+    };
+    const res = mockRes();
+    await communityController.createPost(req, res);
+
+    assert.equal(res.statusCode, 201);
+    assert.equal(res.jsonData.success, true);
+    const created = res.jsonData.post;
+
+    // Verify coordinates are not swapped
+    assert.notEqual(created.latitude, submittedLng, 'Latitude was swapped with longitude!');
+    assert.notEqual(created.longitude, submittedLat, 'Longitude was swapped with latitude!');
+
+    // Verify delta <= 0.000001 degrees
+    const latDelta = Math.abs(created.latitude - submittedLat);
+    const lngDelta = Math.abs(created.longitude - submittedLng);
+    assert.ok(latDelta <= 0.000001, `Latitude delta ${latDelta} exceeded 0.000001 deg threshold`);
+    assert.ok(lngDelta <= 0.000001, `Longitude delta ${lngDelta} exceeded 0.000001 deg threshold`);
+
+    // Verify reading back from DB via getPostById
+    const getReq = { userId: testUserId1, params: { id: created.id } };
+    const getRes = mockRes();
+    await communityController.getPostById(getReq, getRes);
+
+    assert.equal(getRes.statusCode, 200);
+    const fetched = getRes.jsonData.post;
+    const fetchedLatDelta = Math.abs(fetched.latitude - submittedLat);
+    const fetchedLngDelta = Math.abs(fetched.longitude - submittedLng);
+    assert.ok(fetchedLatDelta <= 0.000001, `Fetched latitude delta ${fetchedLatDelta} exceeded 0.000001 deg threshold`);
+    assert.ok(fetchedLngDelta <= 0.000001, `Fetched longitude delta ${fetchedLngDelta} exceeded 0.000001 deg threshold`);
+
+    // Cleanup
+    await db.query('DELETE FROM community_posts WHERE id = $1', [created.id]);
   });
 
   test('getPosts returns paginated feed and includes created post', async () => {

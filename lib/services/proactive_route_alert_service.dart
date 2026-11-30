@@ -10,7 +10,8 @@ import 'language_service.dart';
 import 'location_update_service.dart';
 
 class ProactiveRouteAlertService {
-  static final ProactiveRouteAlertService _instance = ProactiveRouteAlertService._internal();
+  static final ProactiveRouteAlertService _instance =
+      ProactiveRouteAlertService._internal();
   factory ProactiveRouteAlertService() => _instance;
   ProactiveRouteAlertService._internal();
 
@@ -92,6 +93,45 @@ class ProactiveRouteAlertService {
       }
     };
     LocationUpdateService().statusNotifier.addListener(_trackingListener!);
+
+    // Start continuous background geofence listener for proactive danger notifications
+    _startContinuousPositionMonitoring();
+  }
+
+  StreamSubscription<Position>? _positionStreamSub;
+
+  void _startContinuousPositionMonitoring() async {
+    try {
+      if (!kIsWeb && Platform.isAndroid) {
+        try {
+          await _platform.invokeMethod('requestNotificationPermission');
+        } catch (_) {}
+      }
+
+      final perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied ||
+          perm == LocationPermission.deniedForever) {
+        return;
+      }
+
+      _positionStreamSub?.cancel();
+      _positionStreamSub =
+          Geolocator.getPositionStream(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.medium,
+              distanceFilter: 20, // Re-evaluate every 20 meters of movement
+            ),
+          ).listen(
+            (pos) {
+              onLocationUpdated(pos);
+            },
+            onError: (err) {
+              debugPrint('[RouteAlertService] Position stream error: $err');
+            },
+          );
+    } catch (e) {
+      debugPrint('[RouteAlertService] Error starting position stream: $e');
+    }
   }
 
   Future<void> setEnabled(bool enabled) async {
@@ -106,7 +146,10 @@ class ProactiveRouteAlertService {
 
   Future<void> setWarningDistance(int meters) async {
     _warningDistanceMeters = meters.clamp(200, 1000);
-    await _storage.write(key: _keyDistance, value: _warningDistanceMeters.toString());
+    await _storage.write(
+      key: _keyDistance,
+      value: _warningDistanceMeters.toString(),
+    );
   }
 
   Future<void> setVibrate(bool value) async {
@@ -120,14 +163,18 @@ class ProactiveRouteAlertService {
   }
 
   /// Evaluates new GPS position against safety hotspots
-  Future<void> onLocationUpdated(Position position, {List<Map<String, double>>? plannedWaypoints}) async {
+  Future<void> onLocationUpdated(
+    Position position, {
+    List<Map<String, double>>? plannedWaypoints,
+  }) async {
     if (!_isEnabled) return;
 
     _lastEvaluatedPosition = position;
 
     // Refresh hotspot cache if older than 90 seconds or user moved > 1km from last fetch
     final now = DateTime.now();
-    final cacheExpired = _lastHotspotFetchTime == null ||
+    final cacheExpired =
+        _lastHotspotFetchTime == null ||
         now.difference(_lastHotspotFetchTime!).inSeconds > 90;
 
     if (cacheExpired) {
@@ -145,7 +192,8 @@ class ProactiveRouteAlertService {
         radiusKm: 8.0,
       );
 
-      if (res['success'] == true && res['hotspots'] is List<SafetyHotspotModel>) {
+      if (res['success'] == true &&
+          res['hotspots'] is List<SafetyHotspotModel>) {
         _cachedHotspots = res['hotspots'] as List<SafetyHotspotModel>;
         _lastHotspotFetchTime = DateTime.now();
       }
@@ -154,7 +202,10 @@ class ProactiveRouteAlertService {
     }
   }
 
-  void _evaluateProximityToHotspots(Position position, List<Map<String, double>>? waypoints) {
+  void _evaluateProximityToHotspots(
+    Position position,
+    List<Map<String, double>>? waypoints,
+  ) {
     if (_cachedHotspots.isEmpty) {
       activeAlertNotifier.value = null;
       upcomingAlertsNotifier.value = [];
@@ -197,7 +248,8 @@ class ProactiveRouteAlertService {
         // Deduplication & tier progression check
         final lastTier = _alertedTiers[hotspot.id];
         final lastTime = _lastAlertTimestamps[hotspot.id];
-        final cooldownElapsed = lastTime == null || now.difference(lastTime).inMinutes >= 15;
+        final cooldownElapsed =
+            lastTime == null || now.difference(lastTime).inMinutes >= 15;
 
         bool shouldNotify = false;
         if (lastTier == null) {
@@ -224,8 +276,18 @@ class ProactiveRouteAlertService {
     }
 
     upcoming.sort((a, b) {
-      final da = Geolocator.distanceBetween(position.latitude, position.longitude, a.latitude, a.longitude);
-      final db = Geolocator.distanceBetween(position.latitude, position.longitude, b.latitude, b.longitude);
+      final da = Geolocator.distanceBetween(
+        position.latitude,
+        position.longitude,
+        a.latitude,
+        a.longitude,
+      );
+      final db = Geolocator.distanceBetween(
+        position.latitude,
+        position.longitude,
+        b.latitude,
+        b.longitude,
+      );
       return da.compareTo(db);
     });
 
@@ -248,23 +310,29 @@ class ProactiveRouteAlertService {
     if (lang == 'hi') {
       title = '⚠️ सुरक्षा अलर्ट: आगे संभावित असुरक्षित क्षेत्र';
       if (tier == 'INSIDE') {
-        body = 'आप हाल ही में रिपोर्ट किए गए असुरक्षित क्षेत्र में हैं ($catName)। कृपया सतर्क रहें।';
+        body =
+            'आप हाल ही में रिपोर्ट किए गए असुरक्षित क्षेत्र में हैं ($catName)। कृपया सतर्क रहें।';
       } else {
-        body = 'आप $catName की रिपोर्ट वाले क्षेत्र के करीब पहुंच रहे हैं (~$distanceMeters मी)। कृपया अपने परिवेश के प्रति सचेत रहें।';
+        body =
+            'आप $catName की रिपोर्ट वाले क्षेत्र के करीब पहुंच रहे हैं (~$distanceMeters मी)। कृपया अपने परिवेश के प्रति सचेत रहें।';
       }
     } else if (lang == 'gu') {
       title = '⚠️ સુરક્ષા એલર્ટ: આગળ સંભવિત અસુરક્ષિત વિસ્તાર';
       if (tier == 'INSIDE') {
-        body = 'તમે તાજેતરમાં નોંધાયેલ અસુરક્ષિત ક્ષેત્રમાં છો ($catName). કૃપા કરીને સાવચેત રહો.';
+        body =
+            'તમે તાજેતરમાં નોંધાયેલ અસુરક્ષિત ક્ષેત્રમાં છો ($catName). કૃપા કરીને સાવચેત રહો.';
       } else {
-        body = 'તમે $catName ના અહેવાલવાળા વિસ્તારની નજીક પહોંચી રહ્યા છો (~$distanceMeters મી). કૃપા કરીને સાવચેત રહો.';
+        body =
+            'તમે $catName ના અહેવાલવાળા વિસ્તારની નજીક પહોંચી રહ્યા છો (~$distanceMeters મી). કૃપા કરીને સાવચેત રહો.';
       }
     } else {
       title = '⚠️ Safety Alert: Potentially Unsafe Area Ahead';
       if (tier == 'INSIDE') {
-        body = 'You are currently inside an area with recent safety reports ($catName). Please remain vigilant.';
+        body =
+            'You are currently inside an area with recent safety reports ($catName). Please remain vigilant.';
       } else {
-        body = 'Approaching area with community safety reports ($catName) in ~$distanceMeters m. Please stay alert.';
+        body =
+            'Approaching area with community safety reports ($catName) in ~$distanceMeters m. Please stay alert.';
       }
     }
 
@@ -281,7 +349,9 @@ class ProactiveRouteAlertService {
           'sound': _sound,
         });
       } catch (e) {
-        debugPrint('[RouteAlertService] Native notification dispatch error: $e');
+        debugPrint(
+          '[RouteAlertService] Native notification dispatch error: $e',
+        );
       }
     }
   }

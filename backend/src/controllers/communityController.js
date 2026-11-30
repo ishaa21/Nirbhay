@@ -57,6 +57,35 @@ const maskAuthorName = (fullName) => {
 };
 
 /**
+ * Forward geocodes a location query using OpenStreetMap Nominatim with safe timeout.
+ */
+const geocodeLocationName = async (query) => {
+  if (!query || typeof query !== 'string' || query.trim().length < 2) return null;
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query.trim())}&limit=1`;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'NirbhaySafetyApp/1.0', Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0 && data[0].lat && data[0].lon) {
+      return {
+        lat: parseFloat(data[0].lat),
+        lng: parseFloat(data[0].lon),
+        displayName: data[0].display_name,
+      };
+    }
+  } catch (err) {
+    // Graceful fallback
+  }
+  return null;
+};
+
+/**
  * GET /api/community/posts
  * Paginated feed with category, sort, and nearby filters.
  */
@@ -311,7 +340,7 @@ const getPostById = async (req, res) => {
  */
 const createPost = async (req, res) => {
   const userId = req.userId;
-  const { title, description, category, location_name, latitude, longitude } = req.body;
+  const { title, description, category, location_name, latitude, longitude, exact_location, is_exact } = req.body;
 
   // Validation
   if (!title || typeof title !== 'string' || title.trim().length < 3) {
@@ -348,14 +377,36 @@ const createPost = async (req, res) => {
     });
   }
 
-  // Location validation & privacy coarsening
-  const coarseLat = coarsenCoordinate(latitude);
-  const coarseLng = coarsenCoordinate(longitude);
+  // Location validation: user-picked location is the sole source.
+  // Reject missing, NaN or invalid coordinates. No auto-geocode or city-center fallback.
+  let reportLat = null;
+  let reportLng = null;
 
-  if (coarseLat !== null && (coarseLat < -90 || coarseLat > 90)) {
+  if (latitude !== undefined && latitude !== null && latitude !== '') {
+    const parsedLat = parseFloat(latitude);
+    if (!isNaN(parsedLat)) {
+      reportLat = Math.round(parsedLat * 10000000) / 10000000;
+    }
+  }
+
+  if (longitude !== undefined && longitude !== null && longitude !== '') {
+    const parsedLng = parseFloat(longitude);
+    if (!isNaN(parsedLng)) {
+      reportLng = Math.round(parsedLng * 10000000) / 10000000;
+    }
+  }
+
+  if (reportLat === null || reportLng === null) {
+    return res.status(400).json({
+      success: false,
+      message: 'Valid incident coordinates (latitude and longitude) are required.',
+    });
+  }
+
+  if (reportLat < -90 || reportLat > 90) {
     return res.status(400).json({ success: false, message: 'Latitude out of range [-90, 90].' });
   }
-  if (coarseLng !== null && (coarseLng < -180 || coarseLng > 180)) {
+  if (reportLng < -180 || reportLng > 180) {
     return res.status(400).json({ success: false, message: 'Longitude out of range [-180, 180].' });
   }
 
@@ -375,8 +426,8 @@ const createPost = async (req, res) => {
         title.trim(),
         description.trim(),
         cleanLocationName,
-        coarseLat,
-        coarseLng,
+        reportLat,
+        reportLng,
       ]
     );
 
@@ -424,7 +475,7 @@ const createPost = async (req, res) => {
 const updatePost = async (req, res) => {
   const userId = req.userId;
   const { id } = req.params;
-  const { title, description, category } = req.body;
+  const { title, description, category, location_name, latitude, longitude } = req.body;
 
   if (!isValidUuid(id)) {
     return res.status(400).json({ success: false, message: 'Invalid post ID format.' });
@@ -487,6 +538,31 @@ const updatePost = async (req, res) => {
       }
       params.push(cleanCat);
       updates.push(`category = $${params.length}`);
+    }
+
+    if (location_name !== undefined) {
+      const cleanLoc = location_name && typeof location_name === 'string'
+        ? location_name.trim().slice(0, 255)
+        : null;
+      params.push(cleanLoc);
+      updates.push(`location_name = $${params.length}`);
+    }
+
+    if (latitude !== undefined && longitude !== undefined) {
+      if (latitude === null && longitude === null) {
+        updates.push('latitude = NULL');
+        updates.push('longitude = NULL');
+      } else {
+        const parsedLat = parseFloat(latitude);
+        const parsedLng = parseFloat(longitude);
+        if (isNaN(parsedLat) || isNaN(parsedLng) || parsedLat < -90 || parsedLat > 90 || parsedLng < -180 || parsedLng > 180) {
+          return res.status(400).json({ success: false, message: 'Invalid coordinates provided.' });
+        }
+        params.push(Math.round(parsedLat * 10000000) / 10000000);
+        updates.push(`latitude = $${params.length}`);
+        params.push(Math.round(parsedLng * 10000000) / 10000000);
+        updates.push(`longitude = $${params.length}`);
+      }
     }
 
     if (updates.length === 0) {
@@ -1062,7 +1138,7 @@ const fetchActiveSafetyReports = async ({
     "NOT (p.moderation_status = 'FLAGGED' AND p.reports_count >= 3)",
     "p.latitude IS NOT NULL",
     "p.longitude IS NOT NULL",
-    "p.created_at >= NOW() - INTERVAL '30 days'",
+    "p.created_at >= NOW() - INTERVAL '180 days'",
   ];
   const params = [];
 
@@ -1150,20 +1226,22 @@ const fetchActiveSafetyReports = async ({
  */
 const getSafetyHotspots = async (req, res) => {
   try {
-    const { minLat, minLng, maxLat, maxLng, latitude, longitude, radiusKm, category } = req.query;
+    const { minLat, minLng, maxLat, maxLng, latitude, longitude, radiusKm, category, all, individual } = req.query;
 
     const reports = await fetchActiveSafetyReports({
-      minLat,
-      minLng,
-      maxLat,
-      maxLng,
-      latitude,
-      longitude,
-      radiusKm,
+      minLat: all === 'true' ? undefined : minLat,
+      minLng: all === 'true' ? undefined : minLng,
+      maxLat: all === 'true' ? undefined : maxLat,
+      maxLng: all === 'true' ? undefined : maxLng,
+      latitude: all === 'true' ? undefined : latitude,
+      longitude: all === 'true' ? undefined : longitude,
+      radiusKm: all === 'true' ? undefined : radiusKm,
       category,
     });
 
-    const clusters = clusterReports(reports);
+    const clusters = individual === 'true'
+      ? reports.map((r) => [r])
+      : clusterReports(reports);
     const hotspots = [];
 
     for (const cluster of clusters) {
@@ -1361,20 +1439,31 @@ const submitHotspotFeedback = async (req, res) => {
 
     let targetPostId = postId;
 
-    // If postId is not provided directly, find the primary post associated with this hotspot ID
-    if (!targetPostId) {
-      const match = req.params.id.match(/^hotspot_(-?\d+)_(-?\d+)$/);
+    // If postId is not provided directly or is not a valid UUID, find the primary post from hotspot ID or centroid
+    if (!targetPostId || !isValidUuid(targetPostId)) {
+      const match = req.params.id.match(/(-?\d+)_(-?\d+)/);
       if (match) {
         const approxLat = parseInt(match[1], 10) / 1000;
         const approxLng = parseInt(match[2], 10) / 1000;
-        const reports = await fetchActiveSafetyReports({
-          latitude: approxLat,
-          longitude: approxLng,
-          radiusKm: 0.5,
-        });
-        if (reports.length > 0) {
-          targetPostId = reports[0].id;
+        const reportsRes = await db.query(
+          `SELECT id FROM community_posts 
+           WHERE status = 'ACTIVE' 
+             AND latitude IS NOT NULL AND longitude IS NOT NULL
+           ORDER BY (
+             6371000 * acos(
+               cos(radians($1)) * cos(radians(latitude)) *
+               cos(radians(longitude) - radians($2)) +
+               sin(radians($1)) * sin(radians(latitude))
+             )
+           ) ASC
+           LIMIT 1`,
+          [approxLat, approxLng]
+        );
+        if (reportsRes.rows.length > 0) {
+          targetPostId = reportsRes.rows[0].id;
         }
+      } else if (isValidUuid(req.params.id)) {
+        targetPostId = req.params.id;
       }
     }
 

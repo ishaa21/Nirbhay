@@ -8,7 +8,6 @@ import 'dashboard_screen.dart';
 import 'fake_call_screen.dart';
 import 'signin_screen.dart';
 
-
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -16,11 +15,12 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
-  
+
   double _progress = 0.0;
   Timer? _progressTimer;
   final Random _random = Random();
@@ -46,7 +46,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     _scaleAnimation = CurvedAnimation(
       parent: _animationController,
       // Custom ease out cubic/bezier approximation using Curves.easeOutCubic
-      curve: const Interval(0.0, 1.0, curve: Curves.easeOutCubic), // 1.5s equivalent
+      curve: const Interval(
+        0.0,
+        1.0,
+        curve: Curves.easeOutCubic,
+      ), // 1.5s equivalent
     );
 
     _animationController.forward();
@@ -81,8 +85,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       }
 
       // Non-linear speed to feel more natural/organic
-      final double increment = _random.nextDouble() * 0.02; // Random increment up to 2%
-      
+      final double increment =
+          _random.nextDouble() * 0.02; // Random increment up to 2%
+
       setState(() {
         _progress = (_progress + increment).clamp(0.0, 1.0);
       });
@@ -116,7 +121,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     bool isLoggedIn = false;
     try {
-      isLoggedIn = await AuthService().isLoggedIn().timeout(const Duration(seconds: 5));
+      isLoggedIn = await AuthService().isLoggedIn().timeout(
+        const Duration(seconds: 5),
+      );
     } catch (_) {
       // If server check times out on splash, default to false/login screen or stored local session
       final user = await AuthService().getCurrentUser();
@@ -125,22 +132,20 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     if (!mounted) return;
 
-    final targetScreen = isLoggedIn ? const DashboardScreen() : const SignInScreen();
+    final targetScreen = isLoggedIn
+        ? const DashboardScreen()
+        : const SignInScreen();
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) => targetScreen,
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(
-            opacity: animation,
-            child: child,
-          );
+          return FadeTransition(opacity: animation, child: child);
         },
         transitionDuration: const Duration(milliseconds: 800),
       ),
     );
   }
-
 
   @override
   void dispose() {
@@ -182,10 +187,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   return Transform.scale(
                     // Scale from 0.92 to 1.0
                     scale: 0.92 + (0.08 * _scaleAnimation.value),
-                    child: Opacity(
-                      opacity: _fadeAnimation.value,
-                      child: child,
-                    ),
+                    child: Opacity(opacity: _fadeAnimation.value, child: child),
                   );
                 },
                 child: SizedBox(
@@ -206,22 +208,20 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 ),
               ),
               const SizedBox(height: 48), // mt-12 in tailwind spacing
-              
               // Progress Bar Section
               AnimatedBuilder(
                 animation: _animationController,
                 builder: (context, child) {
-                  return Opacity(
-                    opacity: _fadeAnimation.value,
-                    child: child,
-                  );
+                  return Opacity(opacity: _fadeAnimation.value, child: child);
                 },
                 child: Container(
                   width: 128, // w-32 in tailwind
                   height: 1.5, // h-[1px] subtle thin bar
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(9999),
-                    color: const Color(0xFF807479).withOpacity(0.3), // outline-variant/30
+                    color: const Color(
+                      0xFF807479,
+                    ).withOpacity(0.3), // outline-variant/30
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Align(
@@ -229,7 +229,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     child: FractionallySizedBox(
                       widthFactor: _progress,
                       child: Container(
-                        color: const Color(0xFF301427), // primary from theme config
+                        color: const Color(
+                          0xFF301427,
+                        ), // primary from theme config
                       ),
                     ),
                   ),

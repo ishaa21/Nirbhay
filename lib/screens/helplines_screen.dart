@@ -37,7 +37,11 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).couldNotLaunchDialerFor(number))),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).couldNotLaunchDialerFor(number),
+            ),
+          ),
         );
       }
     }
@@ -46,12 +50,16 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
   void _copyToClipboard(String text) {
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).copiedToClipboardVal(text))),
+      SnackBar(
+        content: Text(AppLocalizations.of(context).copiedToClipboardVal(text)),
+      ),
     );
   }
 
   void _openWhatsApp(String number, String message) async {
-    final Uri url = Uri.parse('https://wa.me/91$number?text=${Uri.encodeComponent(message)}');
+    final Uri url = Uri.parse(
+      'https://wa.me/91$number?text=${Uri.encodeComponent(message)}',
+    );
     if (await canLaunchUrl(url)) {
       await launchUrl(url);
     } else {
@@ -126,7 +134,9 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    AppLocalizations.of(context).translate('rapidAssistanceCards'),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('rapidAssistanceCards'),
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -135,7 +145,10 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                   ),
                   Text(
                     AppLocalizations.of(context).translate('autoRecordedLines'),
-                    style: const TextStyle(fontSize: 12, color: _onSurfaceVariant),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: _onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -147,7 +160,9 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
 
               // 6. Specialized Directories (Accordions)
               Text(
-                AppLocalizations.of(context).translate('specializedDirectories'),
+                AppLocalizations.of(
+                  context,
+                ).translate('specializedDirectories'),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -191,7 +206,11 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                 Expanded(
                   child: Text(
                     AppLocalizations.of(context).delhiNcrActiveDispatch,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _onSurface),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _onSurface,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -211,7 +230,11 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                 const SizedBox(width: 4),
                 Text(
                   AppLocalizations.of(context).priority1Ready,
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: _onSecondaryContainer),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: _onSecondaryContainer,
+                  ),
                 ),
               ],
             ),
@@ -236,10 +259,18 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
         decoration: InputDecoration(
           hintText: AppLocalizations.of(context).searchHelplineHint,
           hintStyle: const TextStyle(color: _onSurfaceVariant, fontSize: 13),
-          prefixIcon: const Icon(Icons.search, color: _onSurfaceVariant, size: 20),
+          prefixIcon: const Icon(
+            Icons.search,
+            color: _onSurfaceVariant,
+            size: 20,
+          ),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.cancel, color: _onSurfaceVariant, size: 18),
+                  icon: const Icon(
+                    Icons.cancel,
+                    color: _onSurfaceVariant,
+                    size: 18,
+                  ),
                   onPressed: () {
                     _searchController.clear();
                     setState(() => _searchQuery = '');
@@ -268,7 +299,11 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
           CircleAvatar(
             radius: 18,
             backgroundColor: _primary,
-            child: const Icon(Icons.settings_accessibility, size: 18, color: Colors.white),
+            child: const Icon(
+              Icons.settings_accessibility,
+              size: 18,
+              color: Colors.white,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -277,11 +312,18 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
               children: [
                 Text(
                   AppLocalizations.of(context).volumeButtonSosRapidDial,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _primary),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: _primary,
+                  ),
                 ),
                 Text(
                   AppLocalizations.of(context).volumeButtonSosDesc,
-                  style: const TextStyle(fontSize: 11, color: _onSecondaryContainer),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: _onSecondaryContainer,
+                  ),
                 ),
               ],
             ),
@@ -294,14 +336,23 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(AppLocalizations.of(context).volumeButtonTriggerEnabled)),
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(context).volumeButtonTriggerEnabled,
+                  ),
+                ),
               );
             },
-            child: Text(AppLocalizations.of(context).configuredBadge, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+            child: Text(
+              AppLocalizations.of(context).configuredBadge,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -313,7 +364,9 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
   // ──────────────────────────────────────────────────────────────────────────
   Widget _buildNational112Card() {
     if (_searchQuery.isNotEmpty &&
-        !'112 national emergency police fire ambulance'.contains(_searchQuery)) {
+        !'112 national emergency police fire ambulance'.contains(
+          _searchQuery,
+        )) {
       return const SizedBox.shrink();
     }
 
@@ -343,7 +396,11 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                     CircleAvatar(
                       radius: 16,
                       backgroundColor: _error,
-                      child: const Icon(Icons.crisis_alert, size: 18, color: Colors.white),
+                      child: const Icon(
+                        Icons.crisis_alert,
+                        size: 18,
+                        color: Colors.white,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -360,7 +417,9 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                             ),
                           ),
                           Text(
-                            AppLocalizations.of(context).translate('national112'),
+                            AppLocalizations.of(
+                              context,
+                            ).translate('national112'),
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -384,7 +443,11 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                 ),
                 child: Text(
                   AppLocalizations.of(context).etaUnder15s,
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFFFD8ED)),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFFFFD8ED),
+                  ),
                 ),
               ),
             ],
@@ -392,7 +455,11 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
           const SizedBox(height: 10),
           Text(
             AppLocalizations.of(context).unifiedCrisisDesc,
-            style: const TextStyle(fontSize: 12.5, color: Color(0xFFE7BAD3), height: 1.4),
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: Color(0xFFE7BAD3),
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: 12),
 
@@ -401,9 +468,18 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              _BadgeItem(icon: Icons.schedule, text: AppLocalizations.of(context).desk247Priority),
-              _BadgeItem(icon: Icons.translate, text: AppLocalizations.of(context).languages22Indian),
-              _BadgeItem(icon: Icons.location_on, text: AppLocalizations.of(context).satelliteDispatch),
+              _BadgeItem(
+                icon: Icons.schedule,
+                text: AppLocalizations.of(context).desk247Priority,
+              ),
+              _BadgeItem(
+                icon: Icons.translate,
+                text: AppLocalizations.of(context).languages22Indian,
+              ),
+              _BadgeItem(
+                icon: Icons.location_on,
+                text: AppLocalizations.of(context).satelliteDispatch,
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -417,12 +493,20 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                     backgroundColor: _error,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     elevation: 0,
                   ),
                   onPressed: () => _callNumber('112'),
                   icon: const Icon(Icons.phone_in_talk, size: 18),
-                  label: Text(AppLocalizations.of(context).call112, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                  label: Text(
+                    AppLocalizations.of(context).call112,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -432,12 +516,20 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                     backgroundColor: const Color(0xFF48293D),
                     foregroundColor: const Color(0xFFFFD8ED),
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     elevation: 0,
                   ),
                   onPressed: () => _copyToClipboard('112'),
                   icon: const Icon(Icons.content_copy, size: 18),
-                  label: Text(AppLocalizations.of(context).copyDial, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                  label: Text(
+                    AppLocalizations.of(context).copyDial,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -458,7 +550,11 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
         'number': '1091',
         'subtitle': l10n.womenHelplineSub,
         'desc': l10n.womenHelplineDesc,
-        'badges': [l10n.badge247Available, l10n.badgeHindiEngRegional, l10n.badgeResponseUnder30s],
+        'badges': [
+          l10n.badge247Available,
+          l10n.badgeHindiEngRegional,
+          l10n.badgeResponseUnder30s,
+        ],
         'icon': Icons.female,
       },
       {
@@ -466,7 +562,11 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
         'number': '7827170170',
         'subtitle': l10n.ncwHelplineSub,
         'desc': l10n.ncwHelplineDesc,
-        'badges': [l10n.badge247Online, l10n.badgeWhatsappSosEnabled, l10n.badgeLegalCounsel],
+        'badges': [
+          l10n.badge247Online,
+          l10n.badgeWhatsappSosEnabled,
+          l10n.badgeLegalCounsel,
+        ],
         'icon': Icons.support_agent,
         'isWhatsapp': true,
       },
@@ -475,7 +575,11 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
         'number': '1930',
         'subtitle': l10n.cyberCrimeSub,
         'desc': l10n.cyberCrimeDesc,
-        'badges': [l10n.badge247Operation, l10n.badgeEngHindiRegional, l10n.badgeFirFilingGuidance],
+        'badges': [
+          l10n.badge247Operation,
+          l10n.badgeEngHindiRegional,
+          l10n.badgeFirFilingGuidance,
+        ],
         'icon': Icons.security,
       },
       {
@@ -483,21 +587,32 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
         'number': '1098',
         'subtitle': l10n.childlineSub,
         'desc': l10n.childlineDesc,
-        'badges': [l10n.badge247FreeHelpline, l10n.badgePanIndiaSupport, l10n.badgeStrictAnonymity],
+        'badges': [
+          l10n.badge247FreeHelpline,
+          l10n.badgePanIndiaSupport,
+          l10n.badgeStrictAnonymity,
+        ],
         'icon': Icons.family_restroom,
       },
     ];
 
     final filtered = items.where((item) {
       if (_searchQuery.isEmpty) return true;
-      final fullText = '${item['title']} ${item['number']} ${item['subtitle']} ${item['desc']}'.toLowerCase();
+      final fullText =
+          '${item['title']} ${item['number']} ${item['subtitle']} ${item['desc']}'
+              .toLowerCase();
       return fullText.contains(_searchQuery);
     }).toList();
 
     if (filtered.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Center(child: Text(l10n.noMatchingHelplinesFound, style: const TextStyle(color: _onSurfaceVariant))),
+        child: Center(
+          child: Text(
+            l10n.noMatchingHelplinesFound,
+            style: const TextStyle(color: _onSurfaceVariant),
+          ),
+        ),
       );
     }
 
@@ -560,20 +675,35 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          title,
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _primary),
+                        Flexible(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: _primary,
+                            ),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: _secondaryContainer,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             number,
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: _onSecondaryContainer),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: _onSecondaryContainer,
+                            ),
                           ),
                         ),
                       ],
@@ -581,7 +711,10 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(fontSize: 11.5, color: _onSurfaceVariant),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: _onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -591,7 +724,11 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
           const SizedBox(height: 10),
           Text(
             desc,
-            style: const TextStyle(fontSize: 12.5, color: _onSurfaceVariant, height: 1.35),
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: _onSurfaceVariant,
+              height: 1.35,
+            ),
           ),
           const SizedBox(height: 10),
 
@@ -606,7 +743,10 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                   color: const Color(0xFFF0EDEE),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text(b, style: const TextStyle(fontSize: 10.5, color: _onSurface)),
+                child: Text(
+                  b,
+                  style: const TextStyle(fontSize: 10.5, color: _onSurface),
+                ),
               );
             }).toList(),
           ),
@@ -621,12 +761,22 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                     backgroundColor: _primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                     elevation: 0,
                   ),
                   onPressed: () => _callNumber(number),
                   icon: const Icon(Icons.call, size: 16),
-                  label: Text(AppLocalizations.of(context).callNumberVal(number), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                  label: Text(
+                    AppLocalizations.of(context).callNumberVal(number),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -637,12 +787,22 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                       backgroundColor: _secondaryContainer,
                       foregroundColor: _primary,
                       padding: const EdgeInsets.symmetric(vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       elevation: 0,
                     ),
                     onPressed: () => _openWhatsApp(number, 'HELP EMERGENCY'),
                     icon: const Icon(Icons.chat, size: 16),
-                    label: Text(AppLocalizations.of(context).whatsAppSos, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                    label: Text(
+                      AppLocalizations.of(context).whatsAppSos,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 )
               else
@@ -652,12 +812,22 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
                       backgroundColor: const Color(0xFFF0EDEE),
                       foregroundColor: _onSurface,
                       padding: const EdgeInsets.symmetric(vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       elevation: 0,
                     ),
                     onPressed: () => _copyToClipboard(number),
                     icon: const Icon(Icons.content_copy, size: 16),
-                    label: Text(AppLocalizations.of(context).copy, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                    label: Text(
+                      AppLocalizations.of(context).copy,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
             ],
@@ -754,7 +924,11 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
         ),
         title: Text(
           title,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _primary),
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: _primary,
+          ),
         ),
         subtitle: Text(
           subtitle,
@@ -787,16 +961,27 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _primary),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: _primary,
+                  ),
                 ),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 11, color: _onSurfaceVariant),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: _onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   displayNumber,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _primary),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: _primary,
+                  ),
                 ),
               ],
             ),
@@ -842,7 +1027,10 @@ class _BadgeItem extends StatelessWidget {
         children: [
           Icon(icon, size: 12, color: Colors.white),
           const SizedBox(width: 4),
-          Text(text, style: const TextStyle(fontSize: 10.5, color: Colors.white)),
+          Text(
+            text,
+            style: const TextStyle(fontSize: 10.5, color: Colors.white),
+          ),
         ],
       ),
     );

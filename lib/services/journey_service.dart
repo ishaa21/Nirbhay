@@ -132,7 +132,9 @@ class JourneyService {
       } else {
         return {
           'success': false,
-          'message': data['message'] ?? 'Failed to start journey (${response.statusCode}).',
+          'message':
+              data['message'] ??
+              'Failed to start journey (${response.statusCode}).',
         };
       }
     } on TimeoutException {
@@ -147,7 +149,11 @@ class JourneyService {
     try {
       final headers = await _authHeaders();
       if (!headers.containsKey('Authorization')) {
-        return {'success': false, 'active': false, 'message': 'Not authenticated.'};
+        return {
+          'success': false,
+          'active': false,
+          'message': 'Not authenticated.',
+        };
       }
 
       final response = await http
@@ -161,7 +167,11 @@ class JourneyService {
           data = decoded;
         }
       } catch (_) {
-        return {'success': false, 'active': false, 'message': 'Unexpected response format.'};
+        return {
+          'success': false,
+          'active': false,
+          'message': 'Unexpected response format.',
+        };
       }
 
       if (response.statusCode == 200) {
@@ -183,7 +193,11 @@ class JourneyService {
     } on TimeoutException {
       return {'success': false, 'active': false, 'message': 'Timed out.'};
     } catch (e) {
-      return {'success': false, 'active': false, 'message': 'Connection error.'};
+      return {
+        'success': false,
+        'active': false,
+        'message': 'Connection error.',
+      };
     }
   }
 
@@ -261,13 +275,18 @@ class JourneyService {
         if (response.statusCode == 200) {
           return {'success': true, 'message': 'Journey ended.'};
         }
-        return {'success': false, 'message': 'Failed to end journey (${response.statusCode}).'};
+        return {
+          'success': false,
+          'message': 'Failed to end journey (${response.statusCode}).',
+        };
       }
 
       if (response.statusCode == 200) {
         return {
           'success': true,
-          'journey': data['journey'] != null ? JourneyModel.fromJson(data['journey']) : null,
+          'journey': data['journey'] != null
+              ? JourneyModel.fromJson(data['journey'])
+              : null,
           'message': data['message'] ?? 'Journey ended.',
         };
       } else {
@@ -303,10 +322,7 @@ class JourneyService {
           .timeout(const Duration(seconds: 10));
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
-      return {
-        'success': response.statusCode == 200,
-        ...data,
-      };
+      return {'success': response.statusCode == 200, ...data};
     } catch (e) {
       return {'success': false, 'message': 'Error: $e'};
     }

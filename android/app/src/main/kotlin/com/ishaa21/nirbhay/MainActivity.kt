@@ -44,6 +44,12 @@ class MainActivity : FlutterActivity() {
         handleIntent(intent)
     }
 
+    override fun onResume() {
+        super.onResume()
+        configureWindowForLockscreen()
+        handleIntent(intent)
+    }
+
     /**
      * Wakes the screen and displays over the Android keyguard / lock screen.
      */

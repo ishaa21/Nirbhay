@@ -138,37 +138,40 @@ class FakeCallScreenState extends State<FakeCallScreen>
   double ringtoneVolume = 0.8;
   bool isPreviewPlaying = false;
   Timer? hapticRingerTimer;
+  FakeCallPermissionStatus? _permissionStatus;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    final initialName = (widget.initialCallerName != null && widget.initialCallerName!.trim().isNotEmpty)
+    final initialName =
+        (widget.initialCallerName != null &&
+            widget.initialCallerName!.trim().isNotEmpty)
         ? widget.initialCallerName!.trim()
         : selectedPreset.defaultName;
     callerNameController = TextEditingController(text: initialName);
 
-    FakeCallService().onCallTriggered = (callerName, callerSubtitle, isAccepted) {
-      if (!mounted) return;
-      setState(() {
-        callerNameController.text = callerName;
-        isArmed = false;
-        countdownRemainingSeconds = 0;
-      });
-      if (isAccepted) {
-        _triggerIncomingCall();
-        handleAcceptCall();
-      } else {
-        _triggerIncomingCall();
-      }
-    };
+    FakeCallService().onCallTriggered =
+        (callerName, callerSubtitle, isAccepted) {
+          if (!mounted) return;
+          setState(() {
+            callerNameController.text = callerName;
+            isArmed = false;
+            countdownRemainingSeconds = 0;
+          });
+          if (isAccepted) {
+            _triggerIncomingCall();
+            handleAcceptCall();
+          } else {
+            _triggerIncomingCall();
+          }
+        };
 
     FakeCallService().onCallCancelled = () {
       if (!mounted) return;
       handleDeclineOrEndCall();
     };
-
 
     if (widget.isFromTrigger) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -190,8 +193,17 @@ class FakeCallScreenState extends State<FakeCallScreen>
       CurvedAnimation(parent: pulseController, curve: Curves.easeInOut),
     );
     _checkPendingBackgroundTrigger();
+    _checkPermissions();
   }
 
+  Future<void> _checkPermissions() async {
+    final status = await FakeCallService().checkPermissions();
+    if (mounted) {
+      setState(() {
+        _permissionStatus = status;
+      });
+    }
+  }
 
   Future<void> _checkPendingBackgroundTrigger() async {
     final info = await FakeCallService().getPendingTrigger();
@@ -212,7 +224,6 @@ class FakeCallScreenState extends State<FakeCallScreen>
     }
   }
 
-
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -223,23 +234,25 @@ class FakeCallScreenState extends State<FakeCallScreen>
     hapticRingerTimer?.cancel();
     FakeCallAudioService().stopRingtone();
     FakeCallService().stopRingtone();
-    FakeCallService().cancelScheduledFakeCall();
+    if (!isArmed) {
+      FakeCallService().cancelScheduledFakeCall();
+    }
     callerNameController.dispose();
     pulseController.dispose();
     super.dispose();
   }
 
-  // ── App Lifecycle (Requirement 4 & Bug 4) ─────────────────────────────────
+  // ── App Lifecycle (Handles lockscreen & background transitions) ───────────
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
-      if (showIncomingOverlay && !isCallConnected) {
-        FakeCallAudioService().pauseRingtone();
-      }
-    } else if (state == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.resumed) {
+      _checkPermissions();
       _checkPendingBackgroundTrigger();
       if (showIncomingOverlay && !isCallConnected) {
-        FakeCallAudioService().resumeRingtone();
+        // Ensure ringing is active if incoming call is visible
+        if (!FakeCallAudioService().isPlaying) {
+          FakeCallAudioService().startRingtone(volume: ringtoneVolume);
+        }
       }
       if (isArmed && scheduledFireTime != null) {
         final now = DateTime.now();
@@ -249,7 +262,9 @@ class FakeCallScreenState extends State<FakeCallScreen>
         } else {
           // Recalculate remaining seconds accurately
           setState(() {
-            countdownRemainingSeconds = scheduledFireTime!.difference(now).inSeconds;
+            countdownRemainingSeconds = scheduledFireTime!
+                .difference(now)
+                .inSeconds;
           });
         }
       }
@@ -318,7 +333,11 @@ class FakeCallScreenState extends State<FakeCallScreen>
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(AppLocalizations.of(context).fakeCallArmedInSeconds(selectedDelaySeconds)),
+        content: Text(
+          AppLocalizations.of(
+            context,
+          ).fakeCallArmedInSeconds(selectedDelaySeconds),
+        ),
         backgroundColor: _primary,
         behavior: SnackBarBehavior.floating,
       ),
@@ -416,16 +435,34 @@ class FakeCallScreenState extends State<FakeCallScreen>
           children: [
             const Icon(Icons.warning_rounded, color: _error, size: 24),
             const SizedBox(width: 8),
-            Text(l10n.activateRealSosDialogTitle, style: const TextStyle(color: _error, fontWeight: FontWeight.bold)),
+            Expanded(
+              child: Text(
+                l10n.activateRealSosDialogTitle,
+                style: const TextStyle(
+                  color: _error,
+                  fontWeight: FontWeight.bold,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         content: Text(l10n.activateRealSosDesc),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: _error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.triggerRealSosBtn, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: Text(
+              l10n.triggerRealSosBtn,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -474,6 +511,7 @@ class FakeCallScreenState extends State<FakeCallScreen>
                 children: [
                   _buildHeader(),
                   const SizedBox(height: 16),
+                  _buildPermissionNotice(),
                   if (isArmed) ...[
                     _buildArmedCountdownCard(),
                     const SizedBox(height: 16),
@@ -492,8 +530,7 @@ class FakeCallScreenState extends State<FakeCallScreen>
         ),
 
         // Simulated Incoming or In-Call Full-Screen Overlay
-        if (showIncomingOverlay)
-          _buildSimulatedCallOverlay(),
+        if (showIncomingOverlay) _buildSimulatedCallOverlay(),
       ],
     );
   }
@@ -506,13 +543,27 @@ class FakeCallScreenState extends State<FakeCallScreen>
           children: [
             GestureDetector(
               onTap: () => Navigator.of(context).pop(),
-              child: const Icon(Icons.arrow_back_ios_new_rounded, color: _primary, size: 20),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: _primary,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: _primaryFixed, borderRadius: BorderRadius.circular(6)),
-              child: const Text('04', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _primaryContainer)),
+              decoration: BoxDecoration(
+                color: _primaryFixed,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text(
+                '04',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: _primaryContainer,
+                ),
+              ),
             ),
             const SizedBox(width: 8),
             const Icon(Icons.phone_callback_rounded, color: _primary, size: 20),
@@ -521,7 +572,12 @@ class FakeCallScreenState extends State<FakeCallScreen>
         const SizedBox(height: 10),
         Text(
           AppLocalizations.of(context).translate('fakeCallHeading'),
-          style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: _primary, height: 1.2),
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
+            color: _primary,
+            height: 1.2,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
@@ -529,6 +585,133 @@ class FakeCallScreenState extends State<FakeCallScreen>
           style: TextStyle(fontSize: 14, color: _onSurfaceVariant, height: 1.4),
         ),
       ],
+    );
+  }
+
+  Widget _buildPermissionNotice() {
+    if (_permissionStatus == null || _permissionStatus!.allGranted)
+      return const SizedBox.shrink();
+
+    final List<String> missing = [];
+    if (!_permissionStatus!.hasNotificationPermission)
+      missing.add('Notifications');
+    if (!_permissionStatus!.hasExactAlarmPermission) missing.add('Exact Alarm');
+    if (!_permissionStatus!.hasFullScreenIntentPermission)
+      missing.add('Full-Screen Calls');
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF8E1),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFFFB74D), width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.warning_amber_rounded,
+                color: Color(0xFFE65100),
+                size: 22,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Background Permissions Required (${missing.join(', ')})',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: Color(0xFFE65100),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'To ensure the fake call rings and turns on your screen while your phone is locked or suspended, please enable the required access below.',
+            style: TextStyle(
+              fontSize: 12,
+              color: Color(0xFF5D4037),
+              height: 1.3,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              if (!_permissionStatus!.hasNotificationPermission)
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: const Color(0xFFFFE082),
+                  ),
+                  onPressed: () async {
+                    await FakeCallService().requestNotificationPermission();
+                    _checkPermissions();
+                  },
+                  child: const Text(
+                    'Notifications',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF4E342E),
+                    ),
+                  ),
+                ),
+              if (!_permissionStatus!.hasExactAlarmPermission)
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: const Color(0xFFFFE082),
+                  ),
+                  onPressed: () async {
+                    await FakeCallService().requestExactAlarmPermission();
+                    _checkPermissions();
+                  },
+                  child: const Text(
+                    'Exact Alarm',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF4E342E),
+                    ),
+                  ),
+                ),
+              if (!_permissionStatus!.hasFullScreenIntentPermission)
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: const Color(0xFFFFE082),
+                  ),
+                  onPressed: () async {
+                    await FakeCallService().requestFullScreenIntentPermission();
+                    _checkPermissions();
+                  },
+                  child: const Text(
+                    'Full Screen Calls',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF4E342E),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -548,8 +731,14 @@ class FakeCallScreenState extends State<FakeCallScreen>
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  AppLocalizations.of(context).callArmedRingingIn(countdownRemainingSeconds),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: _success),
+                  AppLocalizations.of(
+                    context,
+                  ).callArmedRingingIn(countdownRemainingSeconds),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: _success,
+                  ),
                 ),
               ),
               IconButton(
@@ -561,7 +750,9 @@ class FakeCallScreenState extends State<FakeCallScreen>
           ),
           const SizedBox(height: 8),
           LinearProgressIndicator(
-            value: selectedDelaySeconds > 0 ? (countdownRemainingSeconds / selectedDelaySeconds) : 0,
+            value: selectedDelaySeconds > 0
+                ? (countdownRemainingSeconds / selectedDelaySeconds)
+                : 0,
             backgroundColor: Colors.white,
             valueColor: const AlwaysStoppedAnimation<Color>(_success),
           ),
@@ -573,9 +764,17 @@ class FakeCallScreenState extends State<FakeCallScreen>
               style: OutlinedButton.styleFrom(
                 foregroundColor: _error,
                 side: const BorderSide(color: _error),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
-              child: Text(AppLocalizations.of(context).cancelScheduledCallBtn, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              child: Text(
+                AppLocalizations.of(context).cancelScheduledCallBtn,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              ),
             ),
           ),
         ],
@@ -585,24 +784,37 @@ class FakeCallScreenState extends State<FakeCallScreen>
 
   String _getPresetLabel(CallerAvatarPreset preset, AppLocalizations l10n) {
     switch (preset.label) {
-      case 'Mom': return l10n.callerMom;
-      case 'Dad': return l10n.callerDad;
-      case 'Boss': return l10n.callerBoss;
-      case 'Police': return l10n.callerPolice;
-      case 'Doctor': return l10n.callerDoctor;
-      case 'Friend': return l10n.callerFriendPreset;
-      default: return preset.label;
+      case 'Mom':
+        return l10n.callerMom;
+      case 'Dad':
+        return l10n.callerDad;
+      case 'Boss':
+        return l10n.callerBoss;
+      case 'Police':
+        return l10n.callerPolice;
+      case 'Doctor':
+        return l10n.callerDoctor;
+      case 'Friend':
+        return l10n.callerFriendPreset;
+      default:
+        return preset.label;
     }
   }
 
   String _getPresetSubtitle(CallerAvatarPreset preset, AppLocalizations l10n) {
     switch (preset.subtitle) {
-      case 'Mobile': return l10n.callerMobile;
-      case 'Home': return l10n.callerHome;
-      case 'Work': return l10n.callerWork;
-      case 'Emergency Service': return l10n.callerEmergencyService;
-      case 'Hospital': return l10n.callerHospital;
-      default: return preset.subtitle;
+      case 'Mobile':
+        return l10n.callerMobile;
+      case 'Home':
+        return l10n.callerHome;
+      case 'Work':
+        return l10n.callerWork;
+      case 'Emergency Service':
+        return l10n.callerEmergencyService;
+      case 'Hospital':
+        return l10n.callerHospital;
+      default:
+        return preset.subtitle;
     }
   }
 
@@ -615,13 +827,24 @@ class FakeCallScreenState extends State<FakeCallScreen>
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _outlineVariant.withOpacity(0.5)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8, offset: const Offset(0, 2)),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.callerPresets, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _primary)),
+          Text(
+            l10n.callerPresets,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: _primary,
+            ),
+          ),
           const SizedBox(height: 12),
 
           // Preset Avatars
@@ -641,7 +864,10 @@ class FakeCallScreenState extends State<FakeCallScreen>
                     },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: isSelected ? _primaryFixed : _surface,
                         borderRadius: BorderRadius.circular(12),
@@ -655,14 +881,20 @@ class FakeCallScreenState extends State<FakeCallScreen>
                           CircleAvatar(
                             radius: 12,
                             backgroundColor: preset.bgColor,
-                            child: Icon(preset.icon, color: preset.iconColor, size: 14),
+                            child: Icon(
+                              preset.icon,
+                              color: preset.iconColor,
+                              size: 14,
+                            ),
                           ),
                           const SizedBox(width: 6),
                           Text(
                             _getPresetLabel(preset, l10n),
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
                               color: isSelected ? _primary : _onSurface,
                             ),
                           ),
@@ -682,12 +914,24 @@ class FakeCallScreenState extends State<FakeCallScreen>
             decoration: InputDecoration(
               labelText: l10n.callerNameLabel,
               hintText: l10n.callerNameInputHint,
-              prefixIcon: Icon(selectedPreset.icon, color: selectedPreset.iconColor),
+              prefixIcon: Icon(
+                selectedPreset.icon,
+                color: selectedPreset.iconColor,
+              ),
               filled: true,
               fillColor: _surface,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: _outlineVariant)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _primary, width: 2)),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: _outlineVariant),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: _primary, width: 2),
+              ),
             ),
           ),
         ],
@@ -712,13 +956,24 @@ class FakeCallScreenState extends State<FakeCallScreen>
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _outlineVariant.withOpacity(0.5)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8, offset: const Offset(0, 2)),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.triggerDelay, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _primary)),
+          Text(
+            l10n.triggerDelay,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: _primary,
+            ),
+          ),
           const SizedBox(height: 12),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -732,10 +987,15 @@ class FakeCallScreenState extends State<FakeCallScreen>
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: GestureDetector(
-                    onTap: isArmed ? null : () => setState(() => selectedDelaySeconds = seconds),
+                    onTap: isArmed
+                        ? null
+                        : () => setState(() => selectedDelaySeconds = seconds),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: isSelected ? _primaryFixed : _surface,
                         borderRadius: BorderRadius.circular(10),
@@ -746,13 +1006,19 @@ class FakeCallScreenState extends State<FakeCallScreen>
                       ),
                       child: Column(
                         children: [
-                          Icon(icon, size: 20, color: isSelected ? _primary : _onSurfaceVariant),
+                          Icon(
+                            icon,
+                            size: 20,
+                            color: isSelected ? _primary : _onSurfaceVariant,
+                          ),
                           const SizedBox(height: 4),
                           Text(
                             label,
                             style: TextStyle(
                               fontSize: 11.5,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
                               color: isSelected ? _primary : _onSurface,
                             ),
                           ),
@@ -778,7 +1044,11 @@ class FakeCallScreenState extends State<FakeCallScreen>
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _outlineVariant.withOpacity(0.5)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8, offset: const Offset(0, 2)),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -787,7 +1057,18 @@ class FakeCallScreenState extends State<FakeCallScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.ringtoneAndAudio, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _primary)),
+              Expanded(
+                child: Text(
+                  l10n.ringtoneAndAudio,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: _primary,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
               TextButton.icon(
                 onPressed: isArmed
                     ? null
@@ -797,16 +1078,22 @@ class FakeCallScreenState extends State<FakeCallScreen>
                           if (mounted) setState(() => isPreviewPlaying = false);
                         } else {
                           if (mounted) setState(() => isPreviewPlaying = true);
-                          await FakeCallAudioService().startRingtone(volume: ringtoneVolume);
+                          await FakeCallAudioService().startRingtone(
+                            volume: ringtoneVolume,
+                          );
                         }
                       },
                 icon: Icon(
-                  isPreviewPlaying ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                  isPreviewPlaying
+                      ? Icons.stop_rounded
+                      : Icons.play_arrow_rounded,
                   size: 18,
                   color: isArmed ? Colors.grey : _primary,
                 ),
                 label: Text(
-                  isPreviewPlaying ? l10n.stopRingtonePreview : l10n.previewRingtoneLabel,
+                  isPreviewPlaying
+                      ? l10n.stopRingtonePreview
+                      : l10n.previewRingtoneLabel,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -815,7 +1102,10 @@ class FakeCallScreenState extends State<FakeCallScreen>
                 ),
                 style: TextButton.styleFrom(
                   backgroundColor: _primaryFixed.withOpacity(0.5),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -825,7 +1115,11 @@ class FakeCallScreenState extends State<FakeCallScreen>
           const SizedBox(height: 8),
           Text(
             l10n.ringtoneChannelExplanation,
-            style: const TextStyle(fontSize: 12, color: _onSurfaceVariant, height: 1.3),
+            style: const TextStyle(
+              fontSize: 12,
+              color: _onSurfaceVariant,
+              height: 1.3,
+            ),
           ),
           const SizedBox(height: 12),
           Row(
@@ -834,8 +1128,8 @@ class FakeCallScreenState extends State<FakeCallScreen>
                 ringtoneVolume == 0
                     ? Icons.volume_off_rounded
                     : ringtoneVolume < 0.5
-                        ? Icons.volume_down_rounded
-                        : Icons.volume_up_rounded,
+                    ? Icons.volume_down_rounded
+                    : Icons.volume_up_rounded,
                 color: _primary,
                 size: 20,
               ),
@@ -865,7 +1159,11 @@ class FakeCallScreenState extends State<FakeCallScreen>
               ),
               Text(
                 '${(ringtoneVolume * 100).round()}%',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _primary),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: _primary,
+                ),
               ),
             ],
           ),
@@ -879,20 +1177,33 @@ class FakeCallScreenState extends State<FakeCallScreen>
     final String label = selectedDelaySeconds == 0
         ? l10n.ringPhoneImmediately
         : (selectedDelaySeconds == 300
-            ? l10n.armCallDelayVal(300)
-            : l10n.armCallDelayVal(selectedDelaySeconds));
+              ? l10n.armCallDelayVal(300)
+              : l10n.armCallDelayVal(selectedDelaySeconds));
 
     return SizedBox(
       width: double.infinity,
       height: 56,
       child: ElevatedButton.icon(
         onPressed: isArmed ? null : armFakeCall,
-        icon: const Icon(Icons.ring_volume_rounded, color: Colors.white, size: 22),
-        label: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+        icon: const Icon(
+          Icons.ring_volume_rounded,
+          color: Colors.white,
+          size: 22,
+        ),
+        label: Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: _primary,
           elevation: 4,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
       ),
     );
@@ -916,26 +1227,46 @@ class FakeCallScreenState extends State<FakeCallScreen>
             children: [
               // ── Top Bar: Simulated Badge & SOS Shortcut ────────────
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        AppLocalizations.of(context).simulatedCallNirbhayBadge,
-                        style: const TextStyle(fontSize: 10, letterSpacing: 0.8, color: Colors.white70, fontWeight: FontWeight.bold),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          AppLocalizations.of(
+                            context,
+                          ).simulatedCallNirbhayBadge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            letterSpacing: 0.8,
+                            color: Colors.white70,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                     // Quick Emergency Escalation Pill
                     GestureDetector(
                       onTap: _handleEmergencyEscalation,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: _error.withOpacity(0.85),
                           borderRadius: BorderRadius.circular(12),
@@ -943,9 +1274,20 @@ class FakeCallScreenState extends State<FakeCallScreen>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 14),
+                            const Icon(
+                              Icons.warning_amber_rounded,
+                              color: Colors.white,
+                              size: 14,
+                            ),
                             const SizedBox(width: 4),
-                            Text(AppLocalizations.of(context).realSosBadge, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                            Text(
+                              AppLocalizations.of(context).realSosBadge,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -976,7 +1318,11 @@ class FakeCallScreenState extends State<FakeCallScreen>
                       CircleAvatar(
                         radius: 54,
                         backgroundColor: selectedPreset.bgColor,
-                        child: Icon(selectedPreset.icon, color: selectedPreset.iconColor, size: 54),
+                        child: Icon(
+                          selectedPreset.icon,
+                          color: selectedPreset.iconColor,
+                          size: 54,
+                        ),
                       ),
                     ],
                   ),
@@ -984,19 +1330,30 @@ class FakeCallScreenState extends State<FakeCallScreen>
                   Text(
                     callerName,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.white),
+                    style: const TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     isCallConnected
                         ? _formatDuration(callDurationSeconds)
                         : (selectedPreset.subtitle.isNotEmpty
-                            ? _getPresetSubtitle(selectedPreset, AppLocalizations.of(context))
-                            : AppLocalizations.of(context).incomingCall),
+                              ? _getPresetSubtitle(
+                                  selectedPreset,
+                                  AppLocalizations.of(context),
+                                )
+                              : AppLocalizations.of(context).incomingCall),
                     style: TextStyle(
                       fontSize: 16,
-                      color: isCallConnected ? const Color(0xFF4CAF50) : Colors.white60,
-                      fontWeight: isCallConnected ? FontWeight.bold : FontWeight.normal,
+                      color: isCallConnected
+                          ? const Color(0xFF4CAF50)
+                          : Colors.white60,
+                      fontWeight: isCallConnected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
                 ],
@@ -1034,10 +1391,21 @@ class FakeCallScreenState extends State<FakeCallScreen>
                     shape: BoxShape.circle,
                     color: Color(0xFFFF3B30),
                   ),
-                  child: const Icon(Icons.call_end_rounded, color: Colors.white, size: 34),
+                  child: const Icon(
+                    Icons.call_end_rounded,
+                    color: Colors.white,
+                    size: 34,
+                  ),
                 ),
                 const SizedBox(height: 10),
-                Text(l10n.declineCall, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500)),
+                Text(
+                  l10n.declineCall,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1055,10 +1423,21 @@ class FakeCallScreenState extends State<FakeCallScreen>
                     shape: BoxShape.circle,
                     color: Color(0xFF34C759),
                   ),
-                  child: const Icon(Icons.call_rounded, color: Colors.white, size: 34),
+                  child: const Icon(
+                    Icons.call_rounded,
+                    color: Colors.white,
+                    size: 34,
+                  ),
                 ),
                 const SizedBox(height: 10),
-                Text(l10n.acceptCall, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500)),
+                Text(
+                  l10n.acceptCall,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1102,7 +1481,10 @@ class FakeCallScreenState extends State<FakeCallScreen>
                     child: Icon(c.$1, color: Colors.white, size: 26),
                   ),
                   const SizedBox(height: 6),
-                  Text(c.$2, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                  Text(
+                    c.$2,
+                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                  ),
                 ],
               );
             }).toList(),
@@ -1121,10 +1503,21 @@ class FakeCallScreenState extends State<FakeCallScreen>
                     shape: BoxShape.circle,
                     color: Color(0xFFFF3B30),
                   ),
-                  child: const Icon(Icons.call_end_rounded, color: Colors.white, size: 36),
+                  child: const Icon(
+                    Icons.call_end_rounded,
+                    color: Colors.white,
+                    size: 36,
+                  ),
                 ),
                 const SizedBox(height: 8),
-                Text(l10n.endCall, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500)),
+                Text(
+                  l10n.endCall,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ],
             ),
           ),

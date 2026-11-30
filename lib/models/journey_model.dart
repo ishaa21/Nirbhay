@@ -1,4 +1,3 @@
-
 /// Model for a live journey session
 class JourneyModel {
   final String id;
@@ -59,7 +58,8 @@ class JourneyModel {
           json['deviation_threshold_meters'] as int? ?? 150,
       startedAt: _toDateTime(json['started_at']) ?? DateTime.now(),
       endedAt: _toDateTime(json['ended_at']),
-      breadcrumbCount: int.tryParse(json['breadcrumb_count']?.toString() ?? '0') ?? 0,
+      breadcrumbCount:
+          int.tryParse(json['breadcrumb_count']?.toString() ?? '0') ?? 0,
       latestLocation: json['latest_location'] as Map<String, dynamic>?,
     );
   }
@@ -79,20 +79,20 @@ class JourneyModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'user_id': userId,
-        'status': status,
-        'destination': destination,
-        'tracking_token': trackingToken,
-        'tracking_url': trackingUrl,
-        'start_latitude': startLatitude,
-        'start_longitude': startLongitude,
-        'last_known_latitude': lastKnownLatitude,
-        'last_known_longitude': lastKnownLongitude,
-        'route_deviation_enabled': routeDeviationEnabled,
-        'deviation_threshold_meters': deviationThresholdMeters,
-        'started_at': startedAt.toIso8601String(),
-        'ended_at': endedAt?.toIso8601String(),
-        'breadcrumb_count': breadcrumbCount,
-      };
+    'id': id,
+    'user_id': userId,
+    'status': status,
+    'destination': destination,
+    'tracking_token': trackingToken,
+    'tracking_url': trackingUrl,
+    'start_latitude': startLatitude,
+    'start_longitude': startLongitude,
+    'last_known_latitude': lastKnownLatitude,
+    'last_known_longitude': lastKnownLongitude,
+    'route_deviation_enabled': routeDeviationEnabled,
+    'deviation_threshold_meters': deviationThresholdMeters,
+    'started_at': startedAt.toIso8601String(),
+    'ended_at': endedAt?.toIso8601String(),
+    'breadcrumb_count': breadcrumbCount,
+  };
 }

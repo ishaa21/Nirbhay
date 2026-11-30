@@ -40,7 +40,8 @@ class TrackingStatus {
 
 /// Continuous GPS uploads for active SOS incidents and/or live journey sessions.
 class LocationUpdateService {
-  static final LocationUpdateService _instance = LocationUpdateService._internal();
+  static final LocationUpdateService _instance =
+      LocationUpdateService._internal();
   factory LocationUpdateService() => _instance;
   LocationUpdateService._internal();
 
@@ -56,9 +57,10 @@ class LocationUpdateService {
   TrackingState _state = TrackingState.idle;
   String? _statusMessage;
 
-  final ValueNotifier<TrackingStatus> statusNotifier = ValueNotifier<TrackingStatus>(
-    const TrackingStatus(state: TrackingState.idle),
-  );
+  final ValueNotifier<TrackingStatus> statusNotifier =
+      ValueNotifier<TrackingStatus>(
+        const TrackingStatus(state: TrackingState.idle),
+      );
 
   /// Offline coordinate queue for network resilience (max 20 breadcrumbs)
   final List<Map<String, dynamic>> _offlineQueue = [];
@@ -98,13 +100,14 @@ class LocationUpdateService {
   /// Start or update GPS uploads. Pass [sosId] and/or [journeyId].
   Future<void> start({String? sosId, String? journeyId}) async {
     if (sosId == null && journeyId == null) {
-      debugPrint('[LocationUpdateService] start() called with no SOS or journey id.');
+      debugPrint(
+        '[LocationUpdateService] start() called with no SOS or journey id.',
+      );
       return;
     }
 
-    final sameSession = _isRunning &&
-        _activeSosId == sosId &&
-        _activeJourneyId == journeyId;
+    final sameSession =
+        _isRunning && _activeSosId == sosId && _activeJourneyId == journeyId;
     if (sameSession) {
       return;
     }
@@ -122,21 +125,29 @@ class LocationUpdateService {
 
     _notify(
       TrackingState.starting,
-      msg: 'Initializing GPS for ${sosId != null ? "SOS" : ""}${sosId != null && journeyId != null ? " + " : ""}${journeyId != null ? "journey" : ""}...',
+      msg:
+          'Initializing GPS for ${sosId != null ? "SOS" : ""}${sosId != null && journeyId != null ? " + " : ""}${journeyId != null ? "journey" : ""}...',
     );
 
     if (!keepStream) {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        _notify(TrackingState.gpsDisabled, msg: 'Device location (GPS) is disabled.');
+        _notify(
+          TrackingState.gpsDisabled,
+          msg: 'Device location (GPS) is disabled.',
+        );
       }
 
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
-      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-        _notify(TrackingState.permissionDenied, msg: 'Location permission was denied.');
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        _notify(
+          TrackingState.permissionDenied,
+          msg: 'Location permission was denied.',
+        );
         return;
       }
 
@@ -192,25 +203,31 @@ class LocationUpdateService {
     }
 
     try {
-      _positionStreamSub = Geolocator.getPositionStream(
-        locationSettings: locationSettings,
-      ).listen(
-        (Position position) {
-          _lastPosition = position;
-          SosService.cacheLocationFix(
-            position.latitude,
-            position.longitude,
-            position.timestamp,
+      _positionStreamSub =
+          Geolocator.getPositionStream(
+            locationSettings: locationSettings,
+          ).listen(
+            (Position position) {
+              _lastPosition = position;
+              SosService.cacheLocationFix(
+                position.latitude,
+                position.longitude,
+                position.timestamp,
+              );
+              _uploadPositionIfEligible(position);
+            },
+            onError: (err) {
+              debugPrint('[LocationUpdateService] Position stream error: $err');
+              _notify(
+                TrackingState.networkError,
+                msg: 'GPS stream error: $err',
+              );
+            },
           );
-          _uploadPositionIfEligible(position);
-        },
-        onError: (err) {
-          debugPrint('[LocationUpdateService] Position stream error: $err');
-          _notify(TrackingState.networkError, msg: 'GPS stream error: $err');
-        },
-      );
     } catch (e) {
-      debugPrint('[LocationUpdateService] Failed to initialize position stream: $e');
+      debugPrint(
+        '[LocationUpdateService] Failed to initialize position stream: $e',
+      );
     }
   }
 
@@ -233,11 +250,7 @@ class LocationUpdateService {
 
     if (pos != null) {
       _lastPosition = pos;
-      SosService.cacheLocationFix(
-        pos.latitude,
-        pos.longitude,
-        pos.timestamp,
-      );
+      SosService.cacheLocationFix(pos.latitude, pos.longitude, pos.timestamp);
       await _uploadPositionToBackend(pos);
     }
   }
@@ -261,11 +274,7 @@ class LocationUpdateService {
 
     if (pos != null) {
       _lastPosition = pos;
-      SosService.cacheLocationFix(
-        pos.latitude,
-        pos.longitude,
-        pos.timestamp,
-      );
+      SosService.cacheLocationFix(pos.latitude, pos.longitude, pos.timestamp);
       await _uploadPositionToBackend(pos);
     }
   }
@@ -350,14 +359,19 @@ class LocationUpdateService {
           sosInactive = true;
           _activeSosId = null;
         } else if (response.statusCode == 401) {
-          _notify(TrackingState.authExpired, msg: 'Session expired (HTTP 401).');
+          _notify(
+            TrackingState.authExpired,
+            msg: 'Session expired (HTTP 401).',
+          );
           return;
         }
       }
 
       if (_activeJourneyId != null) {
         final journeyId = _activeJourneyId!;
-        final url = Uri.parse('${ApiConfig.baseUrl}/journey/$journeyId/location');
+        final url = Uri.parse(
+          '${ApiConfig.baseUrl}/journey/$journeyId/location',
+        );
         final response = await http
             .post(url, headers: headers, body: body)
             .timeout(const Duration(seconds: 10));
@@ -368,7 +382,10 @@ class LocationUpdateService {
         } else if (response.statusCode == 400) {
           _activeJourneyId = null;
         } else if (response.statusCode == 401) {
-          _notify(TrackingState.authExpired, msg: 'Session expired (HTTP 401).');
+          _notify(
+            TrackingState.authExpired,
+            msg: 'Session expired (HTTP 401).',
+          );
           return;
         }
       }
@@ -393,8 +410,13 @@ class LocationUpdateService {
       }
       _offlineQueue.add(currentFix);
 
-      _notify(TrackingState.networkError, msg: 'Network error uploading location: $e');
-      debugPrint('[LocationUpdateService] Error uploading location (buffered ${_offlineQueue.length} offline): $e');
+      _notify(
+        TrackingState.networkError,
+        msg: 'Network error uploading location: $e',
+      );
+      debugPrint(
+        '[LocationUpdateService] Error uploading location (buffered ${_offlineQueue.length} offline): $e',
+      );
     }
   }
 

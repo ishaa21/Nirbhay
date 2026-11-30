@@ -23,10 +23,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
             color: const Color(0xFF0F172A).withOpacity(0.6),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
             border: Border(
-              top: BorderSide(
-                color: Colors.white.withOpacity(0.1),
-                width: 1.0,
-              ),
+              top: BorderSide(color: Colors.white.withOpacity(0.1), width: 1.0),
             ),
             boxShadow: [
               BoxShadow(
@@ -65,7 +62,9 @@ class _BottomNavBarState extends State<BottomNavBar> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF6366F1).withOpacity(0.1) : Colors.transparent,
+          color: isSelected
+              ? const Color(0xFF6366F1).withOpacity(0.1)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -74,7 +73,9 @@ class _BottomNavBarState extends State<BottomNavBar> {
             Icon(
               icon,
               size: 20,
-              color: isSelected ? const Color(0xFF818CF8) : AppColors.onSurfaceVariant.withOpacity(0.5),
+              color: isSelected
+                  ? const Color(0xFF818CF8)
+                  : AppColors.onSurfaceVariant.withOpacity(0.5),
             ),
             const SizedBox(height: 4),
             Text(
@@ -83,7 +84,9 @@ class _BottomNavBarState extends State<BottomNavBar> {
                 fontSize: 8,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.2,
-                color: isSelected ? const Color(0xFF818CF8) : AppColors.onSurfaceVariant.withOpacity(0.5),
+                color: isSelected
+                    ? const Color(0xFF818CF8)
+                    : AppColors.onSurfaceVariant.withOpacity(0.5),
               ),
             ),
           ],

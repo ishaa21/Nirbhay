@@ -56,20 +56,27 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
   Future<void> _submitFeedback(String feedbackType) async {
     if (_isSubmittingFeedback || _submittedFeedbackType != null) return;
 
-    final firstReportId = widget.hotspot.reports.isNotEmpty
-        ? widget.hotspot.reports.first.id
-        : widget.hotspot.id;
+    String? targetPostId;
+    for (final r in widget.hotspot.reports) {
+      if (r.id.isNotEmpty && !r.id.startsWith('hotspot_')) {
+        targetPostId = r.id;
+        break;
+      }
+    }
 
     setState(() => _isSubmittingFeedback = true);
 
     try {
       final res = await CommunityService().submitHotspotFeedback(
-        firstReportId,
+        widget.hotspot.id,
         feedbackType: feedbackType,
-        postId: firstReportId,
+        postId: targetPostId,
       );
 
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        final msg = res['message']?.toString() ?? '';
+
         if (res['success'] == true) {
           setState(() {
             _submittedFeedbackType = feedbackType;
@@ -79,7 +86,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
               _disputesCount += 1;
             }
           });
-          final l10n = AppLocalizations.of(context);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(l10n.feedbackSubmitted),
@@ -89,11 +95,22 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
             ),
           );
           widget.onFeedbackSubmitted?.call();
+        } else if (msg.toLowerCase().contains('already')) {
+          setState(() {
+            _submittedFeedbackType = feedbackType;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('You have already verified this safety report.'),
+              backgroundColor: Color(0xFF301427),
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 3),
+            ),
+          );
         } else {
-          final l10n = AppLocalizations.of(context);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(res['message']?.toString() ?? l10n.feedbackError),
+              content: Text(msg.isNotEmpty ? msg : l10n.feedbackError),
               backgroundColor: const Color(0xFFC62828),
               behavior: SnackBarBehavior.floating,
             ),
@@ -191,7 +208,10 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
               Expanded(
                 child: ListView(
                   controller: scrollController,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
                   children: [
                     // Header Row: Risk Badge & Verification Tag (wrapped for small screens)
                     Wrap(
@@ -201,7 +221,10 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                       children: [
                         // Risk Level Pill
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: riskColor.withOpacity(0.18),
                             borderRadius: BorderRadius.circular(16),
@@ -232,7 +255,10 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                         ),
                         // Verification Status
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFF1F5F9),
                             borderRadius: BorderRadius.circular(16),
@@ -242,11 +268,14 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                hotspot.verificationStatus == HotspotVerificationStatus.communityVerified
+                                hotspot.verificationStatus ==
+                                        HotspotVerificationStatus
+                                            .communityVerified
                                     ? Icons.verified_rounded
-                                    : (hotspot.verificationStatus == HotspotVerificationStatus.disputed
-                                        ? Icons.help_outline_rounded
-                                        : Icons.groups_rounded),
+                                    : (hotspot.verificationStatus ==
+                                              HotspotVerificationStatus.disputed
+                                          ? Icons.help_outline_rounded
+                                          : Icons.groups_rounded),
                                 size: 13,
                                 color: const Color(0xFF475569),
                               ),
@@ -264,7 +293,10 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                         ),
                         // Primary Category Chip
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: _primary.withOpacity(0.08),
                             borderRadius: BorderRadius.circular(8),
@@ -297,7 +329,10 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                     // Metrics Banner
                     Container(
                       margin: const EdgeInsets.symmetric(vertical: 10),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: _surface,
                         borderRadius: BorderRadius.circular(12),
@@ -309,18 +344,25 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                           _buildMetricItem(
                             icon: Icons.assignment_late_outlined,
                             count: '${hotspot.reportCount}',
-                            label: l10n.hotspotReportsCount(hotspot.reportCount),
+                            label: l10n.hotspotReportsCount(
+                              hotspot.reportCount,
+                            ),
                           ),
                           Container(width: 1, height: 26, color: _border),
                           _buildMetricItem(
                             icon: Icons.people_alt_outlined,
                             count: '${hotspot.independentAuthorCount}',
-                            label: l10n.hotspotAuthorsCount(hotspot.independentAuthorCount),
+                            label: l10n.hotspotAuthorsCount(
+                              hotspot.independentAuthorCount,
+                            ),
                           ),
                           Container(width: 1, height: 26, color: _border),
                           _buildMetricItem(
                             icon: Icons.access_time_rounded,
-                            count: _formatTimeAgo(hotspot.latestReportAt, context),
+                            count: _formatTimeAgo(
+                              hotspot.latestReportAt,
+                              context,
+                            ),
                             label: l10n.hotspotLatestReport(''),
                           ),
                         ],
@@ -349,11 +391,15 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                         children: hotspot.categoryCounts.entries.map((entry) {
                           return Chip(
                             visualDensity: VisualDensity.compact,
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
                             backgroundColor: const Color(0xFFF3E8EE),
                             label: Text(
                               '${entry.key}: ${entry.value}',
-                              style: const TextStyle(fontSize: 11, color: _primary),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: _primary,
+                              ),
                             ),
                           );
                         }).toList(),
@@ -365,7 +411,11 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                     if (hotspot.reports.isNotEmpty) ...[
                       Row(
                         children: [
-                          const Icon(Icons.shield_outlined, size: 16, color: _primary),
+                          const Icon(
+                            Icons.shield_outlined,
+                            size: 16,
+                            color: _primary,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             l10n.translate('communityReports'),
@@ -378,7 +428,9 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      ...hotspot.reports.map((report) => _buildReportCard(report, context)),
+                      ...hotspot.reports.map(
+                        (report) => _buildReportCard(report, context),
+                      ),
                       const SizedBox(height: 14),
                     ],
 
@@ -386,7 +438,11 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                     if (hotspot.comments.isNotEmpty) ...[
                       Row(
                         children: [
-                          const Icon(Icons.comment_outlined, size: 16, color: _primary),
+                          const Icon(
+                            Icons.comment_outlined,
+                            size: 16,
+                            color: _primary,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             l10n.translate('communityComments'),
@@ -399,7 +455,9 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      ...hotspot.comments.map((comment) => _buildCommentCard(comment, context)),
+                      ...hotspot.comments.map(
+                        (comment) => _buildCommentCard(comment, context),
+                      ),
                       const SizedBox(height: 14),
                     ],
 
@@ -416,7 +474,11 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.help_outline_rounded, size: 16, color: _primary),
+                              const Icon(
+                                Icons.help_outline_rounded,
+                                size: 16,
+                                color: _primary,
+                              ),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Column(
@@ -430,12 +492,16 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                                         color: _primary,
                                       ),
                                     ),
-                                    if (_confirmationsCount > 0 || _disputesCount > 0)
+                                    if (_confirmationsCount > 0 ||
+                                        _disputesCount > 0)
                                       Padding(
                                         padding: const EdgeInsets.only(top: 2),
                                         child: Text(
                                           '$_confirmationsCount verified • $_disputesCount disputed',
-                                          style: const TextStyle(fontSize: 10, color: _onSurfaceVariant),
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            color: _onSurfaceVariant,
+                                          ),
                                         ),
                                       ),
                                   ],
@@ -451,7 +517,10 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                                 child: SizedBox(
                                   width: 20,
                                   height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: _primary),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: _primary,
+                                  ),
                                 ),
                               ),
                             )
@@ -463,11 +532,14 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                                   child: OutlinedButton.icon(
                                     onPressed: _submittedFeedbackType != null
                                         ? null
-                                        : () => _submitFeedback('STILL_PRESENT'),
+                                        : () =>
+                                              _submitFeedback('STILL_PRESENT'),
                                     icon: Icon(
                                       Icons.warning_amber_rounded,
                                       size: 15,
-                                      color: _submittedFeedbackType == 'STILL_PRESENT'
+                                      color:
+                                          _submittedFeedbackType ==
+                                              'STILL_PRESENT'
                                           ? Colors.white
                                           : const Color(0xFFC62828),
                                     ),
@@ -476,17 +548,28 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
-                                        color: _submittedFeedbackType == 'STILL_PRESENT'
+                                        color:
+                                            _submittedFeedbackType ==
+                                                'STILL_PRESENT'
                                             ? Colors.white
                                             : const Color(0xFFC62828),
                                       ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                     style: OutlinedButton.styleFrom(
-                                      backgroundColor: _submittedFeedbackType == 'STILL_PRESENT'
+                                      backgroundColor:
+                                          _submittedFeedbackType ==
+                                              'STILL_PRESENT'
                                           ? const Color(0xFFC62828)
                                           : Colors.transparent,
-                                      side: const BorderSide(color: Color(0xFFEF9A9A)),
-                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                                      side: const BorderSide(
+                                        color: Color(0xFFEF9A9A),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 2,
+                                        vertical: 8,
+                                      ),
                                       visualDensity: VisualDensity.compact,
                                     ),
                                   ),
@@ -501,7 +584,8 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                                     icon: Icon(
                                       Icons.check_circle_outline_rounded,
                                       size: 15,
-                                      color: _submittedFeedbackType == 'RESOLVED'
+                                      color:
+                                          _submittedFeedbackType == 'RESOLVED'
                                           ? Colors.white
                                           : const Color(0xFF2E7D32),
                                     ),
@@ -510,17 +594,26 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
-                                        color: _submittedFeedbackType == 'RESOLVED'
+                                        color:
+                                            _submittedFeedbackType == 'RESOLVED'
                                             ? Colors.white
                                             : const Color(0xFF2E7D32),
                                       ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                     style: OutlinedButton.styleFrom(
-                                      backgroundColor: _submittedFeedbackType == 'RESOLVED'
+                                      backgroundColor:
+                                          _submittedFeedbackType == 'RESOLVED'
                                           ? const Color(0xFF2E7D32)
                                           : Colors.transparent,
-                                      side: const BorderSide(color: Color(0xFFA5D6A7)),
-                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                                      side: const BorderSide(
+                                        color: Color(0xFFA5D6A7),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 2,
+                                        vertical: 8,
+                                      ),
                                       visualDensity: VisualDensity.compact,
                                     ),
                                   ),
@@ -535,7 +628,8 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                                     icon: Icon(
                                       Icons.flag_outlined,
                                       size: 15,
-                                      color: _submittedFeedbackType == 'INACCURATE'
+                                      color:
+                                          _submittedFeedbackType == 'INACCURATE'
                                           ? Colors.white
                                           : const Color(0xFF455A64),
                                     ),
@@ -544,17 +638,27 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
-                                        color: _submittedFeedbackType == 'INACCURATE'
+                                        color:
+                                            _submittedFeedbackType ==
+                                                'INACCURATE'
                                             ? Colors.white
                                             : const Color(0xFF455A64),
                                       ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                     style: OutlinedButton.styleFrom(
-                                      backgroundColor: _submittedFeedbackType == 'INACCURATE'
+                                      backgroundColor:
+                                          _submittedFeedbackType == 'INACCURATE'
                                           ? const Color(0xFF455A64)
                                           : Colors.transparent,
-                                      side: const BorderSide(color: Color(0xFFB0BEC5)),
-                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                                      side: const BorderSide(
+                                        color: Color(0xFFB0BEC5),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 2,
+                                        vertical: 8,
+                                      ),
                                       visualDensity: VisualDensity.compact,
                                     ),
                                   ),
@@ -577,7 +681,11 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFFF57F17)),
+                          const Icon(
+                            Icons.info_outline_rounded,
+                            size: 16,
+                            color: Color(0xFFF57F17),
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -628,10 +736,7 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 10,
-              color: _onSurfaceVariant,
-            ),
+            style: const TextStyle(fontSize: 10, color: _onSurfaceVariant),
           ),
         ],
       ),

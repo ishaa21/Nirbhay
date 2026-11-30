@@ -28,14 +28,18 @@ class SosSmsDispatcher {
   /// Used to prevent duplicate SMS dispatches when backend incident synchronization finishes.
   final Set<String> _dispatchedSosAlertSessions = {};
 
+  /// Tracks incidents/sessions that have already dispatched a resolution SMS to avoid duplicate notifications.
+  final Set<String> _dispatchedSosResolutionSessions = {};
+
   /// Build a stable key from the notification IDs in this batch.
   @visibleForTesting
   String dispatchKey(String sosId, List<dynamic> recipients) {
-    final ids = recipients
-        .map((r) => (r as Map)['notificationId']?.toString() ?? '')
-        .where((id) => id.isNotEmpty)
-        .toList()
-      ..sort();
+    final ids =
+        recipients
+            .map((r) => (r as Map)['notificationId']?.toString() ?? '')
+            .where((id) => id.isNotEmpty)
+            .toList()
+          ..sort();
     return '$sosId:${ids.join(",")}';
   }
 
@@ -48,11 +52,18 @@ class SosSmsDispatcher {
     if (_dispatchedSosAlertSessions.contains(backendId)) {
       _dispatchedSosAlertSessions.add(localId);
     }
+    if (_dispatchedSosResolutionSessions.contains(localId)) {
+      _dispatchedSosResolutionSessions.add(backendId);
+    }
+    if (_dispatchedSosResolutionSessions.contains(backendId)) {
+      _dispatchedSosResolutionSessions.add(localId);
+    }
   }
 
   @visibleForTesting
   void clearDispatchedSessions() {
     _dispatchedSosAlertSessions.clear();
+    _dispatchedSosResolutionSessions.clear();
   }
 
   /// Direct SIM SMS dispatch for emergency contacts without requiring prior backend call.
@@ -91,7 +102,8 @@ class SosSmsDispatcher {
     final recipients = contacts.map((c) {
       final normPhone = normalizePhoneNumber(c.phone);
       return {
-        'notificationId': 'direct_${c.id}_${DateTime.now().millisecondsSinceEpoch}',
+        'notificationId':
+            'direct_${c.id}_${DateTime.now().millisecondsSinceEpoch}',
         'contactId': c.id,
         'contactName': c.name,
         'contactPhone': c.phone,
@@ -102,10 +114,7 @@ class SosSmsDispatcher {
 
     await dispatchDeviceSmsPayload(
       sosId: sosId,
-      deviceSms: {
-        'messageBody': messageBody,
-        'recipients': recipients,
-      },
+      deviceSms: {'messageBody': messageBody, 'recipients': recipients},
     );
 
     return {
@@ -126,29 +135,48 @@ class SosSmsDispatcher {
     if (recipients.isEmpty) return;
 
     final messageBody = deviceSms['messageBody']?.toString() ?? '';
-    final isResolve = messageBody.contains('RESOLVED') || messageBody.contains('SAFE');
+    final lower = messageBody.toLowerCase();
+    final isResolve =
+        lower.contains('safe now') ||
+        lower.contains('resolved') ||
+        messageBody.contains('RESOLVED') ||
+        messageBody.contains('SAFE');
 
-    // Deduplication check: if initial alert was already dispatched for this incident/session,
+    // Deduplication check: if alert or resolution was already dispatched for this session,
     // skip re-transmitting duplicate SMS over cellular SIM, but report results to backend.
     if (!isResolve && _dispatchedSosAlertSessions.contains(sosId)) {
-      debugPrint('[SOS SMS] SOS alert SMS already dispatched for incident $sosId. Skipping duplicate cellular dispatch.');
-      final reportList = recipients.map((r) {
-        final nid = (r as Map)['notificationId']?.toString() ?? '';
-        return {
-          'notificationId': nid,
-          'status': 'SENT',
-          'providerMessageId': 'DEVICE_DIRECT_SENT',
-        };
-      }).where((m) => (m['notificationId'] as String).isNotEmpty).toList();
+      debugPrint(
+        '[SOS SMS] SOS alert SMS already dispatched for incident $sosId. Skipping duplicate cellular dispatch.',
+      );
+      final reportList = recipients
+          .map((r) {
+            final nid = (r as Map)['notificationId']?.toString() ?? '';
+            return {
+              'notificationId': nid,
+              'status': 'SENT',
+              'providerMessageId': 'DEVICE_DIRECT_SENT',
+            };
+          })
+          .where((m) => (m['notificationId'] as String).isNotEmpty)
+          .toList();
       if (reportList.isNotEmpty) {
         await _reportResults(sosId, reportList);
       }
       return;
     }
 
+    if (isResolve && _dispatchedSosResolutionSessions.contains(sosId)) {
+      debugPrint(
+        '[SOS SMS] Resolution SMS already dispatched for incident $sosId. Skipping duplicate dispatch.',
+      );
+      return;
+    }
+
     final currentDispatchKey = dispatchKey(sosId, recipients);
     if (_inFlightDispatchKeys.contains(currentDispatchKey)) {
-      debugPrint('[SOS SMS] Dispatch already in progress for key $currentDispatchKey.');
+      debugPrint(
+        '[SOS SMS] Dispatch already in progress for key $currentDispatchKey.',
+      );
       return;
     }
 
@@ -235,7 +263,9 @@ class SosSmsDispatcher {
 
       if (toSend.isEmpty) return;
 
-      if (!isResolve) {
+      if (isResolve) {
+        _dispatchedSosResolutionSessions.add(sosId);
+      } else {
         _dispatchedSosAlertSessions.add(sosId);
       }
 
@@ -335,10 +365,7 @@ class SosSmsDispatcher {
 
     await dispatchDeviceSmsPayload(
       sosId: sosId,
-      deviceSms: {
-        'messageBody': messageBody,
-        'recipients': recipients,
-      },
+      deviceSms: {'messageBody': messageBody, 'recipients': recipients},
     );
   }
 
@@ -367,7 +394,9 @@ class SosSmsDispatcher {
       final token = await AuthService().getToken();
       if (token == null || token.isEmpty) return;
 
-      final url = Uri.parse('${ApiConfig.baseUrl}/sos/$sosId/device-sms/results');
+      final url = Uri.parse(
+        '${ApiConfig.baseUrl}/sos/$sosId/device-sms/results',
+      );
       await http
           .post(
             url,

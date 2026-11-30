@@ -33,15 +33,23 @@ class NearbyPlaceModel {
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? 'Emergency Service',
       category: json['category']?.toString() ?? 'other',
-      latitude: (json['latitude'] is num) ? (json['latitude'] as num).toDouble() : 0.0,
-      longitude: (json['longitude'] is num) ? (json['longitude'] as num).toDouble() : 0.0,
+      latitude: (json['latitude'] is num)
+          ? (json['latitude'] as num).toDouble()
+          : 0.0,
+      longitude: (json['longitude'] is num)
+          ? (json['longitude'] as num).toDouble()
+          : 0.0,
       address: json['address']?.toString(),
       phone: json['phone'] != null && json['phone'].toString().trim().isNotEmpty
           ? json['phone'].toString().trim()
           : null,
-      distanceMeters: (json['distanceMeters'] is num) ? (json['distanceMeters'] as num).toInt() : 0,
+      distanceMeters: (json['distanceMeters'] is num)
+          ? (json['distanceMeters'] as num).toInt()
+          : 0,
       distanceFormatted: json['distanceFormatted']?.toString() ?? 'Nearby',
-      openingHours: json['openingHours'] != null && json['openingHours'].toString().trim().isNotEmpty
+      openingHours:
+          json['openingHours'] != null &&
+              json['openingHours'].toString().trim().isNotEmpty
           ? json['openingHours'].toString().trim()
           : null,
       isOpen: json['isOpen'] is bool ? json['isOpen'] as bool : null,
@@ -144,7 +152,8 @@ class NearbyPlaceModel {
 
   bool get isVerifiedOpen {
     if (isOpen == true) return true;
-    if (openingHours != null && openingHours!.toLowerCase().contains('24/7')) return true;
+    if (openingHours != null && openingHours!.toLowerCase().contains('24/7'))
+      return true;
     return false;
   }
 }

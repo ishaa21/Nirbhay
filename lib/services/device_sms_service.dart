@@ -10,10 +10,12 @@ class DeviceSmsService {
   factory DeviceSmsService() => _instance;
   DeviceSmsService._internal();
 
-  static const MethodChannel _methodChannel =
-      MethodChannel('com.ishaa21.nirbhay/sms');
-  static const EventChannel _eventChannel =
-      EventChannel('com.ishaa21.nirbhay/sms_events');
+  static const MethodChannel _methodChannel = MethodChannel(
+    'com.ishaa21.nirbhay/sms',
+  );
+  static const EventChannel _eventChannel = EventChannel(
+    'com.ishaa21.nirbhay/sms_events',
+  );
 
   Stream<Map<String, dynamic>>? _eventStream;
   final Map<String, SmsOutcome> _outcomes = {};
@@ -26,9 +28,9 @@ class DeviceSmsService {
       !kIsWeb && (Platform.isAndroid || simulateAndroidForTests);
 
   Stream<Map<String, dynamic>> get smsEvents {
-    _eventStream ??= _eventChannel
-        .receiveBroadcastStream()
-        .map((event) => Map<String, dynamic>.from(event as Map));
+    _eventStream ??= _eventChannel.receiveBroadcastStream().map(
+      (event) => Map<String, dynamic>.from(event as Map),
+    );
     return _eventStream!;
   }
 
@@ -83,7 +85,8 @@ class DeviceSmsService {
     });
     final map = Map<String, dynamic>.from(raw ?? {});
     if (map['success'] != true && map['errorCode'] != null) {
-      final err = map['errorMessage']?.toString() ?? map['errorCode'].toString();
+      final err =
+          map['errorMessage']?.toString() ?? map['errorCode'].toString();
       return messages
           .map(
             (m) => DeviceSmsSendResult(
