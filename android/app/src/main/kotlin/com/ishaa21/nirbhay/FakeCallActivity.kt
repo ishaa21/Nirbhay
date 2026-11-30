@@ -67,27 +67,29 @@ class FakeCallActivity : Activity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
+        configureWindowForLockscreenAndOverlay()
         callerName = intent?.getStringExtra(FakeCallReceiver.EXTRA_CALLER_NAME) ?: callerName
         callerSubtitle = intent?.getStringExtra(FakeCallReceiver.EXTRA_CALLER_SUBTITLE) ?: callerSubtitle
         avatarIndex = intent?.getIntExtra(FakeCallReceiver.EXTRA_AVATAR_INDEX, avatarIndex) ?: avatarIndex
+        buildProgrammaticUi()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        configureWindowForLockscreenAndOverlay()
     }
 
     private fun configureWindowForLockscreenAndOverlay() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
-            val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-            keyguardManager?.requestDismissKeyguard(this, null)
-        } else {
-            @Suppress("DEPRECATION")
-            window.addFlags(
-                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                        WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
-                        WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD or
-                        WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-            )
         }
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        @Suppress("DEPRECATION")
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+                    WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        )
     }
 
     @Deprecated("Deprecated in Java")
