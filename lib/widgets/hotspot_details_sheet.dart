@@ -156,6 +156,8 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
         return const Color(0xFFFB8C00);
       case HotspotRiskLevel.yellow:
         return const Color(0xFFFDD835);
+      case HotspotRiskLevel.green:
+        return const Color(0xFF00E676);
     }
   }
 
@@ -167,6 +169,8 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
         return const Color(0xFFE65100);
       case HotspotRiskLevel.yellow:
         return const Color(0xFF7F6000);
+      case HotspotRiskLevel.green:
+        return const Color(0xFF007E33);
     }
   }
 

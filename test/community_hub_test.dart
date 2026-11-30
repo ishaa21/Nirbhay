@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:nirbhay/models/community_post_model.dart';
+import 'package:nirbhay/models/safety_hotspot_model.dart';
 import 'package:nirbhay/screens/community_screen.dart';
 
 void main() {
@@ -228,6 +230,148 @@ void main() {
         expect(lngDelta, lessThanOrEqualTo(0.000001));
       },
     );
+  });
+
+  group('Phase 2 Heatmap Density & Confirmations Tests', () {
+    test('Named constants match strict specifications', () {
+      expect(HeatmapDensityCalculator.confirmationWeight, 0.25);
+      expect(HeatmapDensityCalculator.maxReportScore, 2.0);
+      expect(HeatmapDensityCalculator.heatmapRadiusMeters, 250.0);
+      expect(HeatmapDensityCalculator.thresholdGreenMax, 2.0);
+      expect(HeatmapDensityCalculator.thresholdYellowMax, 4.0);
+      expect(HeatmapDensityCalculator.thresholdOrangeMax, 7.0);
+    });
+
+    test('Report score calculation: 0, 1, 4, 100 confirmations', () {
+      expect(HeatmapDensityCalculator.computeReportScore(0), 1.0);
+      expect(HeatmapDensityCalculator.computeReportScore(1), 1.25);
+      expect(HeatmapDensityCalculator.computeReportScore(4), 2.0);
+      expect(HeatmapDensityCalculator.computeReportScore(100), 2.0);
+    });
+
+    test(
+      'Density level classification for 0, 1, 2, 3, 4, 6, 7 reports (no confirmations)',
+      () {
+        // 0 reports: 0.0 -> Green (<2)
+        expect(
+          HeatmapDensityCalculator.getRiskLevelForDensity(0.0),
+          HotspotRiskLevel.green,
+        );
+        // 1 report: 1.0 -> Green (<2)
+        expect(
+          HeatmapDensityCalculator.getRiskLevelForDensity(1.0),
+          HotspotRiskLevel.green,
+        );
+        // 2 reports: 2.0 -> Yellow (2 to <4)
+        expect(
+          HeatmapDensityCalculator.getRiskLevelForDensity(2.0),
+          HotspotRiskLevel.yellow,
+        );
+        // 3 reports: 3.0 -> Yellow (2 to <4)
+        expect(
+          HeatmapDensityCalculator.getRiskLevelForDensity(3.0),
+          HotspotRiskLevel.yellow,
+        );
+        // 4 reports: 4.0 -> Orange (4 to <7)
+        expect(
+          HeatmapDensityCalculator.getRiskLevelForDensity(4.0),
+          HotspotRiskLevel.orange,
+        );
+        // 6 reports: 6.0 -> Orange (4 to <7)
+        expect(
+          HeatmapDensityCalculator.getRiskLevelForDensity(6.0),
+          HotspotRiskLevel.orange,
+        );
+        // 7 reports: 7.0 -> Red (>=7)
+        expect(
+          HeatmapDensityCalculator.getRiskLevelForDensity(7.0),
+          HotspotRiskLevel.red,
+        );
+      },
+    );
+
+    test(
+      'Radius R = 250m: points just inside (200m) and just outside (300m)',
+      () {
+        const center = LatLng(28.6139, 77.2090);
+        const insidePoint = LatLng(28.6157, 77.2090); // ~200m north
+        const outsidePoint = LatLng(28.6112, 77.2090); // ~300m south
+
+        final reports = [
+          (point: center, confirmations: 0),
+          (point: insidePoint, confirmations: 0),
+          (point: outsidePoint, confirmations: 0),
+        ];
+
+        final densityCenter = HeatmapDensityCalculator.computePointDensity(
+          targetPoint: center,
+          reports: reports,
+          radiusMeters: 250.0,
+        );
+        // center includes itself (1.0) and insidePoint (1.0) = 2.0
+        expect(densityCenter, 2.0);
+
+        final densityOutside = HeatmapDensityCalculator.computePointDensity(
+          targetPoint: outsidePoint,
+          reports: reports,
+          radiusMeters: 250.0,
+        );
+        // outsidePoint includes only itself (1.0)
+        expect(densityOutside, 1.0);
+      },
+    );
+
+    test(
+      'Identical points accumulate density score without coordinate distortion',
+      () {
+        const point = LatLng(28.6139, 77.2090);
+        final reports = [
+          (point: point, confirmations: 0), // 1.0
+          (point: point, confirmations: 4), // 2.0
+        ];
+
+        final density = HeatmapDensityCalculator.computePointDensity(
+          targetPoint: point,
+          reports: reports,
+          radiusMeters: 250.0,
+        );
+        expect(density, 3.0);
+        expect(
+          HeatmapDensityCalculator.getRiskLevelForDensity(density),
+          HotspotRiskLevel.yellow,
+        );
+      },
+    );
+
+    test('Widely spread points stay independent with low density (Green)', () {
+      const p1 = LatLng(28.6139, 77.2090);
+      const p2 = LatLng(28.7041, 77.1025); // ~15km away
+      final reports = [
+        (point: p1, confirmations: 0),
+        (point: p2, confirmations: 0),
+      ];
+
+      final d1 = HeatmapDensityCalculator.computePointDensity(
+        targetPoint: p1,
+        reports: reports,
+        radiusMeters: 250.0,
+      );
+      final d2 = HeatmapDensityCalculator.computePointDensity(
+        targetPoint: p2,
+        reports: reports,
+        radiusMeters: 250.0,
+      );
+      expect(d1, 1.0);
+      expect(d2, 1.0);
+      expect(
+        HeatmapDensityCalculator.getRiskLevelForDensity(d1),
+        HotspotRiskLevel.green,
+      );
+      expect(
+        HeatmapDensityCalculator.getRiskLevelForDensity(d2),
+        HotspotRiskLevel.green,
+      );
+    });
   });
 
   group('CommunityScreen Widget Tests', () {

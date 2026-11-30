@@ -193,6 +193,7 @@ class CommunityPost {
   final double? latitude;
   final double? longitude;
   final int upvotesCount;
+  final int confirmationsCount;
   final int commentsCount;
   final String authorName;
   final String authorId;
@@ -212,6 +213,7 @@ class CommunityPost {
     this.latitude,
     this.longitude,
     required this.upvotesCount,
+    this.confirmationsCount = 0,
     required this.commentsCount,
     required this.authorName,
     required this.authorId,
@@ -231,6 +233,15 @@ class CommunityPost {
           .toList();
     }
 
+    final parsedUpvotes = json['upvotesCount'] is int
+        ? json['upvotesCount'] as int
+        : int.tryParse(json['upvotesCount']?.toString() ?? '0') ?? 0;
+
+    final parsedConfirmations = json['confirmationsCount'] is int
+        ? json['confirmationsCount'] as int
+        : int.tryParse(json['confirmationsCount']?.toString() ?? '') ??
+              parsedUpvotes;
+
     return CommunityPost(
       id: json['id'] as String? ?? '',
       category: CommunityCategoryExtension.fromString(
@@ -241,9 +252,8 @@ class CommunityPost {
       locationName: json['locationName'] as String?,
       latitude: _parseCoord(json['latitude']),
       longitude: _parseCoord(json['longitude']),
-      upvotesCount: json['upvotesCount'] is int
-          ? json['upvotesCount'] as int
-          : int.tryParse(json['upvotesCount']?.toString() ?? '0') ?? 0,
+      upvotesCount: parsedUpvotes,
+      confirmationsCount: parsedConfirmations,
       commentsCount: json['commentsCount'] is int
           ? json['commentsCount'] as int
           : int.tryParse(json['commentsCount']?.toString() ?? '0') ?? 0,
@@ -271,6 +281,7 @@ class CommunityPost {
     double? latitude,
     double? longitude,
     int? upvotesCount,
+    int? confirmationsCount,
     int? commentsCount,
     String? authorName,
     String? authorId,
@@ -290,6 +301,7 @@ class CommunityPost {
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       upvotesCount: upvotesCount ?? this.upvotesCount,
+      confirmationsCount: confirmationsCount ?? this.confirmationsCount,
       commentsCount: commentsCount ?? this.commentsCount,
       authorName: authorName ?? this.authorName,
       authorId: authorId ?? this.authorId,

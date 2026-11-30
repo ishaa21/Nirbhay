@@ -660,7 +660,10 @@ const deletePost = async (req, res) => {
 
 /**
  * POST /api/community/posts/:id/upvote
- * Upvote a post. Toggles off if already upvoted or adds if not upvoted.
+ * POST /api/community/posts/:id/confirm
+ * Confirm / upvote a post ("This is true / I experienced this too").
+ * Toggles off if already confirmed or adds if not confirmed.
+ * Enforces: One confirmation per logged-in user, non-self, removable.
  */
 const upvotePost = async (req, res) => {
   const userId = req.userId;
@@ -673,54 +676,76 @@ const upvotePost = async (req, res) => {
   try {
     // Check if post exists and is active
     const postRes = await db.query(
-      "SELECT id, status, upvotes_count FROM community_posts WHERE id = $1 AND status = 'ACTIVE'",
+      "SELECT id, user_id, status, upvotes_count, confirmations_count FROM community_posts WHERE id = $1 AND status = 'ACTIVE'",
       [id]
     );
     if (postRes.rows.length === 0) {
       return res.status(404).json({ success: false, message: 'Active post not found.' });
     }
 
-    // Check if already upvoted
+    const post = postRes.rows[0];
+
+    // Phase 2 Rule: Reject confirmation on user's own report
+    if (post.user_id === userId) {
+      return res.status(403).json({
+        success: false,
+        message: 'You cannot confirm or upvote your own report.',
+      });
+    }
+
+    // Check if already confirmed/upvoted
     const existingUpvote = await db.query(
       'SELECT id FROM community_upvotes WHERE post_id = $1 AND user_id = $2',
       [id, userId]
     );
 
     if (existingUpvote.rows.length > 0) {
-      // Toggle off / remove upvote
+      // Toggle off / remove confirmation
       await db.query('DELETE FROM community_upvotes WHERE post_id = $1 AND user_id = $2', [id, userId]);
       const updated = await db.query(
-        'UPDATE community_posts SET upvotes_count = GREATEST(0, upvotes_count - 1) WHERE id = $1 RETURNING upvotes_count',
+        `UPDATE community_posts 
+         SET upvotes_count = GREATEST(0, upvotes_count - 1),
+             confirmations_count = GREATEST(0, confirmations_count - 1)
+         WHERE id = $1 
+         RETURNING upvotes_count, confirmations_count`,
         [id]
       );
       return res.status(200).json({
         success: true,
         upvoted: false,
+        confirmed: false,
         upvotesCount: updated.rows[0].upvotes_count,
-        message: 'Upvote removed.',
+        confirmationsCount: updated.rows[0].confirmations_count,
+        message: 'Confirmation removed.',
       });
     } else {
-      // Add upvote
+      // Add confirmation (enforced with UNIQUE (post_id, user_id) in database)
       await db.query(
         'INSERT INTO community_upvotes (post_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
         [id, userId]
       );
       const updated = await db.query(
-        'UPDATE community_posts SET upvotes_count = upvotes_count + 1 WHERE id = $1 RETURNING upvotes_count',
+        `UPDATE community_posts 
+         SET upvotes_count = upvotes_count + 1,
+             confirmations_count = confirmations_count + 1
+         WHERE id = $1 
+         RETURNING upvotes_count, confirmations_count`,
         [id]
       );
       return res.status(200).json({
         success: true,
         upvoted: true,
+        confirmed: true,
         upvotesCount: updated.rows[0].upvotes_count,
-        message: 'Post upvoted.',
+        confirmationsCount: updated.rows[0].confirmations_count,
+        message: 'Report confirmed.',
       });
     }
   } catch (error) {
-    console.error('[COMMUNITY] Error upvoting post:', error);
+    console.error('[COMMUNITY] Error confirming post:', error);
     return res.status(500).json({
       success: false,
-      message: 'Failed to update upvote.',
+      message: 'Failed to update confirmation.',
       error: error.message,
     });
   }
@@ -728,7 +753,8 @@ const upvotePost = async (req, res) => {
 
 /**
  * DELETE /api/community/posts/:id/upvote
- * Explicitly remove upvote.
+ * DELETE /api/community/posts/:id/confirm
+ * Explicitly remove confirmation.
  */
 const removeUpvote = async (req, res) => {
   const userId = req.userId;
@@ -739,6 +765,14 @@ const removeUpvote = async (req, res) => {
   }
 
   try {
+    const postRes = await db.query(
+      "SELECT id, user_id, status FROM community_posts WHERE id = $1 AND status = 'ACTIVE'",
+      [id]
+    );
+    if (postRes.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Active post not found.' });
+    }
+
     const deleted = await db.query(
       'DELETE FROM community_upvotes WHERE post_id = $1 AND user_id = $2 RETURNING id',
       [id, userId]
@@ -746,29 +780,37 @@ const removeUpvote = async (req, res) => {
 
     if (deleted.rows.length > 0) {
       const updated = await db.query(
-        'UPDATE community_posts SET upvotes_count = GREATEST(0, upvotes_count - 1) WHERE id = $1 RETURNING upvotes_count',
+        `UPDATE community_posts 
+         SET upvotes_count = GREATEST(0, upvotes_count - 1),
+             confirmations_count = GREATEST(0, confirmations_count - 1)
+         WHERE id = $1 
+         RETURNING upvotes_count, confirmations_count`,
         [id]
       );
       return res.status(200).json({
         success: true,
         upvoted: false,
+        confirmed: false,
         upvotesCount: updated.rows[0].upvotes_count,
-        message: 'Upvote removed.',
+        confirmationsCount: updated.rows[0].confirmations_count,
+        message: 'Confirmation removed.',
       });
     }
 
-    const current = await db.query('SELECT upvotes_count FROM community_posts WHERE id = $1', [id]);
+    const current = await db.query('SELECT upvotes_count, confirmations_count FROM community_posts WHERE id = $1', [id]);
     return res.status(200).json({
       success: true,
       upvoted: false,
+      confirmed: false,
       upvotesCount: current.rows[0]?.upvotes_count || 0,
-      message: 'Post was not upvoted.',
+      confirmationsCount: current.rows[0]?.confirmations_count || 0,
+      message: 'Post was not confirmed.',
     });
   } catch (error) {
-    console.error('[COMMUNITY] Error removing upvote:', error);
+    console.error('[COMMUNITY] Error removing confirmation:', error);
     return res.status(500).json({
       success: false,
-      message: 'Failed to remove upvote.',
+      message: 'Failed to remove confirmation.',
       error: error.message,
     });
   }
