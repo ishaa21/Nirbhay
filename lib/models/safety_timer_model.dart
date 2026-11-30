@@ -38,7 +38,10 @@ class SafetyTimerModel {
   /// Remaining time in seconds (server-calculated or local fallback).
   int remainingSeconds([int? serverRemainingMs]) {
     if (serverRemainingMs != null) {
-      return (serverRemainingMs / 1000).floor().clamp(0, double.infinity).toInt();
+      return (serverRemainingMs / 1000)
+          .floor()
+          .clamp(0, double.infinity)
+          .toInt();
     }
     final diff = expiresAt.difference(DateTime.now());
     return diff.isNegative ? 0 : diff.inSeconds;

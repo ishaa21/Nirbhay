@@ -69,18 +69,33 @@ class _SafetyTipsScreenState extends State<SafetyTipsScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.lightbulb_outline, color: Color(0xFFFFD8ED), size: 24),
+                        const Icon(
+                          Icons.lightbulb_outline,
+                          color: Color(0xFFFFD8ED),
+                          size: 24,
+                        ),
                         const SizedBox(width: 8),
-                        Text(
-                          l10n.empowermentPrecautions,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                        Expanded(
+                          child: Text(
+                            l10n.empowermentPrecautions,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Text(
                       l10n.empowermentPrecautionsSub,
-                      style: const TextStyle(fontSize: 12.5, color: Color(0xFFE7BAD3), height: 1.4),
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: Color(0xFFE7BAD3),
+                        height: 1.4,
+                      ),
                     ),
                   ],
                 ),
@@ -90,7 +105,11 @@ class _SafetyTipsScreenState extends State<SafetyTipsScreen> {
               // Categories
               Text(
                 l10n.safetyTips,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _primary),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: _primary,
+                ),
               ),
               const SizedBox(height: 12),
 
@@ -163,9 +182,16 @@ class _SafetyTipsScreenState extends State<SafetyTipsScreen> {
                 child: Icon(icon, size: 18, color: _primary),
               ),
               const SizedBox(width: 10),
-              Text(
-                title,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _primary),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: _primary,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
@@ -177,12 +203,20 @@ class _SafetyTipsScreenState extends State<SafetyTipsScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.check_circle_outline, size: 16, color: _primary),
+                    const Icon(
+                      Icons.check_circle_outline,
+                      size: 16,
+                      color: _primary,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         tip,
-                        style: const TextStyle(fontSize: 12.5, color: _onSurface, height: 1.35),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: _onSurface,
+                          height: 1.35,
+                        ),
                       ),
                     ),
                   ],

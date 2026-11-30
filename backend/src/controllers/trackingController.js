@@ -222,8 +222,26 @@ const getTrackingData = async (req, res) => {
       ? (Date.now() - new Date(lastUpdatedAt).getTime()) > 60000
       : false;
 
+    // If incident is resolved or cancelled, live location sharing session is expired/invalidated
+    if (incident.status !== 'ACTIVE') {
+      return res.status(200).json({
+        active: false,
+        status: incident.status,
+        userName: firstName,
+        latitude: null,
+        longitude: null,
+        accuracy: null,
+        lastUpdatedAt,
+        activatedAt: incident.activated_at,
+        resolvedAt: incident.resolved_at,
+        cancelledAt: incident.cancelled_at,
+        isStale: false,
+        message: 'This emergency session has been resolved. Live location sharing has ended.',
+      });
+    }
+
     return res.status(200).json({
-      active: incident.status === 'ACTIVE',
+      active: true,
       status: incident.status,
       userName: firstName,
       latitude: lat,

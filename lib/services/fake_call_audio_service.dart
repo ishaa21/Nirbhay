@@ -5,12 +5,13 @@ import 'package:flutter/services.dart';
 
 /// Service responsible for managing realistic ringing audio and haptics
 /// for the Nirbhay simulated Fake Call feature.
-/// 
+///
 /// IMPORTANT SAFETY & COMPLIANCE NOTE:
 /// This service only provides audio for simulated in-app incoming calls designed
 /// for discreet emergency evasion. It is NOT a real telephone call.
 class FakeCallAudioService {
-  static final FakeCallAudioService _instance = FakeCallAudioService._internal();
+  static final FakeCallAudioService _instance =
+      FakeCallAudioService._internal();
   factory FakeCallAudioService() => _instance;
 
   AudioPlayer _player;

@@ -233,14 +233,20 @@ class CommunityPost {
 
     return CommunityPost(
       id: json['id'] as String? ?? '',
-      category: CommunityCategoryExtension.fromString(json['category'] as String?),
+      category: CommunityCategoryExtension.fromString(
+        json['category'] as String?,
+      ),
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
       locationName: json['locationName'] as String?,
-      latitude: json['latitude'] != null ? (json['latitude'] as num).toDouble() : null,
-      longitude: json['longitude'] != null ? (json['longitude'] as num).toDouble() : null,
-      upvotesCount: json['upvotesCount'] is int ? json['upvotesCount'] as int : 0,
-      commentsCount: json['commentsCount'] is int ? json['commentsCount'] as int : 0,
+      latitude: _parseCoord(json['latitude']),
+      longitude: _parseCoord(json['longitude']),
+      upvotesCount: json['upvotesCount'] is int
+          ? json['upvotesCount'] as int
+          : int.tryParse(json['upvotesCount']?.toString() ?? '0') ?? 0,
+      commentsCount: json['commentsCount'] is int
+          ? json['commentsCount'] as int
+          : int.tryParse(json['commentsCount']?.toString() ?? '0') ?? 0,
       authorName: json['authorName'] as String? ?? 'Nirbhay Member',
       authorId: json['authorId'] as String? ?? '',
       createdAt: json['createdAt'] != null
@@ -249,7 +255,7 @@ class CommunityPost {
       updatedAt: json['updatedAt'] != null
           ? DateTime.tryParse(json['updatedAt'].toString())
           : null,
-      distanceKm: json['distanceKm'] != null ? (json['distanceKm'] as num).toDouble() : null,
+      distanceKm: _parseCoord(json['distanceKm']),
       hasUpvoted: json['hasUpvoted'] as bool? ?? false,
       isOwner: json['isOwner'] as bool? ?? false,
       comments: parsedComments,
@@ -294,5 +300,12 @@ class CommunityPost {
       isOwner: isOwner ?? this.isOwner,
       comments: comments ?? this.comments,
     );
+  }
+
+  static double? _parseCoord(dynamic v) {
+    if (v == null) return null;
+    if (v is num) return v.toDouble();
+    if (v is String) return double.tryParse(v);
+    return null;
   }
 }

@@ -4,42 +4,38 @@ const { isDeviceSmsMode } = require('./smsDispatchMode');
 const { prepareDeviceSosAlerts } = require('./deviceSmsDispatch');
 
 /**
- * Format SMS alert body with timestamp, Google Maps location link, and live tracking URL
+ * Format human, warm SOS emergency alert SMS body
  */
-function buildAlertMessage({ activatedAt, latitude, longitude, trackingUrl, lang = 'en' }) {
-  const timeStr = new Date(activatedAt || Date.now()).toLocaleString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    dateStyle: 'medium',
-    timeStyle: 'medium',
-  });
-
+function buildAlertMessage({ activatedAt, latitude, longitude, trackingUrl, address, lang = 'en' }) {
   const hasCoords = latitude !== null && latitude !== undefined && longitude !== null && longitude !== undefined;
   const latNum = hasCoords ? parseFloat(latitude) : NaN;
   const lngNum = hasCoords ? parseFloat(longitude) : NaN;
   const validCoords = !isNaN(latNum) && !isNaN(lngNum);
 
-  if (lang === 'hi') {
-    const locPart = validCoords
-      ? `स्थान: https://maps.google.com/?q=${latNum},${lngNum} (${latNum.toFixed(4)}, ${lngNum.toFixed(4)})`
-      : 'स्थान: अनुपलब्ध';
-    const trackPart = trackingUrl ? ` लाइव ट्रैकिंग: ${trackingUrl}` : '';
-    return `आपातकालीन सूचना: निर्भय SOS ${timeStr} पर सक्रिय हुआ। ${locPart}.${trackPart} कृपया तुरंत सहायता करें।`;
+  // 1. Current Location: readable address if available, or Google Maps link with coordinates
+  let currentLocation = 'Location unavailable';
+  if (address && typeof address === 'string' && address.trim().length > 0) {
+    currentLocation = address.trim();
+  } else if (validCoords) {
+    currentLocation = `https://maps.google.com/?q=${latNum},${lngNum}`;
   }
 
-  if (lang === 'gu') {
-    const locPart = validCoords
-      ? `સ્થળ: https://maps.google.com/?q=${latNum},${lngNum} (${latNum.toFixed(4)}, ${lngNum.toFixed(4)})`
-      : 'સ્થળ: અપ્રાપ્ય';
-    const trackPart = trackingUrl ? ` લાઇવ ટ્રેકિંગ: ${trackingUrl}` : '';
-    return `કટોકટી ચેતવણી: નિર્ભય SOS ${timeStr} વાગ્યે સક્રિય થયું. ${locPart}.${trackPart} કૃપા કરીને તાત્કાલિક મદદ કરો.`;
+  // 2. Live Location: unique live tracking URL, or fallback to last known Google Maps location
+  let liveLocation = 'Location unavailable';
+  if (trackingUrl && typeof trackingUrl === 'string' && trackingUrl.trim().length > 0) {
+    liveLocation = trackingUrl.trim();
+  } else if (validCoords) {
+    liveLocation = `https://maps.google.com/?q=${latNum},${lngNum}`;
   }
 
-  let locationStr = 'Location: Unavailable';
-  if (validCoords) {
-    locationStr = `Location: https://maps.google.com/?q=${latNum},${lngNum} (${latNum.toFixed(4)}, ${lngNum.toFixed(4)})`;
-  }
-  const trackingStr = trackingUrl ? ` Live Tracking: ${trackingUrl}` : '';
-  return `EMERGENCY ALERT: Nirbhay SOS activated at ${timeStr}. ${locationStr}.${trackingStr} Please check immediately.`;
+  return `Hey, I need your help. I've triggered an SOS alert through NIRBHAY. I might be in an unsafe situation.
+
+Please check on me as soon as you can.
+
+📍 My current location: ${currentLocation}
+🗺️ Track my live location: ${liveLocation}
+
+Please don't ignore this message. I may need you. ❤️`;
 }
 
 function buildJourneyStartedMessage({ userName, trackingUrl, destination, startedAt, lang = 'en' }) {
@@ -240,7 +236,7 @@ async function sendAlertsToUserContacts({ userId, messageBody }) {
  * @param {number|null} params.longitude - Initial longitude if available
  * @param {Date} params.activatedAt - Incident timestamp
  */
-async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, trackingUrl, customMessage }) {
+async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, trackingUrl, address, customMessage }) {
   try {
     // 1. Fetch user's saved emergency contacts where auto_alert is enabled
     const contactsResult = await db.query(
@@ -262,7 +258,7 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
     }
 
     // 2. Format alert message content (uses customMessage if provided, else standard SOS message)
-    const messageBody = customMessage || buildAlertMessage({ activatedAt, latitude, longitude, trackingUrl });
+    const messageBody = customMessage || buildAlertMessage({ activatedAt, latitude, longitude, trackingUrl, address });
 
     const isTestMode = process.env.SMS_TEST_MODE === 'true' || process.env.SMS_TEST_MODE === '1';
     const testPhoneNumber = process.env.SMS_TEST_PHONE_NUMBER;
@@ -507,17 +503,14 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
 }
 
 /**
- * Format SMS body for resolved incident ("user is safe now")
+ * Format warm, reassuring SMS body for resolved incident ("user is safe now")
  */
-function buildResolvedMessage({ resolvedAt, userName }) {
-  const timeStr = new Date(resolvedAt || Date.now()).toLocaleString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    dateStyle: 'medium',
-    timeStyle: 'medium',
-  });
+function buildResolvedMessage({ resolvedAt, userName, lang = 'en' }) {
+  return `Hey! Just letting you know that I'm safe now. The SOS alert I sent earlier has been resolved.
 
-  const name = userName ? userName.trim() : 'The user';
-  return `STATUS UPDATE: ${name}'s Nirbhay SOS emergency alert has been RESOLVED at ${timeStr}. User is SAFE now. No further action is required.`;
+Thank you for being there for me. I really appreciate you checking in. ❤️
+
+Take care!`;
 }
 
 /**

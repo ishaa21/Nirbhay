@@ -27,7 +27,7 @@ function validateCoordinates(latitude, longitude) {
  */
 const createSos = async (req, res) => {
   const userId = req.userId;
-  const { latitude, longitude } = req.body;
+  const { latitude, longitude, address, customMessage } = req.body;
 
   // Validate coordinates if provided
   const coordError = validateCoordinates(latitude, longitude);
@@ -81,6 +81,8 @@ const createSos = async (req, res) => {
       longitude: cleanLng,
       activatedAt: newIncident.activated_at,
       trackingUrl,
+      address,
+      customMessage,
     });
 
     // Re-fetch updated incident to get final notification_status

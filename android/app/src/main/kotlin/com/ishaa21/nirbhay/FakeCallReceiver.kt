@@ -13,6 +13,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -46,11 +47,19 @@ class FakeCallReceiver : BroadcastReceiver() {
         const val NOTIFICATION_ID = 2004
 
         private var activeMediaPlayer: MediaPlayer? = null
+        private var activeRingtone: android.media.Ringtone? = null
         private var activeVibrator: Vibrator? = null
         private var wakeLock: PowerManager.WakeLock? = null
 
         fun stopRingtone(context: Context) {
             Log.d(TAG, "Stopping fake call ringtone, vibration, and notification")
+            try {
+                activeRingtone?.stop()
+                activeRingtone = null
+            } catch (e: Throwable) {
+                Log.w(TAG, "Error stopping active ringtone: ${e.message}")
+            }
+
             try {
                 activeMediaPlayer?.stop()
                 activeMediaPlayer?.release()
@@ -99,6 +108,24 @@ class FakeCallReceiver : BroadcastReceiver() {
                 FakeCallPreferences.clearScheduledCall(context)
 
                 triggerIncomingCallNotification(context, callerName, callerSubtitle, avatarIndex)
+
+                // Explicitly launch FakeCallActivity so full-screen incoming call UI overrides all other apps and lock screen
+                try {
+                    val fullScreenIntent = Intent(context, FakeCallActivity::class.java).apply {
+                        this.action = ACTION_TRIGGER_FAKE_CALL
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                                Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                        putExtra(EXTRA_CALLER_NAME, callerName)
+                        putExtra(EXTRA_CALLER_SUBTITLE, callerSubtitle)
+                        putExtra(EXTRA_AVATAR_INDEX, avatarIndex)
+                        putExtra(EXTRA_IS_ACCEPTED, false)
+                    }
+                    context.startActivity(fullScreenIntent)
+                    Log.i(TAG, "Successfully started FakeCallActivity for fake call from receiver")
+                } catch (e: Throwable) {
+                    Log.w(TAG, "Direct startActivity for FakeCallActivity failed: ${e.message}")
+                }
 
                 // If Flutter Engine is already active in memory, inform it immediately
                 NirbhayFakeCallPlugin.sendTriggerEventToFlutter(callerName, callerSubtitle, false)
@@ -198,7 +225,7 @@ class FakeCallReceiver : BroadcastReceiver() {
         }
 
         // 3. Setup Full Screen Intent and Actions
-        val fullScreenIntent = Intent(context, MainActivity::class.java).apply {
+        val fullScreenIntent = Intent(context, FakeCallActivity::class.java).apply {
             action = ACTION_TRIGGER_FAKE_CALL
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or
@@ -271,24 +298,53 @@ class FakeCallReceiver : BroadcastReceiver() {
             Log.e(TAG, "Error posting notification: ${e.message}", e)
         }
 
-        // 6. Play looping ringtone via MediaPlayer for reliable background audio
+        // 6. Play looping ringtone via RingtoneManager (with MediaPlayer fallback)
         try {
             stopRingtone(context)
-            val mp = MediaPlayer().apply {
-                setDataSource(context, ringtoneUri)
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                isLooping = true
-                prepare()
-                start()
+            var ringtoneStarted = false
+            try {
+                val ringtone = RingtoneManager.getRingtone(context, ringtoneUri)
+                if (ringtone != null) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        ringtone.audioAttributes = AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        try {
+                            ringtone.javaClass.getMethod("setLooping", Boolean::class.javaPrimitiveType).invoke(ringtone, true)
+                        } catch (le: Throwable) {
+                            Log.d(TAG, "Ringtone setLooping call not available: ${le.message}")
+                        }
+                    }
+                    ringtone.play()
+                    activeRingtone = ringtone
+                    ringtoneStarted = true
+                    Log.i(TAG, "Ringtone started via RingtoneManager")
+                }
+            } catch (re: Throwable) {
+                Log.w(TAG, "RingtoneManager playback failed, falling back to MediaPlayer: ${re.message}")
             }
-            activeMediaPlayer = mp
+
+            if (!ringtoneStarted) {
+                val mp = MediaPlayer().apply {
+                    setDataSource(context, ringtoneUri)
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    )
+                    isLooping = true
+                    prepare()
+                    start()
+                }
+                activeMediaPlayer = mp
+                Log.i(TAG, "Ringtone started via MediaPlayer fallback")
+            }
         } catch (e: Throwable) {
-            Log.w(TAG, "Could not start MediaPlayer ringtone: ${e.message}")
+            Log.w(TAG, "Could not start any ringtone: ${e.message}")
         }
 
         // 7. Loop native vibration

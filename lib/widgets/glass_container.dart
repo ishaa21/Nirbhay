@@ -39,8 +39,11 @@ class _GlassContainerState extends State<GlassContainer> {
   Widget build(BuildContext context) {
     // Under hover, shift background to slightly brighter color and scale up
     final scale = _isHovered ? 1.02 : 1.00;
-    final activeFillColor = widget.fillColor ??
-        (_isHovered ? AppColors.surfaceBright : AppColors.surfaceContainerHighest);
+    final activeFillColor =
+        widget.fillColor ??
+        (_isHovered
+            ? AppColors.surfaceBright
+            : AppColors.surfaceContainerHighest);
 
     Widget container = AnimatedContainer(
       duration: const Duration(milliseconds: 200),
@@ -88,10 +91,7 @@ class _GlassContainerState extends State<GlassContainer> {
                 ),
               ),
               // Content Padding
-              Padding(
-                padding: widget.padding,
-                child: widget.child,
-              ),
+              Padding(padding: widget.padding, child: widget.child),
             ],
           ),
         ),

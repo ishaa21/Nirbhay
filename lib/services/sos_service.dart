@@ -12,6 +12,7 @@ import 'contact_service.dart';
 import 'location_update_service.dart';
 import 'sos_sms_dispatcher.dart';
 import 'language_service.dart';
+import 'nearby_service.dart';
 
 /// Encapsulates the location fix for an emergency SOS.
 class SosLocationResult {
@@ -107,7 +108,9 @@ class SosService {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        debugPrint('[SOS Location] GPS service disabled. Using stored fallback.');
+        debugPrint(
+          '[SOS Location] GPS service disabled. Using stored fallback.',
+        );
         return await _getPersistedFallbackLocation();
       }
 
@@ -117,7 +120,9 @@ class SosService {
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        debugPrint('[SOS Location] Location permission denied. Using stored fallback.');
+        debugPrint(
+          '[SOS Location] Location permission denied. Using stored fallback.',
+        );
         return await _getPersistedFallbackLocation();
       }
 
@@ -144,7 +149,9 @@ class SosService {
           timestamp: ts,
         );
       } catch (e) {
-        debugPrint('[SOS Location] Fresh GPS timed out ($e). Falling back to last known location.');
+        debugPrint(
+          '[SOS Location] Fresh GPS timed out ($e). Falling back to last known location.',
+        );
       }
 
       if (cachedPosition != null) {
@@ -166,11 +173,12 @@ class SosService {
   }
 
   /// Build standard SOS alert SMS body.
-  /// Includes fresh coordinates or LAST KNOWN LOCATION with timestamp, or Location: Unavailable.
+  /// Includes readable address if available, or coordinates link, and live tracking URL.
   static String buildAlertMessage({
     required DateTime activatedAt,
     SosLocationResult? location,
     String? trackingUrl,
+    String? address,
     String? langCode,
   }) {
     return LanguageService().buildLocalizedSosAlertMessage(
@@ -180,6 +188,7 @@ class SosService {
       isLastKnown: location?.isLastKnown ?? false,
       locationTimestamp: location?.timestamp,
       trackingUrl: trackingUrl,
+      address: address,
       targetLanguageCode: langCode,
     );
   }
@@ -208,12 +217,31 @@ class SosService {
       // 3. Fetch emergency contacts (falls back to local cache if offline)
       final contacts = await EmergencyContactService().getLocalContacts();
       final alertContacts = contacts.where((c) => c.autoAlert).toList();
-      final targetContacts = alertContacts.isNotEmpty ? alertContacts : contacts;
+      final targetContacts = alertContacts.isNotEmpty
+          ? alertContacts
+          : contacts;
 
-      // 4. Construct SMS message body
+      // 4. Try quick reverse geocoding if coordinates are available
+      String? resolvedAddress;
+      if (locationResult.latitude != null && locationResult.longitude != null) {
+        try {
+          final geo = await NearbyService()
+              .reverseGeocode(
+                lat: locationResult.latitude!,
+                lng: locationResult.longitude!,
+              )
+              .timeout(const Duration(milliseconds: 1500));
+          if (geo['success'] == true && geo['formattedLocation'] != null) {
+            resolvedAddress = geo['formattedLocation'].toString();
+          }
+        } catch (_) {}
+      }
+
+      // Construct SMS message body
       final messageBody = buildAlertMessage(
         activatedAt: now,
         location: locationResult,
+        address: resolvedAddress,
       );
 
       // 5. Send emergency SMS immediately via native SIM SMS (NO backend prerequisite)
@@ -237,7 +265,9 @@ class SosService {
         latitude: locationResult.latitude,
         longitude: locationResult.longitude,
         activatedAt: now,
-        notificationStatus: (smsDispatchResult?['success'] == true) ? 'SENT' : 'PENDING',
+        notificationStatus: (smsDispatchResult?['success'] == true)
+            ? 'SENT'
+            : 'PENDING',
       );
       _activeOfflineIncident = localIncident;
 
@@ -252,16 +282,21 @@ class SosService {
           'incident': localIncident,
           'offline': true,
           'smsDispatched': smsDispatchResult?['success'] == true,
-          'message': 'SOS alert activated offline. Emergency SMS sent to contacts.',
+          'message':
+              'SOS alert activated offline. Emergency SMS sent to contacts.',
         };
       }
 
       try {
         final url = Uri.parse('${ApiConfig.baseUrl}/sos');
         final Map<String, dynamic> requestBody = {};
-        if (locationResult.latitude != null && locationResult.longitude != null) {
+        if (locationResult.latitude != null &&
+            locationResult.longitude != null) {
           requestBody['latitude'] = locationResult.latitude;
           requestBody['longitude'] = locationResult.longitude;
+        }
+        if (resolvedAddress != null && resolvedAddress.isNotEmpty) {
+          requestBody['address'] = resolvedAddress;
         }
 
         final response = await http
@@ -273,7 +308,7 @@ class SosService {
               },
               body: jsonEncode(requestBody),
             )
-            .timeout(const Duration(seconds: 8));
+            .timeout(const Duration(seconds: 15));
 
         final data = jsonDecode(response.body);
 
@@ -317,13 +352,17 @@ class SosService {
             'success': false,
             'alreadyActive': true,
             'incident': serverIncident ?? localIncident,
-            'message': data['message'] ?? 'An active SOS incident is already in progress.',
+            'message':
+                data['message'] ??
+                'An active SOS incident is already in progress.',
           };
         }
       } on SocketException catch (_) {
         debugPrint('[SOS Service] Backend offline. Direct SMS was dispatched.');
       } on TimeoutException catch (_) {
-        debugPrint('[SOS Service] Backend timed out. Direct SMS was dispatched.');
+        debugPrint(
+          '[SOS Service] Backend timed out. Direct SMS was dispatched.',
+        );
       } catch (netErr) {
         debugPrint('[SOS Service] Backend registration error: $netErr');
       }
@@ -334,20 +373,26 @@ class SosService {
         'incident': localIncident,
         'offline': true,
         'smsDispatched': smsDispatchResult?['success'] == true,
-        'message': 'SOS alert activated offline. Emergency SMS sent to contacts.',
+        'message':
+            'SOS alert activated offline. Emergency SMS sent to contacts.',
       };
     } catch (e) {
       debugPrint('[SOS Service] Exception in createSos: $e');
-      return {
-        'success': false,
-        'message': 'Failed to trigger SOS alert ($e).',
-      };
+      final errorStr = e.toString().toLowerCase();
+      final userFriendlyMsg =
+          (e is TimeoutException ||
+              errorStr.contains('timeout') ||
+              errorStr.contains('timed out'))
+          ? 'Network request timed out. Direct emergency SMS was initiated.'
+          : 'Failed to trigger SOS alert. Please check connection and try again.';
+      return {'success': false, 'message': userFriendlyMsg};
     }
   }
 
   /// Synchronize pending offline SOS incident with backend when connectivity is restored
   Future<void> syncPendingOfflineSos() async {
-    if (_activeOfflineIncident == null || !_activeOfflineIncident!.id.startsWith('offline_')) {
+    if (_activeOfflineIncident == null ||
+        !_activeOfflineIncident!.id.startsWith('offline_')) {
       return;
     }
 
@@ -412,17 +457,22 @@ class SosService {
     try {
       final token = await AuthService().getToken();
       if (token == null || token.isEmpty) {
-        return {'success': false, 'message': 'Not authenticated. Please log in.'};
+        return {
+          'success': false,
+          'message': 'Not authenticated. Please log in.',
+        };
       }
 
       final url = Uri.parse('${ApiConfig.baseUrl}/sos/active');
-      final response = await http.get(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      ).timeout(const Duration(seconds: 10));
+      final response = await http
+          .get(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 10));
 
       final data = jsonDecode(response.body);
 
@@ -432,7 +482,9 @@ class SosService {
             ? SosIncidentModel.fromJson(data['incident'])
             : null;
         final List rawLogs = data['notifications'] ?? [];
-        final notifications = rawLogs.map((e) => SosNotificationModel.fromJson(e)).toList();
+        final notifications = rawLogs
+            .map((e) => SosNotificationModel.fromJson(e))
+            .toList();
 
         final deviceSms = data['deviceSms'] as Map<String, dynamic>?;
         if (active && incident != null && deviceSms != null) {
@@ -475,22 +527,29 @@ class SosService {
       }
 
       final url = Uri.parse('${ApiConfig.baseUrl}/sos/history');
-      final response = await http.get(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      ).timeout(const Duration(seconds: 12));
+      final response = await http
+          .get(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 12));
 
       final data = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
         final List rawList = data['incidents'] ?? [];
-        final incidents = rawList.map((e) => SosIncidentModel.fromJson(e)).toList();
+        final incidents = rawList
+            .map((e) => SosIncidentModel.fromJson(e))
+            .toList();
         return {'success': true, 'incidents': incidents};
       } else {
-        return {'success': false, 'message': data['message'] ?? 'Failed to fetch history.'};
+        return {
+          'success': false,
+          'message': data['message'] ?? 'Failed to fetch history.',
+        };
       }
     } catch (e) {
       return {'success': false, 'message': 'Connection error.'};
@@ -508,7 +567,9 @@ class SosService {
     if (isOfflineIncident) {
       final contacts = await EmergencyContactService().getLocalContacts();
       final alertContacts = contacts.where((c) => c.autoAlert).toList();
-      final targetContacts = alertContacts.isNotEmpty ? alertContacts : contacts;
+      final targetContacts = alertContacts.isNotEmpty
+          ? alertContacts
+          : contacts;
 
       if (targetContacts.isNotEmpty) {
         try {
@@ -522,7 +583,8 @@ class SosService {
 
       return {
         'success': true,
-        'message': 'SOS resolved. "User is safe" SMS sent to emergency contacts.',
+        'message':
+            'SOS resolved. "User is safe" SMS sent to emergency contacts.',
       };
     }
 
@@ -533,13 +595,15 @@ class SosService {
       }
 
       final url = Uri.parse('${ApiConfig.baseUrl}/sos/$incidentId/resolve');
-      final response = await http.patch(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .patch(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 15));
 
       final data = jsonDecode(response.body);
 
@@ -567,7 +631,9 @@ class SosService {
       // If network fails while resolving online incident, dispatch "User is safe" SMS directly
       final contacts = await EmergencyContactService().getLocalContacts();
       final alertContacts = contacts.where((c) => c.autoAlert).toList();
-      final targetContacts = alertContacts.isNotEmpty ? alertContacts : contacts;
+      final targetContacts = alertContacts.isNotEmpty
+          ? alertContacts
+          : contacts;
 
       if (targetContacts.isNotEmpty) {
         try {
@@ -581,7 +647,8 @@ class SosService {
 
       return {
         'success': true,
-        'message': 'SOS resolved offline. "User is safe" SMS sent to emergency contacts.',
+        'message':
+            'SOS resolved offline. "User is safe" SMS sent to emergency contacts.',
       };
     }
   }
@@ -592,10 +659,7 @@ class SosService {
     LocationUpdateService().stop();
 
     if (incidentId.startsWith('offline_')) {
-      return {
-        'success': true,
-        'message': 'SOS incident cancelled.',
-      };
+      return {'success': true, 'message': 'SOS incident cancelled.'};
     }
 
     try {
@@ -605,13 +669,15 @@ class SosService {
       }
 
       final url = Uri.parse('${ApiConfig.baseUrl}/sos/$incidentId/cancel');
-      final response = await http.patch(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .patch(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 15));
 
       final data = jsonDecode(response.body);
 
@@ -629,10 +695,7 @@ class SosService {
         };
       }
     } catch (e) {
-      return {
-        'success': true,
-        'message': 'SOS incident cancelled locally.',
-      };
+      return {'success': true, 'message': 'SOS incident cancelled locally.'};
     }
   }
 }

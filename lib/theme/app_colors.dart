@@ -5,14 +5,14 @@ class AppColors {
 
   static const Color background = Color(0xFF060E20);
   static const Color surface = Color(0xFF060E20);
-  
+
   // Surface containers (Z-axis stack)
   static const Color surfaceContainerLowest = Color(0xFF000000);
   static const Color surfaceContainerLow = Color(0xFF091328);
   static const Color surfaceContainer = Color(0xFF0F1930);
   static const Color surfaceContainerHigh = Color(0xFF141F38);
   static const Color surfaceContainerHighest = Color(0xFF192540);
-  
+
   static const Color surfaceBright = Color(0xFF1F2B49);
   static const Color surfaceVariant = Color(0xFF192540);
 
@@ -42,5 +42,7 @@ class AppColors {
   static const Color onErrorContainer = Color(0xFFFFB2B9);
 
   // Ambient Shadow Color
-  static const Color shadowColor = Color(0x4D000000); // Soft dark indigo-tinted shadow
+  static const Color shadowColor = Color(
+    0x4D000000,
+  ); // Soft dark indigo-tinted shadow
 }

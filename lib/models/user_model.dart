@@ -23,7 +23,8 @@ class UserModel {
       fullName: json['fullName'] ?? json['full_name'] ?? '',
       email: json['email'] ?? '',
       phone: json['phone'],
-      preferredLanguage: json['preferredLanguage'] ?? json['preferred_language'] ?? 'en',
+      preferredLanguage:
+          json['preferredLanguage'] ?? json['preferred_language'] ?? 'en',
       createdAt: json['createdAt'] ?? json['created_at'],
       updatedAt: json['updatedAt'] ?? json['updated_at'],
     );

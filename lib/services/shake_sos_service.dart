@@ -25,7 +25,9 @@ class ShakeSosEvent {
 
   factory ShakeSosEvent.fromMap(Map<dynamic, dynamic> map) {
     final typeStr = map['type']?.toString();
-    final remaining = map['remainingSeconds'] is int ? map['remainingSeconds'] as int : 0;
+    final remaining = map['remainingSeconds'] is int
+        ? map['remainingSeconds'] as int
+        : 0;
     final endTime = map['endTimeMs'] is int ? map['endTimeMs'] as int : null;
 
     ShakeSosEventType eventType;
@@ -63,8 +65,12 @@ class ShakeSosService {
     _initEventListener();
   }
 
-  static const MethodChannel _methodChannel = MethodChannel('com.ishaa21.nirbhay/shake_sos');
-  static const EventChannel _eventChannel = EventChannel('com.ishaa21.nirbhay/shake_events');
+  static const MethodChannel _methodChannel = MethodChannel(
+    'com.ishaa21.nirbhay/shake_sos',
+  );
+  static const EventChannel _eventChannel = EventChannel(
+    'com.ishaa21.nirbhay/shake_events',
+  );
 
   /// Set true during automated tests to simulate native behavior without hardware.
   @visibleForTesting
@@ -72,7 +78,8 @@ class ShakeSosService {
 
   bool get isAndroid => !kIsWeb && (Platform.isAndroid || simulateForTests);
 
-  final StreamController<ShakeSosEvent> _eventController = StreamController<ShakeSosEvent>.broadcast();
+  final StreamController<ShakeSosEvent> _eventController =
+      StreamController<ShakeSosEvent>.broadcast();
   Stream<ShakeSosEvent> get shakeEvents => _eventController.stream;
 
   StreamSubscription? _nativeSubscription;
@@ -81,18 +88,21 @@ class ShakeSosService {
   void _initEventListener() {
     if (kIsWeb) return;
     try {
-      _nativeSubscription = _eventChannel.receiveBroadcastStream().listen((dynamic event) {
-        if (event is Map) {
-          final shakeEvent = ShakeSosEvent.fromMap(event);
-          _eventController.add(shakeEvent);
+      _nativeSubscription = _eventChannel.receiveBroadcastStream().listen(
+        (dynamic event) {
+          if (event is Map) {
+            final shakeEvent = ShakeSosEvent.fromMap(event);
+            _eventController.add(shakeEvent);
 
-          if (shakeEvent.type == ShakeSosEventType.countdownExpired) {
-            handleCountdownExpired();
+            if (shakeEvent.type == ShakeSosEventType.countdownExpired) {
+              handleCountdownExpired();
+            }
           }
-        }
-      }, onError: (err) {
-        debugPrint('[ShakeSosService] EventChannel error: $err');
-      });
+        },
+        onError: (err) {
+          debugPrint('[ShakeSosService] EventChannel error: $err');
+        },
+      );
     } catch (e) {
       debugPrint('[ShakeSosService] Could not attach EventChannel: $e');
     }
@@ -137,12 +147,16 @@ class ShakeSosService {
   Future<bool> cancelCountdown() async {
     _isSosTriggering = false;
     if (!isAndroid) {
-      _eventController.add(ShakeSosEvent(type: ShakeSosEventType.countdownCancelled));
+      _eventController.add(
+        ShakeSosEvent(type: ShakeSosEventType.countdownCancelled),
+      );
       return true;
     }
     try {
       final res = await _methodChannel.invokeMethod<bool>('cancelCountdown');
-      _eventController.add(ShakeSosEvent(type: ShakeSosEventType.countdownCancelled));
+      _eventController.add(
+        ShakeSosEvent(type: ShakeSosEventType.countdownCancelled),
+      );
       return res ?? false;
     } catch (e) {
       debugPrint('[ShakeSosService] Failed to cancel countdown: $e');
@@ -170,7 +184,9 @@ class ShakeSosService {
   Future<bool> setSensitivity(String sensitivity) async {
     if (!isAndroid) return false;
     try {
-      final res = await _methodChannel.invokeMethod<bool>('setSensitivity', {'sensitivity': sensitivity});
+      final res = await _methodChannel.invokeMethod<bool>('setSensitivity', {
+        'sensitivity': sensitivity,
+      });
       return res ?? false;
     } catch (_) {
       return false;
@@ -186,7 +202,9 @@ class ShakeSosService {
   Future<bool> canUseFullScreenIntent() async {
     if (!isAndroid) return false;
     try {
-      final res = await _methodChannel.invokeMethod<bool>('canUseFullScreenIntent');
+      final res = await _methodChannel.invokeMethod<bool>(
+        'canUseFullScreenIntent',
+      );
       return res ?? false;
     } catch (_) {
       return false;
@@ -211,7 +229,9 @@ class ShakeSosService {
   Future<bool> hasNotificationPermission() async {
     if (!isAndroid) return true;
     try {
-      final res = await _methodChannel.invokeMethod<bool>('hasNotificationPermission');
+      final res = await _methodChannel.invokeMethod<bool>(
+        'hasNotificationPermission',
+      );
       return res ?? true;
     } catch (_) {
       return true;
@@ -224,7 +244,9 @@ class ShakeSosService {
     try {
       await _methodChannel.invokeMethod('requestNotificationPermission');
     } catch (e) {
-      debugPrint('[ShakeSosService] Failed to request notification permission: $e');
+      debugPrint(
+        '[ShakeSosService] Failed to request notification permission: $e',
+      );
     }
   }
 
@@ -260,17 +282,23 @@ class ShakeSosService {
   /// Authoritatively triggers the existing SOS workflow exactly once.
   Future<void> handleCountdownExpired() async {
     if (_isSosTriggering) {
-      debugPrint('[ShakeSosService] SOS activation already in progress. Ignoring duplicate.');
+      debugPrint(
+        '[ShakeSosService] SOS activation already in progress. Ignoring duplicate.',
+      );
       return;
     }
     _isSosTriggering = true;
     try {
-      debugPrint('[ShakeSosService] 15s Countdown expired! Automatically activating SOS...');
+      debugPrint(
+        '[ShakeSosService] 15s Countdown expired! Automatically activating SOS...',
+      );
       if (onSosTrigger != null) {
         await onSosTrigger!();
       } else {
         final result = await SosService().createSos();
-        debugPrint('[ShakeSosService] Shake SOS triggered result: ${result['success']}');
+        debugPrint(
+          '[ShakeSosService] Shake SOS triggered result: ${result['success']}',
+        );
       }
     } catch (e) {
       debugPrint('[ShakeSosService] Error triggering SOS after countdown: $e');

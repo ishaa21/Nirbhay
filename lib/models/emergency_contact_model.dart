@@ -29,8 +29,10 @@ class EmergencyContactModel {
       phone: json['phone']?.toString() ?? json['phoneNumber']?.toString() ?? '',
       relationship: json['relationship']?.toString() ?? '',
       autoAlert: json['autoAlert'] == true || json['auto_alert'] == true,
-      createdAt: json['createdAt']?.toString() ?? json['created_at']?.toString(),
-      updatedAt: json['updatedAt']?.toString() ?? json['updated_at']?.toString(),
+      createdAt:
+          json['createdAt']?.toString() ?? json['created_at']?.toString(),
+      updatedAt:
+          json['updatedAt']?.toString() ?? json['updated_at']?.toString(),
     );
   }
 

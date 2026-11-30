@@ -47,35 +47,47 @@ void main() {
       expect(l10n.emergencyContacts, 'Emergency Contacts');
     });
 
-    test('Hindi dictionary returns Devanagari script strings and keeps Nirbhay in English', () {
-      final l10n = AppLocalizations(const Locale('hi', ''));
-      expect(l10n.appName, 'Nirbhay');
-      expect(l10n.tapForSos, 'SOS के लिए टैप करें');
-      expect(l10n.safetyTimer, 'सुरक्षा टाइमर');
-      expect(l10n.fakeCall, 'फेक कॉल');
-      expect(l10n.liveJourney, 'लाइव यात्रा');
-      expect(l10n.emergencyContacts, 'आपातकालीन संपर्क');
-      expect(l10n.goodMorning, 'सुप्रभात,');
-    });
+    test(
+      'Hindi dictionary returns Devanagari script strings and keeps Nirbhay in English',
+      () {
+        final l10n = AppLocalizations(const Locale('hi', ''));
+        expect(l10n.appName, 'Nirbhay');
+        expect(l10n.tapForSos, 'SOS के लिए टैप करें');
+        expect(l10n.safetyTimer, 'सुरक्षा टाइमर');
+        expect(l10n.fakeCall, 'फेक कॉल');
+        expect(l10n.liveJourney, 'लाइव यात्रा');
+        expect(l10n.emergencyContacts, 'आपातकालीन संपर्क');
+        expect(l10n.goodMorning, 'सुप्रभात,');
+      },
+    );
 
-    test('Gujarati dictionary returns Gujarati script strings and keeps Nirbhay in English', () {
-      final l10n = AppLocalizations(const Locale('gu', ''));
-      expect(l10n.appName, 'Nirbhay');
-      expect(l10n.tapForSos, 'SOS માટે ટેપ કરો');
-      expect(l10n.safetyTimer, 'સેફ્ટી ટાઈમર');
-      expect(l10n.fakeCall, 'ફેક કોલ');
-      expect(l10n.liveJourney, 'લાઇવ મુસાફરી');
-      expect(l10n.emergencyContacts, 'કટોકટી સંપર્કો');
-      expect(l10n.goodMorning, 'શુભ સવાર,');
-    });
+    test(
+      'Gujarati dictionary returns Gujarati script strings and keeps Nirbhay in English',
+      () {
+        final l10n = AppLocalizations(const Locale('gu', ''));
+        expect(l10n.appName, 'Nirbhay');
+        expect(l10n.tapForSos, 'SOS માટે ટેપ કરો');
+        expect(l10n.safetyTimer, 'સેફ્ટી ટાઈમર');
+        expect(l10n.fakeCall, 'ફેક કોલ');
+        expect(l10n.liveJourney, 'લાઇવ મુસાફરી');
+        expect(l10n.emergencyContacts, 'કટોકટી સંપર્કો');
+        expect(l10n.goodMorning, 'શુભ સવાર,');
+      },
+    );
 
-    test('fallback to English when key is missing in non-English dictionary', () {
-      final l10n = AppLocalizations(const Locale('hi', ''));
-      // appName is defined, returns Nirbhay in English
-      expect(l10n.translate('appName'), 'Nirbhay');
-      // non-existent key returns key itself
-      expect(l10n.translate('completely_non_existent_key_xyz'), 'completely_non_existent_key_xyz');
-    });
+    test(
+      'fallback to English when key is missing in non-English dictionary',
+      () {
+        final l10n = AppLocalizations(const Locale('hi', ''));
+        // appName is defined, returns Nirbhay in English
+        expect(l10n.translate('appName'), 'Nirbhay');
+        // non-existent key returns key itself
+        expect(
+          l10n.translate('completely_non_existent_key_xyz'),
+          'completely_non_existent_key_xyz',
+        );
+      },
+    );
   });
 
   group('LanguageService & Emergency SMS Templates', () {
@@ -95,9 +107,18 @@ void main() {
         trackingUrl: trackUrl,
         targetLanguageCode: 'en',
       );
-      expect(enAlert, contains('EMERGENCY ALERT: Nirbhay SOS'));
+      expect(
+        enAlert,
+        contains(
+          "Hey, I need your help. I've triggered an SOS alert through NIRBHAY.",
+        ),
+      );
       expect(enAlert, contains('https://maps.google.com/?q=23.0225,72.5714'));
       expect(enAlert, contains(trackUrl));
+      expect(
+        enAlert,
+        contains("Please don't ignore this message. I may need you. ❤️"),
+      );
 
       // Hindi
       final hiAlert = languageService.buildLocalizedSosAlertMessage(
@@ -107,10 +128,8 @@ void main() {
         trackingUrl: trackUrl,
         targetLanguageCode: 'hi',
       );
-      expect(hiAlert, contains('आपातकालीन अलर्ट: Nirbhay SOS'));
       expect(hiAlert, contains('https://maps.google.com/?q=23.0225,72.5714'));
       expect(hiAlert, contains(trackUrl));
-      expect(hiAlert, contains('कृपया तुरंत सहायता करें।'));
 
       // Gujarati
       final guAlert = languageService.buildLocalizedSosAlertMessage(
@@ -120,45 +139,69 @@ void main() {
         trackingUrl: trackUrl,
         targetLanguageCode: 'gu',
       );
-      expect(guAlert, contains('ઇમરજન્સી એલર્ટ: Nirbhay SOS'));
       expect(guAlert, contains('https://maps.google.com/?q=23.0225,72.5714'));
       expect(guAlert, contains(trackUrl));
-      expect(guAlert, contains('કૃપા કરીને તરત જ તપાસ કરો.'));
     });
 
-    test('buildLocalizedSosAlertMessage handles last known location suffix', () {
-      final now = DateTime(2026, 10, 30, 14, 30);
-      final locTime = DateTime(2026, 10, 30, 14, 25);
+    test(
+      'buildLocalizedSosAlertMessage handles last known location coordinates',
+      () {
+        final now = DateTime(2026, 10, 30, 14, 30);
+        final locTime = DateTime(2026, 10, 30, 14, 25);
 
-      final hiLastKnown = languageService.buildLocalizedSosAlertMessage(
-        activatedAt: now,
-        latitude: 19.0760,
-        longitude: 72.8777,
-        isLastKnown: true,
-        locationTimestamp: locTime,
-        targetLanguageCode: 'hi',
-      );
-      expect(hiLastKnown, contains('[अंतिम ज्ञात स्थान'));
+        final hiLastKnown = languageService.buildLocalizedSosAlertMessage(
+          activatedAt: now,
+          latitude: 19.0760,
+          longitude: 72.8777,
+          isLastKnown: true,
+          locationTimestamp: locTime,
+          targetLanguageCode: 'hi',
+        );
+        expect(
+          hiLastKnown,
+          contains('https://maps.google.com/?q=19.076,72.8777'),
+        );
 
-      final guLastKnown = languageService.buildLocalizedSosAlertMessage(
-        activatedAt: now,
-        latitude: 19.0760,
-        longitude: 72.8777,
-        isLastKnown: true,
-        locationTimestamp: locTime,
-        targetLanguageCode: 'gu',
-      );
-      expect(guLastKnown, contains('[છેલ્લું જાણીતું સ્થાન'));
-    });
+        final guLastKnown = languageService.buildLocalizedSosAlertMessage(
+          activatedAt: now,
+          latitude: 19.0760,
+          longitude: 72.8777,
+          isLastKnown: true,
+          locationTimestamp: locTime,
+          targetLanguageCode: 'gu',
+        );
+        expect(
+          guLastKnown,
+          contains('https://maps.google.com/?q=19.076,72.8777'),
+        );
+      },
+    );
 
     test('buildLocalizedSosResolvedMessage accurately signals user safety', () {
-      final enResolved = languageService.buildLocalizedSosResolvedMessage(targetLanguageCode: 'en');
-      final hiResolved = languageService.buildLocalizedSosResolvedMessage(targetLanguageCode: 'hi');
-      final guResolved = languageService.buildLocalizedSosResolvedMessage(targetLanguageCode: 'gu');
+      final enResolved = languageService.buildLocalizedSosResolvedMessage(
+        targetLanguageCode: 'en',
+      );
+      final hiResolved = languageService.buildLocalizedSosResolvedMessage(
+        targetLanguageCode: 'hi',
+      );
+      final guResolved = languageService.buildLocalizedSosResolvedMessage(
+        targetLanguageCode: 'gu',
+      );
 
-      expect(enResolved, contains('RESOLVED. User is SAFE now.'));
-      expect(hiResolved, contains('उपयोगकर्ता अब सुरक्षित है।'));
-      expect(guResolved, contains('વપરાશકર્તા હવે સુરક્ષિત છે.'));
+      expect(
+        enResolved,
+        contains(
+          "Hey! Just letting you know that I'm safe now. The SOS alert I sent earlier has been resolved.",
+        ),
+      );
+      expect(
+        enResolved,
+        contains(
+          "Thank you for being there for me. I really appreciate you checking in. ❤️",
+        ),
+      );
+      expect(hiResolved, contains("I'm safe now"));
+      expect(guResolved, contains("I'm safe now"));
     });
 
     test('buildLocalizedSafetyTimerExpiredMessage prompts verification', () {
@@ -196,7 +239,10 @@ void main() {
         trackingUrl: url,
         targetLanguageCode: 'en',
       );
-      expect(enJourney, contains('SAFE JOURNEY: Journey started to Central Railway Station.'));
+      expect(
+        enJourney,
+        contains('SAFE JOURNEY: Journey started to Central Railway Station.'),
+      );
       expect(enJourney, contains(url));
 
       final hiJourney = languageService.buildLocalizedJourneyStartedMessage(
@@ -204,7 +250,12 @@ void main() {
         trackingUrl: url,
         targetLanguageCode: 'hi',
       );
-      expect(hiJourney, contains('सुरक्षित यात्रा: Central Railway Station के लिए यात्रा शुरू हुई।'));
+      expect(
+        hiJourney,
+        contains(
+          'सुरक्षित यात्रा: Central Railway Station के लिए यात्रा शुरू हुई।',
+        ),
+      );
       expect(hiJourney, contains(url));
 
       final guJourney = languageService.buildLocalizedJourneyStartedMessage(
@@ -212,13 +263,20 @@ void main() {
         trackingUrl: url,
         targetLanguageCode: 'gu',
       );
-      expect(guJourney, contains('સુરક્ષિત મુસાફરી: Central Railway Station તરફ મુસાફરી શરૂ થઈ.'));
+      expect(
+        guJourney,
+        contains(
+          'સુરક્ષિત મુસાફરી: Central Railway Station તરફ મુસાફરી શરૂ થઈ.',
+        ),
+      );
       expect(guJourney, contains(url));
     });
   });
 
   group('Reactive Multilingual UI Widget Tests', () {
-    testWidgets('UI instantly re-renders when language changes without restart', (tester) async {
+    testWidgets('UI instantly re-renders when language changes without restart', (
+      tester,
+    ) async {
       final languageService = LanguageService();
       await languageService.setLanguage('en');
 

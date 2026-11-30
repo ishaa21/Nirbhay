@@ -3,8 +3,10 @@ const Map<String, String> translationsHi = {
   'acceptCall': 'स्वीकार करें',
   'accountAndSecurity': 'खाता और सुरक्षा',
   'acquiringLocation': 'स्थान प्राप्त कर रहे हैं...',
-  'activateRealSosDesc': 'यह तुरंत आपके लाइव स्थान के साथ आपके सहेजे गए आपातकालीन संपर्कों को सूचित करेगा। केवल तभी उपयोग करें जब वास्तविक खतरे में हों।',
-  'activateRealSosDialogDesc': 'यह एक वास्तविक आपातकालीन अलर्ट ट्रिगर करेगा और आपके सभी आपातकालीन संपर्कों को आपके जीपीएस स्थान के साथ एसएमएस भेजेगा।\n\n(यदि आपको केवल छोड़ने के लिए किसी बहाने की आवश्यकता है, तो इसके बजाय नकली कॉल का उपयोग करें।)',
+  'activateRealSosDesc':
+      'यह तुरंत आपके लाइव स्थान के साथ आपके सहेजे गए आपातकालीन संपर्कों को सूचित करेगा। केवल तभी उपयोग करें जब वास्तविक खतरे में हों।',
+  'activateRealSosDialogDesc':
+      'यह एक वास्तविक आपातकालीन अलर्ट ट्रिगर करेगा और आपके सभी आपातकालीन संपर्कों को आपके जीपीएस स्थान के साथ एसएमएस भेजेगा।\n\n(यदि आपको केवल छोड़ने के लिए किसी बहाने की आवश्यकता है, तो इसके बजाय नकली कॉल का उपयोग करें।)',
   'activateRealSosDialogTitle': 'वास्तविक SOS सक्रिय करें?',
   'activateRealSosTitle': 'वास्तविक SOS सक्रिय करें?',
   'activeSafetyTimer': 'सक्रिय सुरक्षा टाइमर',
@@ -18,7 +20,8 @@ const Map<String, String> translationsHi = {
   'addNew': 'नया जोड़ें',
   'additionalDetailsOptional': 'अतिरिक्त विवरण (वैकल्पिक)...',
   'agreeTermsPrefix': 'मैं सहमत हूँ ',
-  'agreeTermsValidation': 'आपको सेवा की शर्तों और गोपनीयता नीति से सहमत होना होगा।',
+  'agreeTermsValidation':
+      'आपको सेवा की शर्तों और गोपनीयता नीति से सहमत होना होगा।',
   'alertContactDuringEmergencies': 'आपातकाल के दौरान इस संपर्क को सतर्क करें',
   'allServices': 'सभी सेवाएं',
   'allServicesTab': 'सभी सेवाएं',
@@ -33,10 +36,12 @@ const Map<String, String> translationsHi = {
   'approximateArea': 'अनुमानित क्षेत्र',
   'armCallDelayBtn': 'कॉल सेट करें ({s} से. देरी)',
   'attachCoarseGps': 'अनुमानित GPS निर्देशांक संलग्न करें',
-  'attachCoarseGpsDesc': 'आस-पास के उपयोगकर्ताओं को दूरी देखने की अनुमति देता है। गोपनीयता की रक्षा के लिए लगभग 110 मीटर तक अनुमानित।',
+  'attachCoarseGpsDesc':
+      'आस-पास के उपयोगकर्ताओं को दूरी देखने की अनुमति देता है। गोपनीयता की रक्षा के लिए लगभग 110 मीटर तक अनुमानित।',
   'attachCoordinates': 'अनुमानित GPS निर्देशांक संलग्न करें',
   'autoAlertBadge': 'स्वतः-अलर्ट',
-  'autoAlertDescription': 'SOS सक्रिय होने पर तुरंत GPS लोकेशन लिंक सहित SMS भेजें',
+  'autoAlertDescription':
+      'SOS सक्रिय होने पर तुरंत GPS लोकेशन लिंक सहित SMS भेजें',
   'autoAlertSms': 'ऑटो-अलर्ट SMS',
   'autoRecordedLines': 'ऑटो-रिकॉर्डेड लाइनें',
   'automaticSosAlert': 'स्वचालित SOS अलर्ट',
@@ -79,7 +84,8 @@ const Map<String, String> translationsHi = {
   'cancelSos': 'SOS रद्द करें',
   'cancelTimer': 'टाइमर रद्द करें',
   'cancelTimerConfirmBtn': 'टाइमर रद्द करें',
-  'cancelTimerDialogBody': 'क्या आप वाकई टाइमर रद्द करना चाहते हैं? कोई आपातकालीन अलर्ट नहीं भेजा जाएगा।',
+  'cancelTimerDialogBody':
+      'क्या आप वाकई टाइमर रद्द करना चाहते हैं? कोई आपातकालीन अलर्ट नहीं भेजा जाएगा।',
   'cancelTimerDialogTitle': 'सेफ्टी टाइमर रद्द करें',
   'catHarassment': 'उत्पीड़न / छेड़छाड़',
   'catHelpfulInfo': 'उपयोगी जानकारी',
@@ -94,13 +100,16 @@ const Map<String, String> translationsHi = {
   'checkInFailedSnack': 'चेक-इन विफल रहा।',
   'checkInNowBtn': 'अभी चेक-इन करें',
   'checkInSafe': 'चेक-इन करें (सुरक्षित)',
-  'checkInSafeDialogBody': 'यह आपको सुरक्षित चिह्नित करेगा और टाइमर बंद कर देगा। आपके आपातकालीन संपर्कों को सतर्क नहीं किया जाएगा।',
+  'checkInSafeDialogBody':
+      'यह आपको सुरक्षित चिह्नित करेगा और टाइमर बंद कर देगा। आपके आपातकालीन संपर्कों को सतर्क नहीं किया जाएगा।',
   'checkInSafeDialogTitle': 'चेक-इन — मैं सुरक्षित हूँ',
-  'checkedInSafeSuccessSnack': '✅ सफलतापूर्वक चेक-इन किया गया। आप सुरक्षित हैं!',
+  'checkedInSafeSuccessSnack':
+      '✅ सफलतापूर्वक चेक-इन किया गया। आप सुरक्षित हैं!',
   'checkedInSuccess': 'सुरक्षित चेक-इन संपन्न! टाइमर पूरा हुआ।',
   'child1098': '1098 चाइल्डलाइन',
   'child1098Sub': 'बाल संरक्षण एवं बचाव सेवा',
-  'childlineDesc': 'समर्पित बाल संरक्षण, मानव तस्करी विरोधी बचाव दल और संकटग्रस्त युवाओं के लिए आपातकालीन आश्रय।',
+  'childlineDesc':
+      'समर्पित बाल संरक्षण, मानव तस्करी विरोधी बचाव दल और संकटग्रस्त युवाओं के लिए आपातकालीन आश्रय।',
   'childlineSub': 'संकटग्रस्त नाबालिग, छात्र और युवा लड़कियां',
   'childlineTitle': 'चाइल्डलाइन और छात्र',
   'close': 'बंद करें',
@@ -113,7 +122,8 @@ const Map<String, String> translationsHi = {
   'configuredBadge': 'कॉन्फ़िगर किया गया',
   'confirmLogout': 'क्या आप वाकई निर्भय ऐप से लॉग आउट करना चाहते हैं?',
   'confirmLogoutBody': 'क्या आप वाकई निर्भय से लॉग आउट करना चाहते हैं?',
-  'connectionErrorPullToRefresh': 'कनेक्शन त्रुटि। रीफ्रेश करने के लिए नीचे खींचें।',
+  'connectionErrorPullToRefresh':
+      'कनेक्शन त्रुटि। रीफ्रेश करने के लिए नीचे खींचें।',
   'contactAdded': 'आपातकालीन संपर्क सफलतापूर्वक जोड़ा गया',
   'contactDeleted': 'आपातकालीन संपर्क हटा दिया गया',
   'contactDeletedSuccess': 'संपर्क सफलतापूर्वक हटा दिया गया।',
@@ -122,20 +132,23 @@ const Map<String, String> translationsHi = {
   'contactSavedSuccess': 'संपर्क सफलतापूर्वक सहेजा गया।',
   'contactUpdated': 'आपातकालीन संपर्क अपडेट किया गया',
   'contactsHeading': 'आपातकालीन संपर्क',
-  'contactsSubheading': 'भरोसेमंद संरक्षक जिन्हें संकट में तत्काल SMS प्राप्त होता है',
+  'contactsSubheading':
+      'भरोसेमंद संरक्षक जिन्हें संकट में तत्काल SMS प्राप्त होता है',
   'copiedToClipboard': 'क्लिपबोर्ड पर कॉपी किया गया',
   'copy': 'कॉपी करें',
   'copyDial': 'नंबर कॉपी करें',
   'couldNotObtainLocation': 'स्थान प्राप्त नहीं हो सका',
   'couldNotUpdateVote': 'वोट अपडेट नहीं किया जा सका।',
-  'countdownEndedVerifyStatus': 'उलटी गिनती समाप्त। सर्वर चेक-इन स्थिति सत्यापित करेगा और कोई चेक-इन प्राप्त न होने पर आपके संपर्कों को आपातकालीन एसएमएस भेजेगा।',
+  'countdownEndedVerifyStatus':
+      'उलटी गिनती समाप्त। सर्वर चेक-इन स्थिति सत्यापित करेगा और कोई चेक-इन प्राप्त न होने पर आपके संपर्कों को आपातकालीन एसएमएस भेजेगा।',
   'createAccount': 'खाता बनाएं',
   'createReport': 'रिपोर्ट पोस्ट करें',
   'createStrongPasswordHint': 'एक मजबूत पासवर्ड बनाएं',
   'currentLanguage': 'वर्तमान भाषा',
   'customDuration': 'कस्टम समय सेट करें',
   'customTimerTitle': 'कस्टम सुरक्षा टाइमर',
-  'cyberCrimeDesc': 'धोखाधड़ी वाले लेनदेन पर तत्काल रोक और प्लेटफार्मों पर अपमानजनक मल्टीमीडिया सामग्री को हटाना।',
+  'cyberCrimeDesc':
+      'धोखाधड़ी वाले लेनदेन पर तत्काल रोक और प्लेटफार्मों पर अपमानजनक मल्टीमीडिया सामग्री को हटाना।',
   'cyberCrimeSub': 'ऑनलाइन पीछा करना, जबरन वसूली, मॉर्फिंग और धोखाधड़ी',
   'cyberCrimeTitle': 'साइबर अपराध प्रकोष्ठ',
   'dangerousIncitement': 'खतरनाक या उकसाने वाला',
@@ -146,17 +159,21 @@ const Map<String, String> translationsHi = {
   'delay30s': '30 सेकंड बाद',
   'delayInstant': 'तत्काल (3s)',
   'delete': 'हटाएं',
-  'deleteContactConfirm': 'क्या आप वाकई इस संपर्क को अपने आपातकालीन संरक्षकों से हटाना चाहते हैं?',
+  'deleteContactConfirm':
+      'क्या आप वाकई इस संपर्क को अपने आपातकालीन संरक्षकों से हटाना चाहते हैं?',
   'deleteContactPrompt': 'संपर्क हटाएं?',
   'deleteContactTitle': 'संपर्क हटाएं',
   'deleteReportAction': 'रिपोर्ट हटाएं',
-  'deleteSafetyReportDesc': 'क्या आप वाकई इस रिपोर्ट को कम्युनिटी फीड से हटाना चाहते हैं?',
-  'deleteSafetyReportDialogDesc': 'क्या आप वाकई इस रिपोर्ट को समुदाय फ़ीड से हटाना चाहते हैं?',
+  'deleteSafetyReportDesc':
+      'क्या आप वाकई इस रिपोर्ट को कम्युनिटी फीड से हटाना चाहते हैं?',
+  'deleteSafetyReportDialogDesc':
+      'क्या आप वाकई इस रिपोर्ट को समुदाय फ़ीड से हटाना चाहते हैं?',
   'deleteSafetyReportDialogTitle': 'सुरक्षा रिपोर्ट हटाएं?',
   'deleteSafetyReportTitle': 'सुरक्षा रिपोर्ट हटाएं?',
   'delhiPcrSub': 'दिल्ली एनसीआर में तत्काल पुलिस प्रेषण',
   'delhiPcrTitle': 'दिल्ली पुलिस नियंत्रण कक्ष (PCR)',
-  'descFieldHint': 'लोगों को सुरक्षित रूप से यात्रा करने में मदद करने के लिए उपयोगी विवरण प्रदान करें...',
+  'descFieldHint':
+      'लोगों को सुरक्षित रूप से यात्रा करने में मदद करने के लिए उपयोगी विवरण प्रदान करें...',
   'descFieldLabel': 'विवरण',
   'descMin10Chars': 'कृपया चिंता का वर्णन करें (कम से कम 10 वर्ण)।',
   'desk247Priority': '24/7 प्राथमिकता डेस्क',
@@ -170,7 +187,8 @@ const Map<String, String> translationsHi = {
   'done': 'संपन्न',
   'dontHaveAccount': 'खाता नहीं है? साइन अप करें',
   'doxxingPhone': 'व्यक्तिगत फ़ोन नंबर या निजी जानकारी',
-  'driftAlertNotice': 'यदि मार्ग 150 मीटर से अधिक भटके तो संरक्षकों को अलर्ट करें',
+  'driftAlertNotice':
+      'यदि मार्ग 150 मीटर से अधिक भटके तो संरक्षकों को अलर्ट करें',
   'edit': 'संपादित करें',
   'editContact': 'संपर्क संपादित करें',
   'editEmergencyContact': 'आपातकालीन संपर्क संपादित करें',
@@ -182,22 +200,27 @@ const Map<String, String> translationsHi = {
   'emailLabel': 'ईमेल पता',
   'emailRequiredValidation': 'ईमेल आवश्यक है',
   'emergencyContacts': 'आपातकालीन संपर्क',
-  'emergencyContactsNotified': 'आपातकालीन संपर्कों को SMS द्वारा सूचित किया गया।',
+  'emergencyContactsNotified':
+      'आपातकालीन संपर्कों को SMS द्वारा सूचित किया गया।',
   'emergencyContactsTitle': 'आपातकालीन संपर्क',
   'emergencyServiceFallback': 'आपातकालीन सेवा',
   'emergencyShieldActive': 'आपातकालीन सुरक्षा सक्रिय है',
   'empowermentPrecautions': 'सशक्तिकरण और सावधानियां',
-  'empowermentPrecautionsSub': 'दैनिक आवागमन, रात्रि यात्रा और सार्वजनिक परिवहन के लिए विशेषज्ञ-अनुशंसित सुरक्षा नियम।',
-  'enableLocationNearbyAlerts': 'आस-पास के अलर्ट देखने के लिए कृपया डिवाइस स्थान सक्षम करें।',
+  'empowermentPrecautionsSub':
+      'दैनिक आवागमन, रात्रि यात्रा और सार्वजनिक परिवहन के लिए विशेषज्ञ-अनुशंसित सुरक्षा नियम।',
+  'enableLocationNearbyAlerts':
+      'आस-पास के अलर्ट देखने के लिए कृपया डिवाइस स्थान सक्षम करें।',
   'enabled': 'सक्रिय',
   'endCall': 'कॉल समाप्त',
   'endJourneyButton': 'यात्रा समाप्त करें',
-  'endJourneyDesc': 'क्या आप वाकई यात्रा समाप्त करना चाहते हैं? संरक्षकों के साथ लाइव लोकेशन साझा होना बंद हो जाएगा।',
+  'endJourneyDesc':
+      'क्या आप वाकई यात्रा समाप्त करना चाहते हैं? संरक्षकों के साथ लाइव लोकेशन साझा होना बंद हो जाएगा।',
   'endJourneyPrompt': 'लाइव यात्रा समाप्त करें?',
   'enterFullNameHint': 'अपना पूरा नाम दर्ज करें',
   'enterMinutes': 'अवधि दर्ज करें (1 से 1440 मिनट):',
   'enterMinutesHint': 'उदा. 45',
-  'enterMinutesRangePrompt': 'मिनटों में टाइमर अवधि दर्ज करें (1 से 1440 मिनट / 24 घंटे):',
+  'enterMinutesRangePrompt':
+      'मिनटों में टाइमर अवधि दर्ज करें (1 से 1440 मिनट / 24 घंटे):',
   'enterPasswordHint': 'अपना पासवर्ड दर्ज करें',
   'enterValidEmailValidation': 'एक मान्य ईमेल पता दर्ज करें',
   'error': 'त्रुटि',
@@ -205,11 +228,13 @@ const Map<String, String> translationsHi = {
   'etaUnder15s': '< 15 सेकंड प्रतिक्रिया',
   'expiringSoonBadge': '⚠️ जल्द समाप्त हो रहा है!',
   'expiringSoonCheckInNowHeading': '⚠️ जल्द समाप्त हो रहा है! अभी चेक-इन करें',
-  'expiringSoonDesc': '1 मिनट से भी कम समय बचा है! यदि आप चेक-इन नहीं करते हैं, तो सर्वर आपके संपर्कों को एक आपातकालीन अलर्ट भेजेगा।',
+  'expiringSoonDesc':
+      '1 मिनट से भी कम समय बचा है! यदि आप चेक-इन नहीं करते हैं, तो सर्वर आपके संपर्कों को एक आपातकालीन अलर्ट भेजेगा।',
   'extendAction': 'बढ़ाएं',
   'extendFailedSnack': 'टाइमर बढ़ाना विफल रहा।',
   'extendTimer': '+15 मिनट बढ़ाएं',
-  'extendTimerDurationDesc': 'यदि आपकी यात्रा या गतिविधि में अपेक्षा से अधिक समय लग रहा है तो अधिक समय जोड़ें:',
+  'extendTimerDurationDesc':
+      'यदि आपकी यात्रा या गतिविधि में अपेक्षा से अधिक समय लग रहा है तो अधिक समय जोड़ें:',
   'extendTimerDurationTitle': 'टाइमर की अवधि बढ़ाएं',
   'failedToCancelSos': 'SOS रद्द करने में विफल।',
   'failedToDeleteComment': 'टिप्पणी हटाने में विफल।',
@@ -227,11 +252,14 @@ const Map<String, String> translationsHi = {
   'failedToUpdateReport': 'रिपोर्ट अपडेट करने में विफल।',
   'failedToUpdateShakeService': 'शेक-टू-SOS सेवा अपडेट करने में विफल',
   'fakeCall': 'फेक कॉल',
-  'fakeCallDisclaimer': 'यह केवल आपातकालीन बहाने हेतु एक अनुकरण साधन है। यह वास्तविक फोन कॉल नहीं है।',
+  'fakeCallDisclaimer':
+      'यह केवल आपातकालीन बहाने हेतु एक अनुकरण साधन है। यह वास्तविक फोन कॉल नहीं है।',
   'fakeCallHeading': 'फेक कॉल',
   'fakeCallSub': 'इनकमिंग कॉल का बहाना',
-  'fakeCallSubtitle': 'असहज परिस्थिति से विनम्रतापूर्वक निकलने के लिए कॉल का अनुकरण करें',
-  'feedEmptyDesc': 'अपने क्षेत्र में सुरक्षा सूचना या उपयोगी सामुदायिक टिप साझा करने वाले पहले व्यक्ति बनें।',
+  'fakeCallSubtitle':
+      'असहज परिस्थिति से विनम्रतापूर्वक निकलने के लिए कॉल का अनुकरण करें',
+  'feedEmptyDesc':
+      'अपने क्षेत्र में सुरक्षा सूचना या उपयोगी सामुदायिक टिप साझा करने वाले पहले व्यक्ति बनें।',
   'filterLatest': 'नवीनतम',
   'filterLocating': 'स्थान खोज रहे हैं...',
   'filterMostUpvoted': 'सर्वाधिक समर्थित',
@@ -255,13 +283,16 @@ const Map<String, String> translationsHi = {
   'gpsDisabled': 'डिवाइस का GPS बंद है। कृपया लोकेशन चालू करें।',
   'gpsDisabledSubtitle': 'GPS बंद है। कृपया डिवाइस स्थान सक्षम करें।',
   'gpsTurnedOff': 'GPS बंद है',
-  'groceryListContent': '• दूध, अंडे, ब्रेड\n• ग्रीन टी\n• सेब और केले\n• बादाम',
+  'groceryListContent':
+      '• दूध, अंडे, ब्रेड\n• ग्रीन टी\n• सेब और केले\n• बादाम',
   'groceryListTitle': 'किराना सूची',
   'guardianTracking': 'संरक्षक ट्रैकिंग',
   'harassmentAbusive': 'उत्पीड़न या अपमानजनक',
   'helpAndSupport': 'सहायता एवं संपर्क',
-  'helpAndSupportDesc': '24/7 निर्भय हेल्पलाइन से संपर्क करें या सुरक्षा दिशानिर्देश पढ़ें।',
-  'helpAndSupportSubtitle': '24/7 निर्भय हेल्पलाइन से संपर्क करें या सुरक्षा दिशानिर्देश पढ़ें।',
+  'helpAndSupportDesc':
+      '24/7 निर्भय हेल्पलाइन से संपर्क करें या सुरक्षा दिशानिर्देश पढ़ें।',
+  'helpAndSupportSubtitle':
+      '24/7 निर्भय हेल्पलाइन से संपर्क करें या सुरक्षा दिशानिर्देश पढ़ें।',
   'helpAndSupportTitle': 'सहायता और समर्थन',
   'helplines': 'हेल्पलाइन',
   'helplinesHeading': 'हेल्पलाइन और आपातकालीन डेस्क',
@@ -282,8 +313,10 @@ const Map<String, String> translationsHi = {
   'invalidMinutes': 'कृपया 1 से 1440 मिनट (24 घंटे) के बीच दर्ज करें।',
   'invalidPassword': 'पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।',
   'journeyActiveSince': 'यात्रा सक्रिय समय:',
-  'journeyEndedSafely': 'यात्रा सुरक्षित समाप्त हुई। लाइव ट्रैकिंग बंद कर दी गई।',
-  'journeyEndedSuccess': 'यात्रा सुरक्षित समाप्त हुई। लाइव ट्रैकिंग बंद कर दी गई।',
+  'journeyEndedSafely':
+      'यात्रा सुरक्षित समाप्त हुई। लाइव ट्रैकिंग बंद कर दी गई।',
+  'journeyEndedSuccess':
+      'यात्रा सुरक्षित समाप्त हुई। लाइव ट्रैकिंग बंद कर दी गई।',
   'journeyShieldActive': 'यात्रा कवच सक्रिय है',
   'journeyShieldStandby': 'यात्रा कवच स्टैंडबाय पर है',
   'justNow': 'अभी',
@@ -295,7 +328,8 @@ const Map<String, String> translationsHi = {
   'language': 'भाषा / Language / ભાષા',
   'languageChangedConfirm': 'भाषा सफलतापूर्वक बदलकर हिन्दी कर दी गई।',
   'languageChangedNotice': 'भाषा सफलतापूर्वक बदल दी गई है।',
-  'languageSelectionSubtitle': 'अपनी पसंदीदा भाषा चुनें। सभी स्क्रीन, आपातकालीन अलर्ट और SMS संदेश तुरंत बदल जाएंगे।',
+  'languageSelectionSubtitle':
+      'अपनी पसंदीदा भाषा चुनें। सभी स्क्रीन, आपातकालीन अलर्ट और SMS संदेश तुरंत बदल जाएंगे।',
   'languageSelectionTitle': 'ऐप की भाषा चुनें',
   'languages22Indian': '22 भारतीय भाषाएं',
   'lastKnownPrefix': '(अंतिम ज्ञात) ',
@@ -307,13 +341,16 @@ const Map<String, String> translationsHi = {
   'liveJourneySub': 'ट्रैकिंग रूट साझा करें',
   'liveJourneyTracking': 'लाइव यात्रा ट्रैकिंग',
   'liveLocationSharing': 'लाइव स्थान साझा करना',
-  'liveLocationSharingSub': 'विश्वसनीय संरक्षकों के साथ एक सुरक्षित वेब ट्रैकिंग लिंक साझा करें।',
+  'liveLocationSharingSub':
+      'विश्वसनीय संरक्षकों के साथ एक सुरक्षित वेब ट्रैकिंग लिंक साझा करें।',
   'loading': 'लोड हो रहा है...',
   'locationDetailsHint': 'उदा., मेट्रो स्टेशन गेट नंबर 2 के पास',
   'locationDetailsLabel': 'स्थान विवरण (वैकल्पिक)',
-  'locationPermProximitySort': 'निकटता के आधार पर अलर्ट क्रमबद्ध करने के लिए स्थान अनुमति आवश्यक है।',
+  'locationPermProximitySort':
+      'निकटता के आधार पर अलर्ट क्रमबद्ध करने के लिए स्थान अनुमति आवश्यक है।',
   'locationPermSubtitle': 'स्थान अनुमति अस्वीकृत। कृपया अनुमति दें।',
-  'locationPermissionDenied': 'लोकेशन अनुमति अस्वीकृत है। कृपया सेटिंग्स में अनुमति दें।',
+  'locationPermissionDenied':
+      'लोकेशन अनुमति अस्वीकृत है। कृपया सेटिंग्स में अनुमति दें।',
   'locationPermissionNeeded': 'स्थान अनुमति आवश्यक है',
   'locationUnavailable': 'स्थान अनुपलब्ध',
   'logOutTitle': 'लॉग आउट',
@@ -321,7 +358,8 @@ const Map<String, String> translationsHi = {
   'logoutConfirm': 'क्या आप वाकई निर्भय ऐप से लॉग आउट करना चाहते हैं?',
   'logoutConfirmTitle': 'लॉग आउट',
   'manageCircleOfSafety': 'अपने सुरक्षा चक्र का प्रबंधन करें',
-  'meetingAgendaContent': '• प्रोजेक्ट समयरेखा की समीक्षा\n• Q4 डिज़ाइन बजट समीक्षा\n• शाम 4 बजे क्लाइंट प्रेजेंटेशन',
+  'meetingAgendaContent':
+      '• प्रोजेक्ट समयरेखा की समीक्षा\n• Q4 डिज़ाइन बजट समीक्षा\n• शाम 4 बजे क्लाइंट प्रेजेंटेशन',
   'meetingAgendaTitle': 'मीटिंग कार्यसूची',
   'mentalHealthCategory': 'मानसिक स्वास्थ्य और आघात सहायता',
   'mentalHealthCategorySub': 'किरण और टेली-मानस सरकारी सहायता',
@@ -330,7 +368,8 @@ const Map<String, String> translationsHi = {
   'minutesInputLabel': 'मिनट',
   'mute': 'म्यूट',
   'myReports': 'मेरी रिपोर्ट',
-  'myReportsEmptyDesc': 'स्थानीय सुरक्षा और सड़क के खतरों के बारे में आपके द्वारा साझा की गई रिपोर्ट यहाँ दिखाई देंगी।',
+  'myReportsEmptyDesc':
+      'स्थानीय सुरक्षा और सड़क के खतरों के बारे में आपके द्वारा साझा की गई रिपोर्ट यहाँ दिखाई देंगी।',
   'nalsaSub': 'संकटग्रस्त महिलाओं के लिए निःशुल्क कानूनी प्रतिनिधित्व',
   'nalsaTitle': 'नालसा कानूनी सहायता हेल्पलाइन',
   'nameRequired': 'कृपया अपना नाम दर्ज करें।',
@@ -346,7 +385,8 @@ const Map<String, String> translationsHi = {
   'navProfile': 'प्रोफ़ाइल',
   'navSettings': 'सेटिंग्स',
   'navVault': 'वॉल्ट',
-  'ncwHelplineDesc': 'टेली-परामर्श, घरेलू दुर्व्यवहार हस्तक्षेप और विवेकपूर्ण रिपोर्टिंग के लिए शांत व्हाट्सएप मैसेजिंग।',
+  'ncwHelplineDesc':
+      'टेली-परामर्श, घरेलू दुर्व्यवहार हस्तक्षेप और विवेकपूर्ण रिपोर्टिंग के लिए शांत व्हाट्सएप मैसेजिंग।',
   'ncwHelplineSub': 'राष्ट्रीय महिला आयोग SOS और व्हाट्सएप',
   'ncwHelplineTitle': 'राष्ट्रीय महिला आयोग हेल्पलाइन',
   'nearbyAlerts': 'आस-पास के अलर्ट',
@@ -357,9 +397,12 @@ const Map<String, String> translationsHi = {
   'nirbhayAppHeading': 'Nirbhay ऐप',
   'nirbhayMemberFallback': 'Nirbhay सदस्य',
   'noAlertsInCategory': 'इस श्रेणी में कोई अलर्ट नहीं',
-  'noCommentsYetDesc': 'अभी तक कोई टिप्पणी नहीं। नीचे एक अपडेट या उपयोगी जानकारी साझा करें।',
-  'noContactsDesc': 'विश्वसनीय मित्रों या परिवार के सदस्यों को जोड़ें जिन्हें आपातकाल के दौरान तुरंत अलर्ट प्राप्त होंगे।',
-  'noContactsDescription': 'अपने विश्वसनीय मित्रों या परिवार के सदस्यों को जोड़ें जो आपातकाल में सूचना पा सकें।',
+  'noCommentsYetDesc':
+      'अभी तक कोई टिप्पणी नहीं। नीचे एक अपडेट या उपयोगी जानकारी साझा करें।',
+  'noContactsDesc':
+      'विश्वसनीय मित्रों या परिवार के सदस्यों को जोड़ें जिन्हें आपातकाल के दौरान तुरंत अलर्ट प्राप्त होंगे।',
+  'noContactsDescription':
+      'अपने विश्वसनीय मित्रों या परिवार के सदस्यों को जोड़ें जो आपातकाल में सूचना पा सकें।',
   'noContactsTitle': 'अभी तक कोई संपर्क नहीं जुड़ा',
   'noEmergencyContactsYet': 'अभी तक कोई आपातकालीन संपर्क नहीं',
   'noFixYet': 'स्थान अभी नहीं मिला',
@@ -368,11 +411,15 @@ const Map<String, String> translationsHi = {
   'noPlacesFound': 'इस दायरे में कोई आपातकालीन सेवा नहीं मिली।',
   'noReportsYet': 'अभी तक कोई रिपोर्ट नहीं',
   'notifications': 'सूचनाएं (नोटिफ़िकेशन)',
-  'notificationsDesc': 'पुश नोटिफिकेशन, SMS अलर्ट और ध्वनि प्राथमिकताएं अनुकूलित करें।',
-  'notificationsSettingsSubtitle': 'पुश सूचनाएं, एसएमएस अलर्ट और ध्वनि प्राथमिकताएं अनुकूलित करें।',
+  'notificationsDesc':
+      'पुश नोटिफिकेशन, SMS अलर्ट और ध्वनि प्राथमिकताएं अनुकूलित करें।',
+  'notificationsSettingsSubtitle':
+      'पुश सूचनाएं, एसएमएस अलर्ट और ध्वनि प्राथमिकताएं अनुकूलित करें।',
   'notificationsSettingsTitle': 'सूचनाएं',
-  'offlineAvailableNotice': 'सभी भाषाएं 100% ऑफ़लाइन उपलब्ध हैं। आपातकालीन अलर्ट और SOS एसएमएस आपकी चुनी हुई भाषा का उपयोग करेंगे।',
-  'offlineLanguageNotice': 'सभी भाषाएं 100% ऑफ़लाइन उपलब्ध हैं। आपातकालीन अलर्ट और SMS आपकी चुनी हुई भाषा में भेजे जाएंगे।',
+  'offlineAvailableNotice':
+      'सभी भाषाएं 100% ऑफ़लाइन उपलब्ध हैं। आपातकालीन अलर्ट और SOS एसएमएस आपकी चुनी हुई भाषा का उपयोग करेंगे।',
+  'offlineLanguageNotice':
+      'सभी भाषाएं 100% ऑफ़लाइन उपलब्ध हैं। आपातकालीन अलर्ट और SMS आपकी चुनी हुई भाषा में भेजे जाएंगे।',
   'ok': 'ठीक है',
   'open247': '24/7 खुला है',
   'openDecoyDisguise': 'गुप्त नोट ऐप मोड खोलें (ऐप छुपाएं)',
@@ -389,9 +436,11 @@ const Map<String, String> translationsHi = {
   'passwordsDoNotMatch': 'पासवर्ड मेल नहीं खाते।',
   'permissionRequired': 'अनुमति आवश्यक है',
   'personalInfo': 'व्यक्तिगत जानकारी',
-  'personalInfoDesc': 'अपना नाम, फ़ोन नंबर और आपातकालीन प्रोफ़ाइल प्रबंधित करें।',
+  'personalInfoDesc':
+      'अपना नाम, फ़ोन नंबर और आपातकालीन प्रोफ़ाइल प्रबंधित करें।',
   'personalInfoSub': 'नाम, फोन और आपातकालीन खाता विवरण प्रबंधित करें',
-  'personalInfoSubtitle': 'अपने नाम, फ़ोन नंबर और आपातकालीन संपर्कों की प्रोफ़ाइल प्रबंधित करें।',
+  'personalInfoSubtitle':
+      'अपने नाम, फ़ोन नंबर और आपातकालीन संपर्कों की प्रोफ़ाइल प्रबंधित करें।',
   'personalInfoTitle': 'व्यक्तिगत जानकारी',
   'pharmaciesTab': 'फार्मेसी / दवा की दुकान',
   'pharmacy': 'दवा की दुकानें',
@@ -427,20 +476,24 @@ const Map<String, String> translationsHi = {
   'publishReportBtn': 'रिपोर्ट प्रकाशित करें',
   'quickActions': 'त्वरित सुरक्षा क्रियाएं',
   'quickEscape': 'क्विक एस्केप हब',
-  'quickEscapeSubtitle': 'असुरक्षित स्थिति से सुरक्षित बाहर निकलने और मदद बुलाने के त्वरित साधन',
+  'quickEscapeSubtitle':
+      'असुरक्षित स्थिति से सुरक्षित बाहर निकलने और मदद बुलाने के त्वरित साधन',
   'quickNotesTitle': 'त्वरित नोट्स',
   'quickPresetsLabel': 'त्वरित विकल्प:',
   'quickSosEscalate': 'आपातकालीन SOS',
-  'quickSosEscalatePrompt': 'क्या तुरंत आपातकालीन SOS सक्रिय कर संरक्षकों को सतर्क करना चाहते हैं?',
+  'quickSosEscalatePrompt':
+      'क्या तुरंत आपातकालीन SOS सक्रिय कर संरक्षकों को सतर्क करना चाहते हैं?',
   'railway139': '139 रेलवे सुरक्षा',
   'railway139Sub': 'ट्रेनों और स्टेशनों में सुरक्षा सहायता',
   'railwaySecuritySub': 'ट्रेनों और स्टेशन परिसर के भीतर आपातकालीन सहायता',
   'railwaySecurityTitle': 'रेलवे सुरक्षा हेल्पलाइन (RPF)',
   'rapidAssistanceCards': 'त्वरित सहायता कार्ड',
   'realEmergencyOnly': 'केवल वास्तविक आपातकाल के लिए',
-  'realSosAlertTriggeredNotif': '🚨 वास्तविक SOS अलर्ट सक्रिय! संपर्कों को सूचित किया गया।',
+  'realSosAlertTriggeredNotif':
+      '🚨 वास्तविक SOS अलर्ट सक्रिय! संपर्कों को सूचित किया गया।',
   'realSosBadge': 'वास्तविक SOS',
-  'realSosWarningText': 'यदि आप वास्तविक खतरे में हैं, तो रियल SOS का उपयोग करें। यह आपके सहेजे गए अभिभावकों को आपके रीयल-टाइम जीपीएस स्थान के साथ एसएमएस अलर्ट भेजता है।',
+  'realSosWarningText':
+      'यदि आप वास्तविक खतरे में हैं, तो रियल SOS का उपयोग करें। यह आपके सहेजे गए अभिभावकों को आपके रीयल-टाइम जीपीएस स्थान के साथ एसएमएस अलर्ट भेजता है।',
   'reasonDangerous': 'खतरनाक या उकसाने वाला',
   'reasonDoxxing': 'गोपनीय जानकारी / व्यक्तिगत फ़ोन नंबर',
   'reasonHarassment': 'उत्पीड़न या अपमानजनक',
@@ -456,29 +509,35 @@ const Map<String, String> translationsHi = {
   'reportInappropriate': 'सामग्री की शिकायत करें',
   'reportInappropriateAction': 'अनुचित सामग्री की रिपोर्ट करें',
   'reportInappropriateContent': 'अनुचित सामग्री की रिपोर्ट करें',
-  'reportInappropriateDialogDesc': 'निर्भय को विश्वसनीय और सुरक्षित रखने में मदद करें। इस पोस्ट की रिपोर्ट करने का प्राथमिक कारण चुनें:',
+  'reportInappropriateDialogDesc':
+      'निर्भय को विश्वसनीय और सुरक्षित रखने में मदद करें। इस पोस्ट की रिपोर्ट करने का प्राथमिक कारण चुनें:',
   'reportInappropriateDialogTitle': 'अनुचित सामग्री की रिपोर्ट करें',
   'reportReceivedNotice': 'रिपोर्ट प्राप्त हुई।',
   'reportSafetyConcern': 'सुरक्षा चिंता की रिपोर्ट करें',
-  'reportSafetyConcernSub': 'आस-पास के लोगों को उत्पीड़न, खतरों या असुरक्षित स्थानों के बारे में सचेत करें।',
+  'reportSafetyConcernSub':
+      'आस-पास के लोगों को उत्पीड़न, खतरों या असुरक्षित स्थानों के बारे में सचेत करें।',
   'reportSubmitted': 'समीक्षा के लिए रिपोर्ट जमा कर दी गई है।',
   'reportTitleLabel': 'रिपोर्ट का शीर्षक',
   'reportUpdatedSuccess': 'रिपोर्ट सफलतापूर्वक अपडेट की गई।',
-  'resolveSosDesc': 'इससे आपके संरक्षकों को सूचित किया जाएगा कि आप सुरक्षित हैं और लाइव ट्रैकिंग बंद हो जाएगी।',
+  'resolveSosDesc':
+      'इससे आपके संरक्षकों को सूचित किया जाएगा कि आप सुरक्षित हैं और लाइव ट्रैकिंग बंद हो जाएगी।',
   'resolveSosPrompt': 'आपातकालीन SOS समाप्त करें?',
   'resolvingProgress': 'हल हो रहा है...',
   'retry': 'पुनः प्रयास करें',
   'returnToNirbhayTooltip': 'Nirbhay पर वापस जाएं',
   'ringPhoneImmediately': 'फ़ोन पर तुरंत घंटी बजाएं',
   'ringtoneAndAudio': '3. रिंगटोन और ऑडियो',
-  'ringtoneChannelExplanation': 'इनकमिंग कॉल आने पर मीडिया/रिंगर चैनल पर रिंगटोन बजती है।',
+  'ringtoneChannelExplanation':
+      'इनकमिंग कॉल आने पर मीडिया/रिंगर चैनल पर रिंगटोन बजती है।',
   'routeDeviationAlarm': 'मार्ग विचलन अलार्म',
   'runningTimerStatus': 'टाइमर सक्रिय • संरक्षक अलर्ट पर हैं',
   'safeZoneType': 'सुरक्षित क्षेत्र',
   'safetyAlertPublishedSuccess': 'सुरक्षा अलर्ट समुदाय में प्रकाशित किया गया।',
   'safetyScore': 'सुरक्षा स्कोर',
-  'safetyScoreDesc': 'आपका सुरक्षा स्कोर सक्रिय संपर्कों और सतर्कता के आधार पर गणना किया जाता है।',
-  'safetyScoreExplanation': 'आपका सुरक्षा स्कोर सक्रिय संपर्कों और अलर्ट तत्परता के आधार पर गणना किया जाता है।',
+  'safetyScoreDesc':
+      'आपका सुरक्षा स्कोर सक्रिय संपर्कों और सतर्कता के आधार पर गणना किया जाता है।',
+  'safetyScoreExplanation':
+      'आपका सुरक्षा स्कोर सक्रिय संपर्कों और अलर्ट तत्परता के आधार पर गणना किया जाता है।',
   'safetyScoreLabel': 'सुरक्षा स्कोर: ',
   'safetySettings': 'सुरक्षा सेटिंग्स',
   'safetySettingsDesc': 'शेक डिटेक्शन, टाइमर और अलर्ट प्राथमिकताएं।',
@@ -490,11 +549,14 @@ const Map<String, String> translationsHi = {
   'safetyTimerExpiringSoonBanner': 'सेफ्टी टाइमर जल्द समाप्त होने वाला है',
   'safetyTimerHeading': 'सुरक्षा टाइमर',
   'safetyTimerSub': 'अलर्ट काउंटडाउन लगाएं',
-  'safetyTimerSubtitle': 'यदि समय समाप्त होने से पहले चेक-इन नहीं किया, तो संरक्षकों को अलर्ट जाएगा',
-  'safetyTimerWatchdog': 'क्लाउड वॉचडॉग उल्टी गिनती करता है और चेक-इन न करने पर संरक्षकों को अलर्ट भेजता है।',
+  'safetyTimerSubtitle':
+      'यदि समय समाप्त होने से पहले चेक-इन नहीं किया, तो संरक्षकों को अलर्ट जाएगा',
+  'safetyTimerWatchdog':
+      'क्लाउड वॉचडॉग उल्टी गिनती करता है और चेक-इन न करने पर संरक्षकों को अलर्ट भेजता है।',
   'safetyTips': 'सुरक्षा सुझाव',
   'safetyTipsHeading': 'सुरक्षा सुझाव व दिशानिर्देश',
-  'safetyTipsHeroDesc': 'दैनिक यात्रा, रात की यात्रा और सार्वजनिक पारगमन के लिए व्यावहारिक, विशेषज्ञ-अनुशंसित सुरक्षा प्रोटोकॉल।',
+  'safetyTipsHeroDesc':
+      'दैनिक यात्रा, रात की यात्रा और सार्वजनिक पारगमन के लिए व्यावहारिक, विशेषज्ञ-अनुशंसित सुरक्षा प्रोटोकॉल।',
   'safetyTipsSub': 'दिशा-निर्देश और सावधानियां',
   'satelliteDispatch': 'सैटेलाइट प्रेषण',
   'save': 'सहेजें',
@@ -503,7 +565,8 @@ const Map<String, String> translationsHi = {
   'scheduleFakeCall': 'नकली कॉल शेड्यूल करें',
   'scheduledFakeCallCancelled': 'शेड्यूल किया गया फेक कॉल रद्द कर दिया गया।',
   'search': 'खोजें',
-  'searchHelplineHint': 'राज्य, सेवा या कीवर्ड खोजें (उदा. 1091, साइबर, कानूनी)...',
+  'searchHelplineHint':
+      'राज्य, सेवा या कीवर्ड खोजें (उदा. 1091, साइबर, कानूनी)...',
   'sec10': '10 सेकंड',
   'sec30': '30 सेकंड',
   'sec60': '60 सेकंड',
@@ -512,7 +575,8 @@ const Map<String, String> translationsHi = {
   'selectDuration': 'समय सीमा चुनें',
   'selectDurationBelow': 'नीचे अवधि चुनें',
   'selectLanguage': 'भाषा चुनें',
-  'sessionExpiredDialogBody': 'आपका लॉगिन सत्र समाप्त हो गया है। कृपया अपने सेफ्टी टाइमर का प्रबंधन जारी रखने के लिए पुनः साइन इन करें।',
+  'sessionExpiredDialogBody':
+      'आपका लॉगिन सत्र समाप्त हो गया है। कृपया अपने सेफ्टी टाइमर का प्रबंधन जारी रखने के लिए पुनः साइन इन करें।',
   'sessionExpiredDialogTitle': 'सत्र समाप्त',
   'sessionExpiredSubtitle': 'सत्र समाप्त। कृपया पुनः लॉगिन करें।',
   'setCustomDurationPrompt': 'कस्टम अवधि निर्धारित करें',
@@ -528,8 +592,10 @@ const Map<String, String> translationsHi = {
   'shakeSensitivityTitle': 'शेक संवेदनशीलता',
   'shakeSosBgDisabled': 'शेक-टू-SOS अक्षम है',
   'shakeSosBgEnabled': 'शेक-टू-SOS बैकग्राउंड डिटेक्शन सक्षम है',
-  'shakeSosCancelledNoAlerts': 'शेक SOS रद्द कर दिया गया। कोई अलर्ट नहीं भेजा गया।',
-  'shakeSosDescription': 'तत्काल आपातकालीन अलर्ट भेजने के लिए फोन को तेजी से 3 बार हिलाएं।',
+  'shakeSosCancelledNoAlerts':
+      'शेक SOS रद्द कर दिया गया। कोई अलर्ट नहीं भेजा गया।',
+  'shakeSosDescription':
+      'तत्काल आपातकालीन अलर्ट भेजने के लिए फोन को तेजी से 3 बार हिलाएं।',
   'shakeSosDetectionTitle': 'शेक-टू-SOS पहचान',
   'shakeToTriggerSos': 'हिलाकर SOS शुरू करें',
   'shakeTriggerDisabled': 'शेक-टू-SOS फीचर बंद किया गया',
@@ -538,8 +604,10 @@ const Map<String, String> translationsHi = {
   'shareLiveLink': 'लाइव लिंक साझा करें',
   'shareLiveLinkGuardians': 'संरक्षकों के साथ लाइव ट्रैकिंग लिंक साझा करें',
   'shareLiveLocation': 'लाइव स्थान साझा करें',
-  'shareLiveTrackingLinkGuardians': 'अभिभावकों के साथ लाइव ट्रैकिंग लिंक साझा करें',
-  'shareModalSubtitle': 'इस लिंक से कोई भी आपकी लाइव लोकेशन और सुरक्षा स्थिति रियल-टाइम में देख सकता है।',
+  'shareLiveTrackingLinkGuardians':
+      'अभिभावकों के साथ लाइव ट्रैकिंग लिंक साझा करें',
+  'shareModalSubtitle':
+      'इस लिंक से कोई भी आपकी लाइव लोकेशन और सुरक्षा स्थिति रियल-टाइम में देख सकता है।',
   'shareModalTitle': 'लाइव यात्रा ट्रैकिंग साझा करें',
   'shareSms': 'SMS संदेश',
   'shareWhatsApp': 'व्हाट्सएप',
@@ -549,12 +617,15 @@ const Map<String, String> translationsHi = {
   'signIn': 'साइन इन करें',
   'signInFailedDefault': 'साइन इन विफल रहा। कृपया अपनी साख की जांच करें।',
   'signInTitle': 'निर्भय में साइन इन करें',
-  'signInWelcomeSubtitle': 'पूर्ण सुरक्षा और मानसिक शांति की दिशा में अपनी यात्रा जारी रखने के लिए साइन इन करें।',
+  'signInWelcomeSubtitle':
+      'पूर्ण सुरक्षा और मानसिक शांति की दिशा में अपनी यात्रा जारी रखने के लिए साइन इन करें।',
   'signUp': 'साइन अप करें',
   'signUpTitle': 'निर्भय खाता बनाएं',
-  'signUpWelcomeSubtitle': 'पूर्ण सुरक्षा और मानसिक शांति की दिशा में अपनी यात्रा शुरू करने के लिए एक खाता बनाएं।',
+  'signUpWelcomeSubtitle':
+      'पूर्ण सुरक्षा और मानसिक शांति की दिशा में अपनी यात्रा शुरू करने के लिए एक खाता बनाएं।',
   'simulateFakeCall': 'फेक कॉल शुरू करें',
-  'simulateFakeCallSub': 'सुरक्षित रूप से बाहर निकलने के लिए फोन पर तुरंत या 10 सेकंड में कॉल प्राप्त करें।',
+  'simulateFakeCallSub':
+      'सुरक्षित रूप से बाहर निकलने के लिए फोन पर तुरंत या 10 सेकंड में कॉल प्राप्त करें।',
   'simulatedCallNirbhayBadge': 'सिम्युलेटेड कॉल • Nirbhay',
   'smsAlertPrefix': 'आपातकालीन सूचना: Nirbhay SOS सक्रिय हुआ समय:',
   'smsAlertSuffix': 'कृपया तुरंत सहायता करें।',
@@ -563,15 +634,20 @@ const Map<String, String> translationsHi = {
   'smsLastKnownLocationPrefix': 'अंतिम ज्ञात स्थान',
   'smsLiveTrackingPrefix': 'लाइव ट्रैकिंग:',
   'smsLocationPrefix': 'स्थान:',
-  'smsResolvedBody': 'स्थिति अपडेट: निर्भय SOS आपातकालीन अलर्ट समाप्त हुआ। उपयोगकर्ता अब सुरक्षित है। आगे किसी कार्रवाई की आवश्यकता नहीं है।',
-  'smsTimerExpiredBody': 'आपातकालीन सूचना: निर्भय सुरक्षा टाइमर चेक-इन के बिना समाप्त हुआ समय:',
+  'smsResolvedBody':
+      'स्थिति अपडेट: निर्भय SOS आपातकालीन अलर्ट समाप्त हुआ। उपयोगकर्ता अब सुरक्षित है। आगे किसी कार्रवाई की आवश्यकता नहीं है।',
+  'smsTimerExpiredBody':
+      'आपातकालीन सूचना: निर्भय सुरक्षा टाइमर चेक-इन के बिना समाप्त हुआ समय:',
   'sosActivatingIn': 'SOS सक्रिय होने में शेष समय:',
-  'sosAlertDispatched': 'आपातकालीन सूचना संरक्षकों और सुरक्षा नेटवर्क को भेजी गई।',
+  'sosAlertDispatched':
+      'आपातकालीन सूचना संरक्षकों और सुरक्षा नेटवर्क को भेजी गई।',
   'sosDispatchedAt': 'अलर्ट समय:',
-  'sosDispatchedLiveLocNotif': '🚨 SOS अलर्ट भेजा गया! लाइव स्थान के साथ संपर्कों को सूचित किया गया।',
+  'sosDispatchedLiveLocNotif':
+      '🚨 SOS अलर्ट भेजा गया! लाइव स्थान के साथ संपर्कों को सूचित किया गया।',
   'sosEmergencyActivated': 'आपातकालीन SOS सक्रिय हुआ',
   'sosEmergencyActivatedTitle': 'SOS आपातकाल सक्रिय',
-  'sosEmergencyRecordedNetwork': 'आपका आपातकालीन अलर्ट निर्भय सुरक्षा नेटवर्क पर दर्ज कर लिया गया है।',
+  'sosEmergencyRecordedNetwork':
+      'आपका आपातकालीन अलर्ट निर्भय सुरक्षा नेटवर्क पर दर्ज कर लिया गया है।',
   'sosHolding': 'दबाकर रखें...',
   'sosIncidentCancelled': 'SOS घटना रद्द कर दी गई।',
   'sosLocationPending': 'स्थान: प्रतीक्षारत/अनुपलब्ध',
@@ -593,7 +669,8 @@ const Map<String, String> translationsHi = {
   'submitReportButton': 'रिपोर्ट सबमिट करें',
   'success': 'सफल',
   'tapForSos': 'SOS के लिए टैप करें',
-  'tapLockToReturn': 'सुरक्षा सूट पर लौटने के लिए ऊपर दाईं ओर लॉक आइकन पर टैप करें।',
+  'tapLockToReturn':
+      'सुरक्षा सूट पर लौटने के लिए ऊपर दाईं ओर लॉक आइकन पर टैप करें।',
   'teleManasSub': '24/7 व्यापक मानसिक स्वास्थ्य और आघात राहत',
   'teleManasTitle': 'टेली-मानस संकट परामर्श',
   'telemetryHeader': 'रियल-टाइम टेलीमेट्री',
@@ -604,7 +681,8 @@ const Map<String, String> translationsHi = {
   'timeRemainingClock': 'शेष समय',
   'timeRemainingLabel': 'शेष समय',
   'timerAlreadyActive': 'एक सुरक्षा टाइमर पहले से चल रहा है।',
-  'timerAlreadyActiveRefreshing': 'एक टाइमर पहले से सक्रिय है। रीफ्रेश हो रहा है...',
+  'timerAlreadyActiveRefreshing':
+      'एक टाइमर पहले से सक्रिय है। रीफ्रेश हो रहा है...',
   'timerCancelledSuccess': 'सुरक्षा टाइमर रद्द कर दिया गया।',
   'timerExtendedSuccess': 'टाइमर 15 मिनट बढ़ा दिया गया।',
   'timerStatusActive': 'सेफ्टी टाइमर सक्रिय है',
@@ -612,19 +690,29 @@ const Map<String, String> translationsHi = {
   'tipCatDigitalCyber': 'डिजिटल और साइबर सुरक्षा',
   'tipCatNightTravel': 'रात की यात्रा और कैब सुरक्षा',
   'tipCatPublicTransit': 'सार्वजनिक परिवहन और मेट्रो सुरक्षा',
-  'tipDigitalCyber1': 'स्थान छोड़ने के बाद ही सार्वजनिक सोशल मीडिया पर रीयल-टाइम स्थान साझा करें।',
-  'tipDigitalCyber2': 'साइबर उत्पीड़न, मॉर्फिंग या पीछा करने की रिपोर्ट तुरंत 1930 साइबर सेल को दें।',
-  'tipDigitalCyber3': 'सभी सोशल मीडिया और मैसेजिंग ऐप पर टू-फैक्टर ऑथेंटिकेशन का उपयोग करें।',
+  'tipDigitalCyber1':
+      'स्थान छोड़ने के बाद ही सार्वजनिक सोशल मीडिया पर रीयल-टाइम स्थान साझा करें।',
+  'tipDigitalCyber2':
+      'साइबर उत्पीड़न, मॉर्फिंग या पीछा करने की रिपोर्ट तुरंत 1930 साइबर सेल को दें।',
+  'tipDigitalCyber3':
+      'सभी सोशल मीडिया और मैसेजिंग ऐप पर टू-फैक्टर ऑथेंटिकेशन का उपयोग करें।',
   'tipDigitalSafety': 'डिजिटल एवं साइबर सुरक्षा',
   'tipNightTravel': 'रात्रि यात्रा एवं कैब सुरक्षा',
-  'tipNightTravel1': 'कैब में बैठने से पहले हमेशा जांच लें कि वाहन की नंबर प्लेट और ड्राइवर का फोटो ऐप विवरण से मेल खाता है।',
-  'tipNightTravel2': 'अपने अभिभावकों के साथ वास्तविक समय में जीपीएस स्थान साझा करने के लिए निर्भय लाइव ट्रैकिंग सक्षम करें।',
-  'tipNightTravel3': 'टैक्सी में चालक की सीधी पहुंच से बाहर रहने के लिए ठीक उसके पीछे बैठें।',
-  'tipNightTravel4': 'देर रात की यात्रा के दौरान अपने फ़ोन की बैटरी 30% से अधिक रखें और वॉल्यूम चालू रखें।',
+  'tipNightTravel1':
+      'कैब में बैठने से पहले हमेशा जांच लें कि वाहन की नंबर प्लेट और ड्राइवर का फोटो ऐप विवरण से मेल खाता है।',
+  'tipNightTravel2':
+      'अपने अभिभावकों के साथ वास्तविक समय में जीपीएस स्थान साझा करने के लिए निर्भय लाइव ट्रैकिंग सक्षम करें।',
+  'tipNightTravel3':
+      'टैक्सी में चालक की सीधी पहुंच से बाहर रहने के लिए ठीक उसके पीछे बैठें।',
+  'tipNightTravel4':
+      'देर रात की यात्रा के दौरान अपने फ़ोन की बैटरी 30% से अधिक रखें और वॉल्यूम चालू रखें।',
   'tipPublicTransit': 'सार्वजनिक परिवहन एवं मेट्रो सुरक्षा',
-  'tipPublicTransit1': 'मेट्रो प्लेटफॉर्म पर सीआईएसएफ/सुरक्षा कियोस्क और आपातकालीन कॉल बटन का स्थान ध्यान में रखें।',
-  'tipPublicTransit2': 'समूह यात्रियों के पास या महिलाओं के लिए आरक्षित डिब्बों के पास अच्छी रोशनी वाले क्षेत्रों में रहें।',
-  'tipPublicTransit3': 'यदि कोई पीछा कर रहा हो, तो तुरंत स्टेशन मास्टर डेस्क या खुली दुकानों की ओर जाएं।',
+  'tipPublicTransit1':
+      'मेट्रो प्लेटफॉर्म पर सीआईएसएफ/सुरक्षा कियोस्क और आपातकालीन कॉल बटन का स्थान ध्यान में रखें।',
+  'tipPublicTransit2':
+      'समूह यात्रियों के पास या महिलाओं के लिए आरक्षित डिब्बों के पास अच्छी रोशनी वाले क्षेत्रों में रहें।',
+  'tipPublicTransit3':
+      'यदि कोई पीछा कर रहा हो, तो तुरंत स्टेशन मास्टर डेस्क या खुली दुकानों की ओर जाएं।',
   'titleDescRequired': 'शीर्षक (3+ वर्ण) और विवरण (10+ वर्ण) आवश्यक हैं।',
   'titleFieldHint': 'उदा., मुख्य मार्ग पर स्ट्रीटलाइट बंद है',
   'titleFieldLabel': 'शीर्षक',
@@ -635,28 +723,35 @@ const Map<String, String> translationsHi = {
   'triggerRealSosBtn': 'वास्तविक SOS सक्रिय करें',
   'unableToAcquireGps': 'GPS स्थान प्राप्त करने में असमर्थ।',
   'unableToLoadContacts': 'संपर्क लोड करने में असमर्थ',
-  'unifiedCrisisDesc': 'लाइव जीपीएस ट्राइएंगुलेशन के साथ पुलिस, अग्निशमन, एम्बुलेंस और तटीય गश्ती को जोड़ने वाली एकीकृत संकट प्रतिक्रिया।',
+  'unifiedCrisisDesc':
+      'लाइव जीपीएस ट्राइएंगुलेशन के साथ पुलिस, अग्निशमन, एम्बुलेंस और तटीય गश्ती को जोड़ने वाली एकीकृत संकट प्रतिक्रिया।',
   'updateContact': 'संपर्क अपडेट करें',
   'updatedJustNow': 'अभी अपडेट किया गया',
   'upvote': 'समर्थन',
-  'validMinutesRangeError': 'कृपया 1 और 1440 मिनट के बीच एक मान्य अवधि दर्ज करें।',
+  'validMinutesRangeError':
+      'कृपया 1 और 1440 मिनट के बीच एक मान्य अवधि दर्ज करें।',
   'verified247Desk': 'Nirbhay इमरजेंसी डेस्क द्वारा 24/7 सत्यापित',
   'version': 'Nirbhay वर्ज़न 2.0.0',
   'versionInfo': 'Nirbhay सेफ़गार्ड सूट • संस्करण 2.4.1',
   'versionText': 'संस्करण 2.4.1 (बिल्ड 1082)',
   'viewDetails': 'विवरण देखें',
-  'volumeButtonSosDesc': 'वॉल्यूम डाउन को दो बार दबाने पर 112 (राष्ट्रीय SOS) डायल होता है',
+  'volumeButtonSosDesc':
+      'वॉल्यूम डाउन को दो बार दबाने पर 112 (राष्ट्रीय SOS) डायल होता है',
   'volumeButtonSosRapidDial': 'वॉल्यूम बटन SOS रैपिड डायल',
-  'volumeButtonTriggerEnabled': '112 आपातकालीन डायल के लिए वॉल्यूम बटन ट्रिगर सक्षम है',
+  'volumeButtonTriggerEnabled':
+      '112 आपातकालीन डायल के लिए वॉल्यूम बटन ट्रिगर सक्षम है',
   'welcomeBack': 'वापसी पर स्वागत है',
   'whatsAppSos': 'व्हाट्सएप SOS',
   'women1091': '1091 महिला हेल्पलाइन',
   'women1091Sub': 'महिला संकट एवं सुरक्षा सहायता',
-  'womenHelplineDesc': 'सड़क पर उत्पीड़न, पीछा करने और घरेलू आपात स्थितियों के लिए प्रशिक्षित महिला पुलिस ऑपरेटर तैयार हैं।',
+  'womenHelplineDesc':
+      'सड़क पर उत्पीड़न, पीछा करने और घरेलू आपात स्थितियों के लिए प्रशिक्षित महिला पुलिस ऑपरेटर तैयार हैं।',
   'womenHelplineSub': 'संकट में महिलाएं और त्वरित पीसीआर वैन प्रेषण',
   'womenHelplineTitle': 'महिला हेल्पलाइन',
-  'accountCreatedSuccessfullyWelcome': 'खाता सफलतापूर्वक बनाया गया! निर्भय में आपका स्वागत है, {name}।',
-  'signedInSuccessfullyWelcome': 'सफलतापूर्वक साइन इन किया गया! वापसी पर स्वागत है, {name}।',
+  'accountCreatedSuccessfullyWelcome':
+      'खाता सफलतापूर्वक बनाया गया! निर्भय में आपका स्वागत है, {name}।',
+  'signedInSuccessfullyWelcome':
+      'सफलतापूर्वक साइन इन किया गया! वापसी पर स्वागत है, {name}।',
   'emailAddressPlaceholder': 'name@example.com',
   'phoneNumberPlaceholder': '+91 00000-00000',
   'andWord': ' और ',
@@ -664,7 +759,8 @@ const Map<String, String> translationsHi = {
   'privacyPolicyShort': 'गोपनीयता नीति',
   'themeSwitchedMode': 'थीम बदलकर {theme} मोड कर दिया गया',
   'groceryListItems': '• दूध, अंडे, ब्रेड\n• ग्रीन टी\n• सेब और केले\n• बादाम',
-  'meetingAgendaItems': '• प्रोजेक्ट टाइमलाइन की समीक्षा\n• Q4 डिज़ाइन बजट समीक्षा\n• शाम 4 बजे क्लाइंट प्रेजेंटेशन',
+  'meetingAgendaItems':
+      '• प्रोजेक्ट टाइमलाइन की समीक्षा\n• Q4 डिज़ाइन बजट समीक्षा\n• शाम 4 बजे क्लाइंट प्रेजेंटेशन',
   'callerMom': 'माँ',
   'callerDad': 'पापा',
   'callerPolice': 'पुलिस',
@@ -682,33 +778,42 @@ const Map<String, String> translationsHi = {
   'cached': 'कैश्ड',
   'placesFoundCount': '{count} मिले',
   'immediateDangerCall112': 'तत्काल खतरा? 112 पर कॉल करें',
-  'allIndiaHelplinePoliceMedical': 'पुलिस और चिकित्सा सहायता के लिए अखिल भारतीय आपातकालीन हेल्पलाइन',
+  'allIndiaHelplinePoliceMedical':
+      'पुलिस और चिकित्सा सहायता के लिए अखिल भारतीय आपातकालीन हेल्पलाइन',
   'findingNearbyCategory': 'आस-पास {category} खोज रहे हैं...',
   'noCategoryFoundNearby': 'आस-पास कोई {category} नहीं मिला',
-  'noRecordsFoundWithinRadius': 'OpenStreetMap पर आपके स्थान के {km} किमी के भीतर कोई रिकॉर्ड नहीं मिला।',
+  'noRecordsFoundWithinRadius':
+      'OpenStreetMap पर आपके स्थान के {km} किमी के भीतर कोई रिकॉर्ड नहीं मिला।',
   'centeredOnLivePosition': 'लाइव स्थिति पर केंद्रित।',
   'acquiringGpsFix': 'वर्तमान GPS स्थान प्राप्त किया जा रहा है...',
   'googleMaps': 'Google Maps',
   'sos': 'SOS',
   'hold2s': '2 सेकंड दबाए रखें',
-  'alertGuardiansDrift': 'यदि विचलन 150 मीटर से अधिक हो तो संरक्षकों को सतर्क करें',
+  'alertGuardiansDrift':
+      'यदि विचलन 150 मीटर से अधिक हो तो संरक्षकों को सतर्क करें',
   'journeyActiveSinceDuration': 'यात्रा {duration} से सक्रिय है  •',
-  'journeyStartedLiveLink': 'यात्रा शुरू हुई! लाइव ट्रैकिंग लिंक साझा किया गया।',
-  'noGpsFixToOpenMap': 'Google Maps में खोलने के लिए अभी GPS स्थान उपलब्ध नहीं है।',
+  'journeyStartedLiveLink':
+      'यात्रा शुरू हुई! लाइव ट्रैकिंग लिंक साझा किया गया।',
+  'noGpsFixToOpenMap':
+      'Google Maps में खोलने के लिए अभी GPS स्थान उपलब्ध नहीं है।',
   'couldNotLaunchGoogleMaps': 'Google Maps नहीं खोला जा सका।',
-  'noActiveJourneyOrSos': 'कोई सक्रिय यात्रा या SOS नहीं है। शुरू करने के लिए नीचे टैप करें।',
+  'noActiveJourneyOrSos':
+      'कोई सक्रिय यात्रा या SOS नहीं है। शुरू करने के लिए नीचे टैप करें।',
   'couldNotLaunchWhatsApp': 'WhatsApp नहीं खोला जा सका।',
   'couldNotLaunchSms': 'SMS नहीं भेजा जा सका।',
   'open': 'खोलें',
-  'resolveJourneyDesc': 'यह आपके आपातकालीन संपर्कों को सूचित करेगा कि आप अब सुरक्षित हैं और लाइव ट्रैकिंग बंद कर देगा।',
+  'resolveJourneyDesc':
+      'यह आपके आपातकालीन संपर्कों को सूचित करेगा कि आप अब सुरक्षित हैं और लाइव ट्रैकिंग बंद कर देगा।',
   'activatingSosAlert': 'SOS आपातकालीन अलर्ट सक्रिय किया जा रहा है...',
-  'sosDispatchedNetworkMessage': 'आपातकालीन अलर्ट #{id} नेटवर्क पर सक्रिय हो गया है और संपर्कों को भेज दिया गया है।',
+  'sosDispatchedNetworkMessage':
+      'आपातकालीन अलर्ट #{id} नेटवर्क पर सक्रिय हो गया है और संपर्कों को भेज दिया गया है।',
   'activeSosAlreadyInProgress': 'एक सक्रिय SOS आपातकालीन घटना पहले से जारी है।',
   'couldNotObtainLocationErr': 'स्थान प्राप्त नहीं हो सका: {err}',
   'reportedByAuthor': '{author} द्वारा रिपोर्ट किया गया',
   'upvotesCountSuffix': '{count} अपवोट',
   'category': 'श्रेणी',
-  'accidentalShakeCancelHint': 'गलती से शेक हुआ? रद्द करने के लिए ऊपर या सूचना बार से रद्द करें पर टैप करें।',
+  'accidentalShakeCancelHint':
+      'गलती से शेक हुआ? रद्द करने के लिए ऊपर या सूचना बार से रद्द करें पर टैप करें।',
   'imSafeCheckIn': 'मैं सुरक्षित हूँ (चेक इन)',
   'sensitivityLow': 'निम्न',
   'sensitivityDefault': 'डिफ़ॉल्ट',
@@ -730,36 +835,46 @@ const Map<String, String> translationsHi = {
   'delayNow': 'अभी',
   'delay60s': '60 सेकंड',
   'delay5min': '5 मिनट',
-  'osmCooldownNotice': 'सार्वजनिक OpenStreetMap सेवा कूल डाउन हो रही है। कृपया 30 सेकंड में पुनः प्रयास करें।',
-  'allIndiaEmergencyHelplineShort': 'अखिल भारतीय आपातकालीन हेल्पलाइन: पुलिस • चिकित्सा • अग्निशमन',
+  'osmCooldownNotice':
+      'सार्वजनिक OpenStreetMap सेवा कूल डाउन हो रही है। कृपया 30 सेकंड में पुनः प्रयास करें।',
+  'allIndiaEmergencyHelplineShort':
+      'अखिल भारतीय आपातकालीन हेल्पलाइन: पुलिस • चिकित्सा • अग्निशमन',
   'publicRateLimitReached': 'सार्वजनिक दर सीमा पूरी हुई',
   'unableToLoadServices': 'सेवाएं लोड करने में असमर्थ',
-  'networkErrorVerifyConnection': 'नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें।',
+  'networkErrorVerifyConnection':
+      'नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें।',
   'retryNow': 'अभी पुनः प्रयास करें',
   'tryAgain': 'पुनः प्रयास करें',
   'refreshUpper': 'ताज़ा करें',
   'imSafeUpper': 'मैं सुरक्षित हूँ',
   'unitMin': 'मिनट',
   'unitHour': 'घंटा',
-  'enterTimerDurationHint': 'टाइमर अवधि मिनटों में दर्ज करें (1 से 1440 मिनट / 24 घंटे):',
+  'enterTimerDurationHint':
+      'टाइमर अवधि मिनटों में दर्ज करें (1 से 1440 मिनट / 24 घंटे):',
   'customDurationSetToMinutes': 'कस्टम अवधि {val} मिनट निर्धारित की गई।',
-  'lessThanOneMinRemains': '1 मिनट से भी कम समय बचा है! यदि आप चेक-इन नहीं करते हैं, तो सर्वर आपके सहेजे गए संपर्कों को आपातकालीन अलर्ट भेजेगा।',
+  'lessThanOneMinRemains':
+      '1 मिनट से भी कम समय बचा है! यदि आप चेक-इन नहीं करते हैं, तो सर्वर आपके सहेजे गए संपर्कों को आपातकालीन अलर्ट भेजेगा।',
   'liveTrackingLinkCopied': 'लाइव ट्रैकिंग लिंक क्लिपबोर्ड पर कॉपी हो गया!',
   'noDestinationSet': 'कोई गंतव्य निर्धारित नहीं',
   'liveStreamActive': 'लाइव स्ट्रीम सक्रिय',
   'locationStale': 'स्थान पुराना है',
-  'noActiveJourneyOrEmergency': 'कोई सक्रिय यात्रा या आपात स्थिति नहीं। खतरे में होने पर SOS दबाएं।',
+  'noActiveJourneyOrEmergency':
+      'कोई सक्रिय यात्रा या आपात स्थिति नहीं। खतरे में होने पर SOS दबाएं।',
   'locating': 'खोज रहा है',
   'standby': 'स्टैंडबाय',
   'noPerm': 'अनुमति नहीं',
-  'enterTitleAtLeast3Chars': 'कृपया एक वर्णनात्मक शीर्षक दर्ज करें (कम से कम 3 वर्ण)।',
-  'describeConcernAtLeast10Chars': 'कृपया चिंता का विवरण दें (कम से कम 10 वर्ण)।',
+  'enterTitleAtLeast3Chars':
+      'कृपया एक वर्णनात्मक शीर्षक दर्ज करें (कम से कम 3 वर्ण)।',
+  'describeConcernAtLeast10Chars':
+      'कृपया चिंता का विवरण दें (कम से कम 10 वर्ण)।',
   'locationDetailsOptional': 'स्थान विवरण (वैकल्पिक)',
   'locationDetailsPlaceholder': 'उदा., राजीव चौक गेट 4 के पास',
   'titlePlaceholder': 'उदा., 5वीं एवेन्यू पर स्ट्रीटलाइट बंद है',
-  'descriptionPlaceholder': 'लोगों को सुरक्षित रूप से नेविगेट करने में मदद करने के लिए उपयोगी, निष्पक्ष विवरण प्रदान करें...',
+  'descriptionPlaceholder':
+      'लोगों को सुरक्षित रूप से नेविगेट करने में मदद करने के लिए उपयोगी, निष्पक्ष विवरण प्रदान करें...',
   'attachGpsCoordinates': 'अनुमानित जीपीएस निर्देशांक संलग्न करें',
-  'attachGpsCoordinatesDesc': 'आस-पास के उपयोगकर्ताओं को दूरी देखने की अनुमति देता है। गोपनीयता की रक्षा के लिए लगभग 110 मीटर तक अनुमानित।',
+  'attachGpsCoordinatesDesc':
+      'आस-पास के उपयोगकर्ताओं को दूरी देखने की अनुमति देता है। गोपनीयता की रक्षा के लिए लगभग 110 मीटर तक अनुमानित।',
   'titleAndDescRequired': 'शीर्षक (3+ वर्ण) और विवरण (10+ वर्ण) आवश्यक हैं।',
   'shakeCountdownMessage': 'आपातकालीन SOS अलर्ट भेजा जाएगा:',
   'title': 'शीर्षक',
@@ -781,29 +896,35 @@ const Map<String, String> translationsHi = {
   'noGps': 'जीपीएस नहीं',
   'openAppSettings': 'ऐप सेटिंग्स खोलें',
   'enableAndRetry': 'सक्षम करें और पुनः प्रयास करें',
-  'locationRequiredNearbyServices': 'आस-पास की आपातकालीन सेवाओं की खोज के लिए स्थान पहुंच आवश्यक है।',
+  'locationRequiredNearbyServices':
+      'आस-पास की आपातकालीन सेवाओं की खोज के लिए स्थान पहुंच आवश्यक है।',
   'locationPermissionNeededTitle': 'स्थान अनुमति आवश्यक है',
   'deviceGpsTurnedOffTitle': 'डिवाइस जीपीएस बंद है',
   'myLocation': 'मेरा स्थान',
   'showAllPlaces': 'सभी स्थान दिखाएं',
   'refreshLocationAndPlaces': 'स्थान और स्थान रीफ़्रेश करें',
   'deleteSafetyReportPrompt': 'सुरक्षा रिपोर्ट हटाएं?',
-  'deleteSafetyReportConfirm': 'क्या आप वाकई इस रिपोर्ट को कम्युनिटी फीड से हटाना चाहते हैं?',
+  'deleteSafetyReportConfirm':
+      'क्या आप वाकई इस रिपोर्ट को कम्युनिटी फीड से हटाना चाहते हैं?',
   'deleteReport': 'रिपोर्ट हटाएं',
   'postSafetyReport': 'सुरक्षा रिपोर्ट पोस्ट करें',
   'shareLiveJourneyTracking': 'लाइव यात्रा ट्रैकिंग साझा करें',
   'realTimeTelemetry': 'रीयल-टाइम टेलीमेट्री',
   'awaitingSatelliteLock': 'सैटेलाइट लॉक की प्रतीक्षा में',
-  'ensureGpsClearSky': 'सुनिश्चित करें कि साफ़ आसमान के नीचे डिवाइस जीपीएस चालू है',
-  'liveJourneySharingSms': 'मैं यात्रा कर रही हूँ और सुरक्षा के लिए Nirbhay के माध्यम से आपके साथ अपनी लाइव यात्रा साझा कर रही हूँ:\n{url}',
-  'sosResolvedSafeSms': 'SOS समाप्त हुआ। आपातकालीन संपर्कों को "उपयोगकर्ता सुरक्षित है" एसएमएस भेजा गया।',
+  'ensureGpsClearSky':
+      'सुनिश्चित करें कि साफ़ आसमान के नीचे डिवाइस जीपीएस चालू है',
+  'liveJourneySharingSms':
+      'मैं यात्रा कर रही हूँ और सुरक्षा के लिए Nirbhay के माध्यम से आपके साथ अपनी लाइव यात्रा साझा कर रही हूँ:\n{url}',
+  'sosResolvedSafeSms':
+      'SOS समाप्त हुआ। आपातकालीन संपर्कों को "उपयोगकर्ता सुरक्षित है" एसएमएस भेजा गया।',
   'endJourneyTitle': 'लाइव यात्रा समाप्त करें?',
   'endJourneyAction': 'यात्रा समाप्त करें',
   'imSafeNow': 'मैं अब सुरक्षित हूं',
   'noJourney': 'कोई यात्रा नहीं',
   'recenterLiveLocation': 'लाइव स्थान पर पुनः केंद्रित करें',
   'refresh': 'रीफ़्रेश',
-  'connectionErrorPullRefresh': 'कनेक्शन त्रुटि। कृपया रीफ़्रेश करने के लिए नीचे खींचें।',
+  'connectionErrorPullRefresh':
+      'कनेक्शन त्रुटि। कृपया रीफ़्रेश करने के लिए नीचे खींचें।',
   'safetyHeatmap': 'सुरक्षा हीटमैप',
   'heatmapLayer': 'हीटमैप लेयर',
   'showHeatmap': 'सुरक्षा हीटमैप दिखाएं',
@@ -814,7 +935,8 @@ const Map<String, String> translationsHi = {
   'hotspotVerified': 'समुदाय द्वारा सत्यापित',
   'hotspotCommunityReported': 'समुदाय द्वारा रिपोर्ट किया गया',
   'hotspotDisputed': 'विवादित / अपुष्ट',
-  'hotspotDisclaimer': 'सुरक्षा जानकारी सामुदायिक रिपोर्टों पर आधारित है। रिपोर्टें अधूरी या पुरानी हो सकती हैं और यह निश्चित रूप से स्थापित नहीं करती हैं कि कोई क्षेत्र असुरक्षित है। कृपया अपने विवेक का उपयोग करें।',
+  'hotspotDisclaimer':
+      'सुरक्षा जानकारी सामुदायिक रिपोर्टों पर आधारित है। रिपोर्टें अधूरी या पुरानी हो सकती हैं और यह निश्चित रूप से स्थापित नहीं करती हैं कि कोई क्षेत्र असुरक्षित है। कृपया अपने विवेक का उपयोग करें।',
   'hotspotReportsCount': '{count} सुरक्षा रिपोर्ट्स',
   'hotspotAuthorsCount': '{count} स्वतंत्र सदस्य',
   'hotspotLatestReport': 'नवीनतम: {time}',
@@ -827,11 +949,14 @@ const Map<String, String> translationsHi = {
   'filterSafetyReports': 'रिपोर्ट फ़िल्टर करें',
   'allSafetyCategories': 'सभी श्रेणियां',
   'proactiveRouteAlertTitle': 'आगे सुरक्षा चेतावनी',
-  'proactiveRouteAlertApproaching': 'सामुदायिक सुरक्षा रिपोर्ट वाले क्षेत्र के पास पहुंच रहे हैं (~{dist} मी)',
-  'proactiveRouteAlertInside': 'आप सामुदायिक सुरक्षा रिपोर्ट वाले क्षेत्र में हैं',
+  'proactiveRouteAlertApproaching':
+      'सामुदायिक सुरक्षा रिपोर्ट वाले क्षेत्र के पास पहुंच रहे हैं (~{dist} मी)',
+  'proactiveRouteAlertInside':
+      'आप सामुदायिक सुरक्षा रिपोर्ट वाले क्षेत्र में हैं',
   'safetyAlertSettings': 'मार्ग सुरक्षा अलर्ट',
   'enableRouteAlerts': 'सक्रिय सुरक्षा अलर्ट',
-  'enableRouteAlertsDesc': 'सामुदायिक सुरक्षा रिपोर्ट वाले स्थानों के पास पहुंचने पर चेतावनी दें',
+  'enableRouteAlertsDesc':
+      'सामुदायिक सुरक्षा रिपोर्ट वाले स्थानों के पास पहुंचने पर चेतावनी दें',
   'alertWarningDistance': 'चेतावनी दूरी',
   'alertVibrate': 'कंपन (वाइब्रेशन)',
   'alertSound': 'ध्वनि',

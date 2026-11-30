@@ -39,11 +39,15 @@ class FakeCallService {
   static final FakeCallService _instance = FakeCallService._internal();
   factory FakeCallService() => _instance;
 
-  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-  static const MethodChannel _channel = MethodChannel('com.ishaa21.nirbhay/fake_call');
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+  static const MethodChannel _channel = MethodChannel(
+    'com.ishaa21.nirbhay/fake_call',
+  );
 
   /// Active listeners for trigger events while app is foregrounded / backgrounded
-  void Function(String callerName, String callerSubtitle, bool isAccepted)? onCallTriggered;
+  void Function(String callerName, String callerSubtitle, bool isAccepted)?
+  onCallTriggered;
   void Function()? onCallCancelled;
 
   FakeCallService._internal() {
@@ -193,7 +197,8 @@ class FakeCallService {
       return FakeCallPermissionStatus(
         hasNotificationPermission: map['hasNotificationPermission'] == true,
         hasExactAlarmPermission: map['hasExactAlarmPermission'] == true,
-        hasFullScreenIntentPermission: map['hasFullScreenIntentPermission'] == true,
+        hasFullScreenIntentPermission:
+            map['hasFullScreenIntentPermission'] == true,
       );
     } catch (e) {
       debugPrint('[FakeCallService] checkPermissions error: $e');
@@ -228,7 +233,9 @@ class FakeCallService {
     try {
       await _channel.invokeMethod('requestFullScreenIntentPermission');
     } catch (e) {
-      debugPrint('[FakeCallService] requestFullScreenIntentPermission error: $e');
+      debugPrint(
+        '[FakeCallService] requestFullScreenIntentPermission error: $e',
+      );
     }
   }
 }

@@ -324,6 +324,27 @@ describe('Safety Hotspots & Proactive Route Warning Tests', () => {
     assert.equal(match.independentAuthorCount, 2);
     assert.ok(match.riskScore >= 1.5);
     assert.ok(responseData.disclaimer.includes('Safety information is based on community reports'));
+
+    // With individual=true, the two nearby reports must remain separate
+    let indData = null;
+    let indStatus = null;
+    await getSafetyHotspots(
+      { query: { latitude: '28.6250', longitude: '77.2150', radiusKm: '5', individual: 'true' } },
+      {
+        status: (code) => {
+          indStatus = code;
+          return { json: (data) => { indData = data; } };
+        },
+      }
+    );
+    assert.equal(indStatus, 200);
+    assert.ok(indData.success);
+    const ind1 = indData.hotspots.find((h) => h.reports.some((r) => r.id === createdPostIds[0]));
+    const ind2 = indData.hotspots.find((h) => h.reports.some((r) => r.id === createdPostIds[1]));
+    assert.ok(ind1 && ind2, 'Expected both seeded nearby reports to appear separately');
+    assert.notEqual(ind1, ind2);
+    assert.equal(ind1.reportCount, 1);
+    assert.equal(ind2.reportCount, 1);
   });
 
   test('Integration: Submit verification feedback and prevent duplicate submissions', async () => {

@@ -83,7 +83,8 @@ class TaskCard extends StatelessWidget {
                     children: [
                       // Due Date
                       Row(
-                        mainAxisSize: MainAxisSize.min, // Limit Row width inside Wrap
+                        mainAxisSize:
+                            MainAxisSize.min, // Limit Row width inside Wrap
                         children: [
                           Icon(
                             Icons.schedule,
@@ -183,8 +184,8 @@ class TaskCard extends StatelessWidget {
       final Color bg = i == 0
           ? Color(0xFF6366F1)
           : i == 1
-              ? Color(0xFF8B5CF6)
-              : Color(0xFF06B6D4);
+          ? Color(0xFF8B5CF6)
+          : Color(0xFF06B6D4);
 
       children.add(
         Positioned(
@@ -245,14 +246,13 @@ class TaskCard extends StatelessWidget {
     }
 
     // Calculated total width of stack
-    final double stackWidth = (listToShow.length * 12.0) + (remainingCount > 0 ? 20.0 : 8.0);
+    final double stackWidth =
+        (listToShow.length * 12.0) + (remainingCount > 0 ? 20.0 : 8.0);
 
     return SizedBox(
       height: 20,
       width: stackWidth + 10.0,
-      child: Stack(
-        children: children,
-      ),
+      child: Stack(children: children),
     );
   }
 }
