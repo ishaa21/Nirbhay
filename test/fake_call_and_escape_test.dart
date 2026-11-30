@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirbhay/screens/fake_call_screen.dart';
 import 'package:nirbhay/screens/quick_escape_screen.dart';
+import 'package:nirbhay/services/fake_call_audio_service.dart';
+import 'package:nirbhay/services/fake_call_service.dart';
 
 void main() {
   group('FakeCallScreen Unit & Widget Tests', () {
@@ -306,6 +308,49 @@ void main() {
 
         state.handleDeclineOrEndCall();
         await tester.pump();
+      },
+    );
+
+    test('Phase 3: FakeCallPermissionStatus allGranted verification', () {
+      final allGranted = FakeCallPermissionStatus(
+        hasNotificationPermission: true,
+        hasExactAlarmPermission: true,
+        hasFullScreenIntentPermission: true,
+      );
+      expect(allGranted.allGranted, isTrue);
+
+      final missingFullScreen = FakeCallPermissionStatus(
+        hasNotificationPermission: true,
+        hasExactAlarmPermission: true,
+        hasFullScreenIntentPermission: false,
+      );
+      expect(missingFullScreen.allGranted, isFalse);
+
+      final missingAlarm = FakeCallPermissionStatus(
+        hasNotificationPermission: true,
+        hasExactAlarmPermission: false,
+        hasFullScreenIntentPermission: true,
+      );
+      expect(missingAlarm.allGranted, isFalse);
+    });
+
+    test(
+      'Phase 3: Audio service volume clamps and stop handles safely',
+      () async {
+        final audioService = FakeCallAudioService();
+        await audioService.setVolume(1.5);
+        expect(audioService.volume, 1.0);
+
+        await audioService.setVolume(-0.5);
+        expect(audioService.volume, 0.0);
+
+        await audioService.setVolume(0.85);
+        expect(audioService.volume, 0.85);
+
+        // Multiple stop calls should be idempotent and not throw
+        await audioService.stopRingtone();
+        await audioService.stopRingtone();
+        expect(audioService.isPlaying, isFalse);
       },
     );
   });

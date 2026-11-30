@@ -96,6 +96,7 @@ class FakeCallAudioService {
 
   /// Immediately stop ringtone playback and vibration
   Future<void> stopRingtone() async {
+    if (!_isPlaying) return;
     _isPlaying = false;
     _vibrationTimer?.cancel();
     _vibrationTimer = null;
