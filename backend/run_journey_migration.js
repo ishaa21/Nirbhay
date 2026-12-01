@@ -4,11 +4,20 @@ const fs = require('fs');
 
 async function main() {
   // Run migration — split by semicolon and execute each statement
-  const migrationFiles = ['./migrations/004_journey_tables.sql', './migrations/005_journey_deviation_alert.sql'];
+  const migrationFiles = ['./migrations/004_journey_tables.sql', './migrations/005_journey_deviation_alert.sql', './migrations/009_journey_sharing_enhancements.sql'];
   const sql = migrationFiles
     .map((f) => fs.readFileSync(f, 'utf8'))
     .join('\n');
-  const statements = sql.split(';').map(s => s.trim()).filter(s => s.length > 0 && !s.startsWith('--'));
+  const statements = sql
+    .split(';')
+    .map((s) =>
+      s
+        .split('\n')
+        .filter((line) => !line.trim().startsWith('--'))
+        .join('\n')
+        .trim()
+    )
+    .filter((s) => s.length > 0);
   
   for (const stmt of statements) {
     try {

@@ -243,6 +243,36 @@ class AuthService {
     }
   }
 
+  /// Permanently delete user account and clear all locally stored sensitive data
+  Future<Map<String, dynamic>> deleteAccount() async {
+    try {
+      final token = await getToken();
+      if (token == null || token.isEmpty) {
+        return {'success': false, 'message': 'Not authenticated.'};
+      }
+      final url = Uri.parse('${ApiConfig.baseUrl}/users/me');
+      final response = await http
+          .delete(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 20));
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      if (response.statusCode == 200) {
+        _cachedToken = null;
+        _cachedUser = null;
+        await _storage.deleteAll();
+        return {'success': true, 'message': data['message'] ?? 'Account deleted.'};
+      }
+      return {'success': false, 'message': data['message'] ?? 'Failed to delete account.'};
+    } catch (e) {
+      return {'success': false, 'message': 'Connection error: ${e.runtimeType}'};
+    }
+  }
+
   // --- Private Helpers ---
 
   Future<void> _saveSession(String token, UserModel user) async {

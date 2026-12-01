@@ -45,3 +45,32 @@ app.*.map.json
 /android/app/release
 /android/build/
 
+# Android release signing keys & credentials (keep outside source control)
+*.jks
+*.keystore
+*.pem
+*.p12
+*.key
+android/key.properties
+
+# Environment & secret files (preserve templates)
+.env
+.env.*
+!.env.example
+
+# Build artifacts & packages
+*.apk
+*.aab
+*.ipa
+
+# Database dumps & backups
+*.dump
+*.bak
+*.sqlite
+*.db
+
+# Cloud / Firebase service account credentials
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+

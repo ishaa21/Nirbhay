@@ -2,7 +2,9 @@
 class JourneyModel {
   final String id;
   final String userId;
-  final String status; // ACTIVE | COMPLETED | CANCELLED
+  final String status; // ACTIVE | COMPLETED | CANCELLED | REVOKED
+  final String shareMode; // manual | contacts
+  final List<String> notifiedContactIds;
   final String? destination;
   final String? trackingToken;
   final String? trackingUrl;
@@ -15,6 +17,8 @@ class JourneyModel {
   final int deviationThresholdMeters;
   final DateTime startedAt;
   final DateTime? endedAt;
+  final DateTime? revokedAt;
+  final DateTime? expiresAt;
   final int breadcrumbCount;
   final Map<String, dynamic>? latestLocation;
 
@@ -22,6 +26,8 @@ class JourneyModel {
     required this.id,
     required this.userId,
     required this.status,
+    this.shareMode = 'manual',
+    this.notifiedContactIds = const [],
     this.destination,
     this.trackingToken,
     this.trackingUrl,
@@ -34,6 +40,8 @@ class JourneyModel {
     required this.deviationThresholdMeters,
     required this.startedAt,
     this.endedAt,
+    this.revokedAt,
+    this.expiresAt,
     this.breadcrumbCount = 0,
     this.latestLocation,
   });
@@ -41,10 +49,16 @@ class JourneyModel {
   bool get isActive => status == 'ACTIVE';
 
   factory JourneyModel.fromJson(Map<String, dynamic> json) {
+    final rawNotified = json['notified_contact_ids'];
+    final notifiedList = rawNotified is List
+        ? rawNotified.map((e) => e.toString()).toList()
+        : <String>[];
     return JourneyModel(
       id: json['id'] as String,
       userId: json['user_id'] as String? ?? '',
       status: json['status'] as String? ?? 'ACTIVE',
+      shareMode: json['share_mode'] as String? ?? 'manual',
+      notifiedContactIds: notifiedList,
       destination: json['destination'] as String?,
       trackingToken: json['tracking_token'] as String?,
       trackingUrl: json['tracking_url'] as String?,
@@ -58,6 +72,8 @@ class JourneyModel {
           json['deviation_threshold_meters'] as int? ?? 150,
       startedAt: _toDateTime(json['started_at']) ?? DateTime.now(),
       endedAt: _toDateTime(json['ended_at']),
+      revokedAt: _toDateTime(json['revoked_at']),
+      expiresAt: _toDateTime(json['expires_at']),
       breadcrumbCount:
           int.tryParse(json['breadcrumb_count']?.toString() ?? '0') ?? 0,
       latestLocation: json['latest_location'] as Map<String, dynamic>?,

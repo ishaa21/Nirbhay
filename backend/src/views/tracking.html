@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nirbhay - Live Emergency Tracking</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Nirbhay - Live Tracking</title>
   
   <!-- Google Fonts & Leaflet Map CSS -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -497,7 +498,8 @@
         }
 
         if (!response.ok) {
-          showError('Link Expired or Inactive', data.message || 'Tracking is no longer active.');
+          const errTitle = data.revoked ? 'Link Revoked' : (data.expired ? 'Link Expired' : 'Link Expired or Inactive');
+          showError(errTitle, data.message || 'Tracking is no longer active.');
           if (pollInterval) clearInterval(pollInterval);
           return;
         }
@@ -517,7 +519,8 @@
           latestLat = lat;
           latestLng = lng;
 
-          document.getElementById('user-display-name').textContent = `${data.userName}'s Live Location`;
+          const destSuffix = data.destination ? ` -> ${data.destination}` : '';
+          document.getElementById('user-display-name').textContent = `${data.userName}'s Live Location${destSuffix}`;
 
           // Stale tracking detection (>60 seconds)
           const lastUpdateTs = new Date(data.lastUpdatedAt || data.activatedAt).getTime();

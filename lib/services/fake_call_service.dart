@@ -106,6 +106,33 @@ class FakeCallService {
     }
   }
 
+  /// Immediately triggers an incoming fake call (no delay, no timer, no scheduling).
+  Future<Map<String, dynamic>> triggerInstantFakeCall({
+    String callerName = 'Mom',
+    String callerSubtitle = 'Mobile',
+    int avatarIndex = 0,
+  }) async {
+    if (!isAndroid) {
+      return {'triggered': true, 'fullScreenIntentAllowed': true};
+    }
+    try {
+      final res = await _channel.invokeMapMethod<String, dynamic>(
+        'triggerInstantFakeCall',
+        {
+          'callerName': callerName,
+          'callerSubtitle': callerSubtitle,
+          'avatarIndex': avatarIndex,
+        },
+      );
+      return Map<String, dynamic>.from(
+        res ?? {'triggered': true, 'fullScreenIntentAllowed': true},
+      );
+    } catch (e) {
+      debugPrint('[FakeCallService] triggerInstantFakeCall error: $e');
+      return {'triggered': false, 'fullScreenIntentAllowed': false};
+    }
+  }
+
   /// Schedules native Android Alarm for background and lock-screen invocation.
   Future<bool> scheduleFakeCall({
     required int delaySeconds,

@@ -1,6 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const authenticateToken = require('../middleware/authMiddleware');
+const { createRateLimiter } = require('../middleware/rateLimiter');
+
+const publicSosTrackLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  maxRequests: 60,
+  message: 'Too many tracking requests. Please slow down and try again shortly.',
+});
 const {
   createSos,
   getActiveSos,
@@ -20,7 +27,7 @@ const { uploadLocation, getTrackingData } = require('../controllers/trackingCont
 router.post('/webhook/sms-gateway', handleGatewayWebhook);
 
 // 2. Public live tracking data endpoint — no JWT needed (opened by guardians via SMS link)
-router.get(['/track/:token', '/track/:token/'], getTrackingData);
+router.get(['/track/:token', '/track/:token/'], publicSosTrackLimiter, getTrackingData);
 
 // 2. All subsequent user SOS routes require JWT Authentication
 router.use(authenticateToken);

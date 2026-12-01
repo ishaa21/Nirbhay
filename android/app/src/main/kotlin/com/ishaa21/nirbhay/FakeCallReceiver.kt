@@ -109,25 +109,10 @@ class FakeCallReceiver : BroadcastReceiver() {
 
                 triggerIncomingCallNotification(context, callerName, callerSubtitle, avatarIndex)
 
-                // Explicitly launch FakeCallActivity so full-screen incoming call UI overrides all other apps and lock screen
-                try {
-                    val fullScreenIntent = Intent(context, FakeCallActivity::class.java).apply {
-                        this.action = ACTION_TRIGGER_FAKE_CALL
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                                Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                                Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                        putExtra(EXTRA_CALLER_NAME, callerName)
-                        putExtra(EXTRA_CALLER_SUBTITLE, callerSubtitle)
-                        putExtra(EXTRA_AVATAR_INDEX, avatarIndex)
-                        putExtra(EXTRA_IS_ACCEPTED, false)
-                    }
-                    context.startActivity(fullScreenIntent)
-                    Log.i(TAG, "Successfully started FakeCallActivity for fake call from receiver")
-                } catch (e: Throwable) {
-                    Log.w(TAG, "Direct startActivity for FakeCallActivity failed: ${e.message}")
-                }
-
-                // If Flutter Engine is already active in memory, inform it immediately
+                // On Android 10+ (API 29+), background activity starts from BroadcastReceiver
+                // are blocked by the OS (BAL restriction). The incoming call UI is presented
+                // via high-priority full-screen intent on the incoming call notification.
+                // If Flutter Engine is already active in memory, inform it immediately.
                 NirbhayFakeCallPlugin.sendTriggerEventToFlutter(callerName, callerSubtitle, false)
             }
 

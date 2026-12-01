@@ -4,6 +4,7 @@ const {
   buildJourneyEndedMessage,
   buildJourneyDeviationMessage,
   sendAlertsToUserContacts,
+  sendJourneyAlertsToContacts,
 } = require('../services/notificationService');
 const crypto = require('crypto');
 
@@ -20,10 +21,20 @@ const startJourney = async (req, res) => {
     latitude,
     longitude,
     destination,
+    shareMode = 'manual',
+    selectedContactIds = null,
     routeDeviationEnabled = true,
     deviationThresholdMeters = 150,
     forceNew = false,
   } = req.body;
+
+  const normalizedShareMode = shareMode === 'contacts' ? 'contacts' : 'manual';
+  if (normalizedShareMode === 'contacts' && Array.isArray(selectedContactIds) && selectedContactIds.length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: 'Please select at least one emergency contact to share with.',
+    });
+  }
 
   try {
     const existing = await db.query(
@@ -51,37 +62,62 @@ const startJourney = async (req, res) => {
       }
     }
 
-    const trackingToken = crypto.randomBytes(24).toString('hex');
+    const trackingToken = crypto.randomBytes(32).toString('hex');
     const backendBaseUrl = process.env.BACKEND_BASE_URL || 'https://nirbhay-9d5i.onrender.com';
     const trackingUrl = `${backendBaseUrl}/track/${trackingToken}`;
 
     const result = await db.query(
       `INSERT INTO journeys
-         (user_id, status, start_latitude, start_longitude, destination,
+         (user_id, status, share_mode, start_latitude, start_longitude, destination,
           tracking_token, tracking_url,
-          route_deviation_enabled, deviation_threshold_meters, started_at)
-       VALUES ($1, 'ACTIVE', $2, $3, $4, $5, $6, $7, $8, NOW())
+          route_deviation_enabled, deviation_threshold_meters, started_at, expires_at)
+       VALUES ($1, 'ACTIVE', $2, $3, $4, $5, $6, $7, $8, $9, NOW(), NOW() + INTERVAL '12 hours')
        RETURNING *`,
-      [userId, latitude || null, longitude || null, destination || null,
+      [userId, normalizedShareMode, latitude || null, longitude || null, destination || null,
         trackingToken, trackingUrl,
         routeDeviationEnabled, deviationThresholdMeters]
     );
 
     const journey = result.rows[0];
 
-    const userRes = await db.query(`SELECT full_name FROM users WHERE id = $1`, [userId]);
-    const firstName = (userRes.rows[0]?.full_name || 'User').split(' ')[0];
-    const smsBody = buildJourneyStartedMessage({
-      userName: firstName,
-      trackingUrl,
-      destination: destination || null,
-      startedAt: journey.started_at,
-    });
-    const notifications = await sendAlertsToUserContacts({ userId, messageBody: smsBody });
+    let notifications = {
+      status: 'MANUAL_SHARE',
+      sentCount: 0,
+      pendingCount: 0,
+      failedCount: 0,
+      recipients: [],
+    };
+
+    if (normalizedShareMode === 'contacts') {
+      const userRes = await db.query(`SELECT full_name FROM users WHERE id = $1`, [userId]);
+      const firstName = (userRes.rows[0]?.full_name || 'User').split(' ')[0];
+      const smsBody = buildJourneyStartedMessage({
+        userName: firstName,
+        trackingUrl,
+        destination: destination || null,
+        startedAt: journey.started_at,
+      });
+      notifications = await sendJourneyAlertsToContacts({
+        userId,
+        contactIds: Array.isArray(selectedContactIds) ? selectedContactIds : null,
+        messageBody: smsBody,
+      });
+
+      const notifiedIds = notifications.notifiedContactIds || [];
+      if (notifiedIds.length > 0) {
+        await db.query(
+          `UPDATE journeys SET notified_contact_ids = $1::jsonb WHERE id = $2`,
+          [JSON.stringify(notifiedIds), journey.id]
+        );
+        journey.notified_contact_ids = notifiedIds;
+      }
+    }
 
     return res.status(201).json({
       success: true,
-      message: 'Journey started. Live tracking is active. Guardians notified via SMS.',
+      message: normalizedShareMode === 'contacts'
+        ? 'Journey started. Live tracking is active.'
+        : 'Journey started. Share your live tracking link.',
       journey,
       trackingUrl,
       notifications,
@@ -341,21 +377,30 @@ const endJourney = async (req, res) => {
       [finalStatus, activeJourney.id]
     );
 
+    const endedJourney = updated.rows[0];
+    const notifiedIds = Array.isArray(endedJourney.notified_contact_ids)
+      ? endedJourney.notified_contact_ids
+      : [];
+
     let notifications = null;
-    if (finalStatus === 'COMPLETED') {
+    if (finalStatus === 'COMPLETED' && (endedJourney.share_mode === 'contacts' || notifiedIds.length > 0)) {
       const userRes = await db.query(`SELECT full_name FROM users WHERE id = $1`, [userId]);
       const firstName = (userRes.rows[0]?.full_name || 'User').split(' ')[0];
       const smsBody = buildJourneyEndedMessage({
         userName: firstName,
-        resolvedAt: updated.rows[0].ended_at,
+        resolvedAt: endedJourney.ended_at,
       });
-      notifications = await sendAlertsToUserContacts({ userId, messageBody: smsBody });
+      notifications = await sendJourneyAlertsToContacts({
+        userId,
+        contactIds: notifiedIds.length > 0 ? notifiedIds : null,
+        messageBody: smsBody,
+      });
     }
 
     return res.status(200).json({
       success: true,
       message: `Journey ${finalStatus.toLowerCase()} successfully.`,
-      journey: updated.rows[0],
+      journey: endedJourney,
       notifications,
     });
   } catch (err) {
@@ -433,17 +478,60 @@ const updateDeviationAlarm = async (req, res) => {
 };
 
 /**
+ * POST /api/journey/:id/revoke
+ * Revoke public tracking access for a journey owned by the authenticated user.
+ */
+const revokeJourney = async (req, res) => {
+  const userId = req.userId;
+  const { id } = req.params;
+
+  try {
+    const existing = await db.query(
+      `SELECT id, status FROM journeys WHERE id = $1 AND user_id = $2`,
+      [id, userId]
+    );
+
+    if (existing.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Journey not found.' });
+    }
+
+    const updated = await db.query(
+      `UPDATE journeys
+       SET status = 'REVOKED',
+           revoked_at = NOW(),
+           ended_at = COALESCE(ended_at, NOW())
+       WHERE id = $1 AND user_id = $2
+       RETURNING *`,
+      [id, userId]
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: 'Journey tracking link has been revoked.',
+      journey: updated.rows[0],
+    });
+  } catch (err) {
+    console.error('[JOURNEY] Error revoking journey:', err);
+    return res.status(500).json({ success: false, message: 'Failed to revoke journey link.', error: err.message });
+  }
+};
+
+/**
  * GET /api/journey/track/:token  (Public — no auth)
  */
 const getJourneyTrackingData = async (req, res) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('Cache-Control', 'no-store');
+
   const { token } = req.params;
-  if (!token || token.length < 10) {
+  if (!token || token.length < 16) {
     return res.status(400).json({ message: 'Invalid tracking token.' });
   }
 
   try {
     const journeyRes = await db.query(
       `SELECT j.id, j.status, j.destination, j.started_at, j.ended_at,
+              j.revoked_at, j.expires_at,
               j.last_known_latitude, j.last_known_longitude, j.last_updated_at,
               u.full_name AS user_name
        FROM journeys j
@@ -457,6 +545,54 @@ const getJourneyTrackingData = async (req, res) => {
     }
 
     const journey = journeyRes.rows[0];
+    const firstName = (journey.user_name || 'User').trim().split(' ')[0];
+
+    if (journey.status === 'REVOKED' || journey.revoked_at != null) {
+      return res.status(410).json({
+        active: false,
+        revoked: true,
+        status: 'REVOKED',
+        message: 'This journey tracking link has been revoked.',
+      });
+    }
+
+    const isExpired = journey.expires_at
+      ? new Date(journey.expires_at).getTime() < Date.now()
+      : (Date.now() - new Date(journey.started_at).getTime()) > 12 * 60 * 60 * 1000;
+
+    if (isExpired) {
+      if (journey.status === 'ACTIVE') {
+        await db.query(
+          `UPDATE journeys SET status = 'COMPLETED', ended_at = NOW() WHERE id = $1`,
+          [journey.id]
+        );
+      }
+      return res.status(410).json({
+        active: false,
+        expired: true,
+        status: 'EXPIRED',
+        message: 'This journey tracking link has expired.',
+      });
+    }
+
+    if (journey.status !== 'ACTIVE') {
+      return res.status(200).json({
+        active: false,
+        status: journey.status,
+        userName: firstName,
+        destination: journey.destination || null,
+        latitude: null,
+        longitude: null,
+        accuracy: null,
+        speed: null,
+        lastUpdatedAt: journey.last_updated_at,
+        startedAt: journey.started_at,
+        endedAt: journey.ended_at,
+        activatedAt: journey.started_at,
+        resolvedAt: journey.ended_at,
+        message: 'This journey has ended. Live location sharing is no longer active.',
+      });
+    }
 
     const latestLocRes = await db.query(
       `SELECT latitude, longitude, accuracy, speed, recorded_at
@@ -470,19 +606,18 @@ const getJourneyTrackingData = async (req, res) => {
     const lng = latestLoc ? parseFloat(latestLoc.longitude) : (journey.last_known_longitude ? parseFloat(journey.last_known_longitude) : null);
 
     return res.status(200).json({
-      active: journey.status === 'ACTIVE',
+      active: true,
       status: journey.status,
-      userName: (journey.user_name || 'User').split(' ')[0],
-      destination: journey.destination,
+      userName: firstName,
+      destination: journey.destination || null,
       latitude: lat,
       longitude: lng,
-      accuracy: latestLoc?.accuracy || null,
-      speed: latestLoc?.speed || null,
-      lastUpdatedAt: latestLoc?.recorded_at || journey.last_updated_at,
+      accuracy: latestLoc?.accuracy ? parseFloat(latestLoc.accuracy) : null,
+      speed: latestLoc?.speed ? parseFloat(latestLoc.speed) : null,
+      lastUpdatedAt: latestLoc?.recorded_at || journey.last_updated_at || journey.started_at,
       startedAt: journey.started_at,
-      endedAt: journey.ended_at,
+      expiresAt: journey.expires_at,
       activatedAt: journey.started_at,
-      resolvedAt: journey.ended_at,
     });
   } catch (err) {
     console.error('[JOURNEY] Error fetching tracking data:', err);
@@ -541,6 +676,7 @@ module.exports = {
   uploadJourneyLocation,
   getActiveJourney,
   endJourney,
+  revokeJourney,
   getJourneyBreadcrumbs,
   getJourneyHistory,
   updateDeviationAlarm,

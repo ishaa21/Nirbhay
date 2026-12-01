@@ -16,13 +16,36 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Security headers & CORS
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
+
+const allowedOrigins = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
+  })
+);
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Serve mobile-friendly live emergency tracking web application
 app.get(['/track/:token', '/track/:token/'], (req, res) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(__dirname, 'views', 'tracking.html'));
 });
 
@@ -92,6 +115,30 @@ app.listen(PORT, '0.0.0.0', () => {
     }
   }, TIMER_CRON_INTERVAL_MS);
   console.log(`[TIMER CRON] Safety timer expiry check scheduled every ${TIMER_CRON_INTERVAL_MS / 1000}s.`);
+
+  // ── Data retention cleanup (purge >30-day location breadcrumbs for ended sessions) ──
+  const purgeOldLocationHistory = async () => {
+    try {
+      await db.query(
+        `DELETE FROM journey_locations jl
+         USING journeys j
+         WHERE jl.journey_id = j.id
+           AND j.status != 'ACTIVE'
+           AND jl.recorded_at < NOW() - INTERVAL '30 days'`
+      );
+      await db.query(
+        `DELETE FROM sos_location_updates slu
+         USING sos_incidents si
+         WHERE slu.sos_id = si.id
+           AND si.status != 'ACTIVE'
+           AND slu.recorded_at < NOW() - INTERVAL '30 days'`
+      );
+    } catch (err) {
+      console.error('[RETENTION] Cleanup error:', err.message);
+    }
+  };
+  purgeOldLocationHistory();
+  setInterval(purgeOldLocationHistory, 24 * 60 * 60 * 1000);
 });
 
 module.exports = app;

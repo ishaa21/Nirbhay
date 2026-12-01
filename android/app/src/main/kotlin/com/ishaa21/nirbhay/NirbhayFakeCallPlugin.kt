@@ -188,6 +188,36 @@ class NirbhayFakeCallPlugin(
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
+            "triggerInstantFakeCall" -> {
+                val callerName = call.argument<String>("callerName") ?: "Mom"
+                val callerSubtitle = call.argument<String>("callerSubtitle") ?: "Mobile"
+                val avatarIndex = call.argument<Int>("avatarIndex") ?: 0
+
+                cancelAlarm()
+                val notificationManager =
+                    context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                val canFullScreen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    notificationManager?.canUseFullScreenIntent() ?: false
+                } else {
+                    true
+                }
+
+                val intent = Intent(context, FakeCallReceiver::class.java).apply {
+                    action = FakeCallReceiver.ACTION_TRIGGER_FAKE_CALL
+                    putExtra(FakeCallReceiver.EXTRA_CALLER_NAME, callerName)
+                    putExtra(FakeCallReceiver.EXTRA_CALLER_SUBTITLE, callerSubtitle)
+                    putExtra(FakeCallReceiver.EXTRA_AVATAR_INDEX, avatarIndex)
+                }
+                context.sendBroadcast(intent)
+
+                result.success(
+                    mapOf(
+                        "triggered" to true,
+                        "fullScreenIntentAllowed" to canFullScreen,
+                    ),
+                )
+            }
+
             "scheduleFakeCall" -> {
                 val delaySeconds = call.argument<Int>("delaySeconds") ?: 0
                 val callerName = call.argument<String>("callerName") ?: "Mom"

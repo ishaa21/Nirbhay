@@ -8,9 +8,11 @@ import 'package:geolocator/geolocator.dart';
 import '../services/sos_service.dart';
 import '../services/location_update_service.dart';
 import '../services/journey_service.dart';
+import '../services/contact_service.dart';
 import '../services/api_config.dart';
 import '../models/sos_model.dart';
 import '../models/journey_model.dart';
+import '../models/emergency_contact_model.dart';
 import '../l10n/app_localizations.dart';
 import '../services/proactive_route_alert_service.dart';
 import '../models/safety_hotspot_model.dart';
@@ -33,6 +35,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   Position? _devicePosition;
   Timer? _tickerTimer;
   Timer? _sosHoldTimer;
+  final TextEditingController _destinationController = TextEditingController();
 
   @override
   void initState() {
@@ -91,6 +94,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   void dispose() {
     _tickerTimer?.cancel();
     _sosHoldTimer?.cancel();
+    _destinationController.dispose();
     LocationUpdateService().statusNotifier.removeListener(
       _onTrackingStatusChanged,
     );
@@ -1329,69 +1333,171 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           ],
         ),
         const SizedBox(height: 10),
-        // Start Journey button (only when no journey or SOS active)
-        if (!hasActiveSos && !hasActiveJourney)
-          SizedBox(
+        // Share Journey options (only when no journey or SOS active)
+        if (!hasActiveSos && !hasActiveJourney) ...[
+          Container(
             width: double.infinity,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _secondaryContainer,
-                foregroundColor: _primary,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 0,
-              ),
-              onPressed: _isStartingJourney ? null : _startJourney,
-              icon: _isStartingJourney
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: _primary,
-                      ),
-                    )
-                  : const Icon(Icons.play_circle_outline, size: 18),
-              label: Text(
-                _isStartingJourney
-                    ? AppLocalizations.of(context).translate('startingTimer')
-                    : AppLocalizations.of(
-                        context,
-                      ).translate('startJourneyButton'),
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: _cardBg,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.grey.shade200),
             ),
-          ),
-        if (hasActiveJourney && !hasActiveSos)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.fiber_manual_record,
-                  color: Color(0xFF2E7D32),
-                  size: 10,
+                const Text(
+                  'Share Journey',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: _primary,
+                  ),
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    '${AppLocalizations.of(context).journeyActiveSinceDuration(_formatJourneyDuration(_activeJourney!.startedAt))}  '
-                    '${_activeJourney!.destination != null ? "${AppLocalizations.of(context).to}: ${_activeJourney!.destination}" : AppLocalizations.of(context).noDestinationSet}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: _onSurfaceVariant,
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _destinationController,
+                  decoration: InputDecoration(
+                    hintText: 'Destination (optional)',
+                    prefixIcon: const Icon(Icons.place_outlined, size: 18),
+                    isDense: true,
+                    filled: true,
+                    fillColor: _surface,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide.none,
                     ),
-                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
+                    ),
+                    onPressed: _isStartingJourney ? null : _startManualJourney,
+                    icon: _isStartingJourney
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.share_location, size: 18),
+                    label: Text(
+                      _isStartingJourney
+                          ? AppLocalizations.of(context).translate('startingTimer')
+                          : 'Start Journey (Share Manually)',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _secondaryContainer,
+                      foregroundColor: _primary,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
+                    ),
+                    onPressed: _isStartingJourney
+                        ? null
+                        : _startJourneyWithContacts,
+                    icon: const Icon(Icons.contact_phone_outlined, size: 18),
+                    label: const Text(
+                      'Start Journey & Share with Emergency Contacts',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+        ],
+        if (hasActiveJourney && !hasActiveSos) ...[
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: _cardBg,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.fiber_manual_record,
+                      color: Color(0xFF2E7D32),
+                      size: 10,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        '${AppLocalizations.of(context).journeyActiveSinceDuration(_formatJourneyDuration(_activeJourney!.startedAt))}  •  '
+                        '${_activeJourney!.shareMode == 'contacts' ? 'Shared with ${_activeJourney!.notifiedContactIds.length} contact(s)' : 'Manual Share'}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: _primary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                if (_activeJourney!.destination != null &&
+                    _activeJourney!.destination!.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    '${AppLocalizations.of(context).to}: ${_activeJourney!.destination}',
+                    style: const TextStyle(fontSize: 12, color: _onSurfaceVariant),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: _confirmRevokeLink,
+                    icon: const Icon(Icons.link_off, size: 16, color: _error),
+                    label: const Text(
+                      'Revoke Sharing Link',
+                      style: TextStyle(
+                        color: _error,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -1403,11 +1509,20 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     return 'just now';
   }
 
-  Future<void> _startJourney() async {
+  Future<void> _startManualJourney() async {
+    if (_activeJourney != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('A journey is already active.')),
+      );
+      return;
+    }
     setState(() => _isStartingJourney = true);
+    final dest = _destinationController.text.trim();
     final res = await JourneyService().startJourney(
+      destination: dest.isEmpty ? null : dest,
+      shareMode: 'manual',
       routeDeviationEnabled: _routeDeviationAlarm,
-      forceNew: true,
+      forceNew: false,
     );
     if (!mounted) return;
     setState(() => _isStartingJourney = false);
@@ -1427,16 +1542,327 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           behavior: SnackBarBehavior.floating,
         ),
       );
-
-      // Offer immediate sharing sheet to send to WhatsApp / SMS
       if (url.isNotEmpty) {
-        _showShareModal(url);
+        final shared = await JourneyService().shareLinkNatively(
+          url,
+          destination: journey.destination,
+        );
+        if (!shared && mounted) {
+          _showShareModal(url);
+        }
       }
     } else {
+      if (res['alreadyActive'] == true) {
+        await _fetchActiveJourney();
+      }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(res['message'] ?? 'Failed to start journey.')),
       );
     }
+  }
+
+  Future<void> _startJourneyWithContacts() async {
+    if (_activeJourney != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('A journey is already active.')),
+      );
+      return;
+    }
+
+    final contactsRes = await EmergencyContactService().fetchContacts();
+    if (!mounted) return;
+    final contacts =
+        (contactsRes['contacts'] as List<EmergencyContactModel>?) ?? [];
+    if (contacts.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No emergency contacts found. Please add emergency contacts first.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final selectedIds = await _showContactPickerSheet(contacts);
+    if (selectedIds == null || selectedIds.isEmpty || !mounted) return;
+
+    setState(() => _isStartingJourney = true);
+    final dest = _destinationController.text.trim();
+    final res = await JourneyService().startJourney(
+      destination: dest.isEmpty ? null : dest,
+      shareMode: 'contacts',
+      selectedContactIds: selectedIds,
+      routeDeviationEnabled: _routeDeviationAlarm,
+      forceNew: false,
+    );
+    if (!mounted) return;
+
+    if (res['success'] == true) {
+      final journey = res['journey'] as JourneyModel;
+      setState(() => _activeJourney = journey);
+      _syncLocationTracking();
+      final notifMap = res['notifications'] as Map<String, dynamic>?;
+      final deliveryResults = await JourneyService()
+          .dispatchContactSmsFromPayload(notifMap);
+      if (!mounted) return;
+      setState(() => _isStartingJourney = false);
+      _showDeliveryStatusDialog(
+        title: 'Journey Sharing Status',
+        results: deliveryResults,
+      );
+    } else {
+      setState(() => _isStartingJourney = false);
+      if (res['alreadyActive'] == true) {
+        await _fetchActiveJourney();
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(res['message'] ?? 'Failed to start journey.')),
+      );
+    }
+  }
+
+  Future<List<String>?> _showContactPickerSheet(
+    List<EmergencyContactModel> contacts,
+  ) async {
+    final selected = <String>{for (final c in contacts) c.id};
+    return showModalBottomSheet<List<String>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final allSelected = selected.length == contacts.length;
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Select Emergency Contacts',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: _primary,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setSheetState(() {
+                              if (allSelected) {
+                                selected.clear();
+                              } else {
+                                selected.addAll(contacts.map((c) => c.id));
+                              }
+                            });
+                          },
+                          child: Text(allSelected ? 'Deselect All' : 'Select All'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 280),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: contacts.length,
+                        itemBuilder: (_, idx) {
+                          final c = contacts[idx];
+                          final checked = selected.contains(c.id);
+                          return CheckboxListTile(
+                            value: checked,
+                            activeColor: _primary,
+                            title: Text(c.name),
+                            subtitle: Text(c.phone),
+                            onChanged: (v) {
+                              setSheetState(() {
+                                if (v == true) {
+                                  selected.add(c.id);
+                                } else {
+                                  selected.remove(c.id);
+                                }
+                              });
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _primary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: selected.isEmpty
+                            ? null
+                            : () => Navigator.of(ctx).pop(selected.toList()),
+                        child: Text(
+                          'Start & Send to ${selected.length} Contact(s)',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showDeliveryStatusDialog({
+    required String title,
+    required List<Map<String, dynamic>> results,
+  }) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: _primary,
+            fontWeight: FontWeight.bold,
+            fontSize: 17,
+          ),
+        ),
+        content: results.isEmpty
+            ? const Text('No contacts were notified.')
+            : SizedBox(
+                width: double.maxFinite,
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: results.length,
+                  separatorBuilder: (_, __) => const Divider(height: 12),
+                  itemBuilder: (_, idx) {
+                    final r = results[idx];
+                    final status = r['status']?.toString() ?? 'FAILED';
+                    final isSuccess = status == 'SENT' || status == 'PENDING';
+                    final name = r['contactName']?.toString() ?? 'Contact';
+                    final phone = r['contactPhone']?.toString() ?? '';
+                    final err = r['errorMessage']?.toString();
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          isSuccess ? Icons.check_circle : Icons.error_outline,
+                          color: isSuccess ? const Color(0xFF2E7D32) : _error,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '$name ($phone)',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                              Text(
+                                isSuccess
+                                    ? 'Sent ($status)'
+                                    : 'Failed: ${err ?? "Could not deliver"}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: isSuccess
+                                      ? const Color(0xFF2E7D32)
+                                      : _error,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmRevokeLink() {
+    final journey = _activeJourney;
+    if (journey == null) return;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Revoke Tracking Link?',
+          style: TextStyle(color: _primary, fontWeight: FontWeight.bold),
+        ),
+        content: const Text(
+          'This will immediately stop live location sharing and disable the public tracking link.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _error,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              final res = await JourneyService().revokeJourney(
+                journeyId: journey.id,
+              );
+              if (!mounted) return;
+              if (res['success'] == true) {
+                setState(() => _activeJourney = null);
+                LocationUpdateService().stopJourneyTracking();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Tracking link revoked and journey stopped.'),
+                    backgroundColor: Color(0xFF2E7D32),
+                  ),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(res['message'] ?? 'Failed to revoke link.'),
+                  ),
+                );
+              }
+            },
+            child: const Text('Revoke Link'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _openGoogleMaps() async {
@@ -1474,11 +1900,17 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     }
   }
 
-  void _shareTrackingLink() {
+  Future<void> _shareTrackingLink() async {
     // Prefer journey tracking URL; fall back to SOS tracking URL
     final url = _activeJourney?.trackingUrl ?? _activeIncident?.trackingUrl;
     if (url != null && url.isNotEmpty) {
-      _showShareModal(url);
+      final shared = await JourneyService().shareLinkNatively(
+        url,
+        destination: _activeJourney?.destination,
+      );
+      if (!shared && mounted) {
+        _showShareModal(url);
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -1894,6 +2326,19 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     if (res['success'] == true) {
       setState(() => _activeJourney = null);
       LocationUpdateService().stopJourneyTracking();
+      final notifMap = res['notifications'] as Map<String, dynamic>?;
+      if (notifMap != null) {
+        final results = await JourneyService().dispatchContactSmsFromPayload(
+          notifMap,
+        );
+        if (mounted && results.isNotEmpty) {
+          _showDeliveryStatusDialog(
+            title: 'Journey Ended — Contact Notification',
+            results: results,
+          );
+        }
+      }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context).journeyEndedSafely),

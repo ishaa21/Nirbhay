@@ -20,6 +20,8 @@ class MainActivity : FlutterActivity() {
     private var shakePlugin: NirbhayShakePlugin? = null
     private var fakeCallPlugin: NirbhayFakeCallPlugin? = null
     private var routeAlertPlugin: NirbhayRouteAlertPlugin? = null
+    private var sharePlugin: NirbhaySharePlugin? = null
+    private var dailyTipPlugin: NirbhayDailyTipPlugin? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -28,6 +30,8 @@ class MainActivity : FlutterActivity() {
         shakePlugin = NirbhayShakePlugin(this, flutterEngine)
         fakeCallPlugin = NirbhayFakeCallPlugin(this, flutterEngine)
         routeAlertPlugin = NirbhayRouteAlertPlugin(this, flutterEngine)
+        sharePlugin = NirbhaySharePlugin(this, flutterEngine)
+        dailyTipPlugin = NirbhayDailyTipPlugin(this, flutterEngine)
         handleIntent(intent)
     }
 
@@ -126,6 +130,10 @@ class MainActivity : FlutterActivity() {
         shakePlugin = null
         fakeCallPlugin?.dispose()
         fakeCallPlugin = null
+        sharePlugin?.dispose()
+        sharePlugin = null
+        dailyTipPlugin?.dispose()
+        dailyTipPlugin = null
         super.onDestroy()
     }
 }
