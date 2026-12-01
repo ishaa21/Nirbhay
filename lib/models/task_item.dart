@@ -1,8 +1,4 @@
-enum TaskPriority {
-  high,
-  medium,
-  low,
-}
+enum TaskPriority { high, medium, low }
 
 class TaskItem {
   final String id;

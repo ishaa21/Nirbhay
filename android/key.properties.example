@@ -1,0 +1,6 @@
+# Copy this file to android/key.properties (never commit android/key.properties)
+# and point storeFile to your private release keystore outside the repository.
+storePassword=CHANGE_ME_STORE_PASSWORD
+keyPassword=CHANGE_ME_KEY_PASSWORD
+keyAlias=nirbhay_release
+storeFile=/path/to/your/nirbhay-release.jks

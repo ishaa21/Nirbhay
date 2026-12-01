@@ -26,16 +26,18 @@ class AuthService {
   }) async {
     try {
       final url = Uri.parse('${ApiConfig.baseUrl}/auth/register');
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'fullName': fullName,
-          'email': email,
-          'password': password,
-          'phone': phone,
-        }),
-      ).timeout(const Duration(seconds: 45));
+      final response = await http
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'fullName': fullName,
+              'email': email,
+              'password': password,
+              'phone': phone,
+            }),
+          )
+          .timeout(const Duration(seconds: 45));
 
       final data = jsonDecode(response.body);
 
@@ -47,7 +49,8 @@ class AuthService {
         await _saveSession(token, user);
         return {'success': true, 'user': user, 'message': data['message']};
       } else {
-        String errorMsg = data['message'] ?? 'Registration failed. Please try again.';
+        String errorMsg =
+            data['message'] ?? 'Registration failed. Please try again.';
         if (data['errors'] is List && (data['errors'] as List).isNotEmpty) {
           errorMsg = (data['errors'] as List).join('\n');
         }
@@ -56,12 +59,14 @@ class AuthService {
     } on TimeoutException {
       return {
         'success': false,
-        'message': 'The server is taking too long to respond. It may be starting up — please wait a moment and try again.',
+        'message':
+            'The server is taking too long to respond. It may be starting up — please wait a moment and try again.',
       };
     } catch (e) {
       return {
         'success': false,
-        'message': 'Connection error: Unable to reach backend server (${e.runtimeType}).',
+        'message':
+            'Connection error: Unable to reach backend server (${e.runtimeType}).',
       };
     }
   }
@@ -73,14 +78,13 @@ class AuthService {
   }) async {
     try {
       final url = Uri.parse('${ApiConfig.baseUrl}/auth/login');
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': email,
-          'password': password,
-        }),
-      ).timeout(const Duration(seconds: 45));
+      final response = await http
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email, 'password': password}),
+          )
+          .timeout(const Duration(seconds: 45));
 
       final data = jsonDecode(response.body);
 
@@ -101,12 +105,14 @@ class AuthService {
     } on TimeoutException {
       return {
         'success': false,
-        'message': 'The server is taking too long to respond. It may be starting up — please wait a moment and try again.',
+        'message':
+            'The server is taking too long to respond. It may be starting up — please wait a moment and try again.',
       };
     } catch (e) {
       return {
         'success': false,
-        'message': 'Connection error: Unable to reach backend server (${e.runtimeType}).',
+        'message':
+            'Connection error: Unable to reach backend server (${e.runtimeType}).',
       };
     }
   }
@@ -118,13 +124,15 @@ class AuthService {
 
     try {
       final url = Uri.parse('${ApiConfig.baseUrl}/users/me');
-      final response = await http.get(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      ).timeout(const Duration(seconds: 20));
+      final response = await http
+          .get(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 20));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -179,12 +187,22 @@ class AuthService {
       if (response.statusCode == 200) {
         final updatedUser = UserModel.fromJson(data['user']);
         await _updateCachedUser(updatedUser);
-        return {'success': true, 'user': updatedUser, 'message': data['message']};
+        return {
+          'success': true,
+          'user': updatedUser,
+          'message': data['message'],
+        };
       } else {
-        return {'success': false, 'message': data['message'] ?? 'Failed to update profile.'};
+        return {
+          'success': false,
+          'message': data['message'] ?? 'Failed to update profile.',
+        };
       }
     } catch (e) {
-      return {'success': false, 'message': 'Connection error while updating profile.'};
+      return {
+        'success': false,
+        'message': 'Connection error while updating profile.',
+      };
     }
   }
 
@@ -222,6 +240,36 @@ class AuthService {
       await _storage.delete(key: _userKey);
     } catch (e) {
       // Storage delete error fallback
+    }
+  }
+
+  /// Permanently delete user account and clear all locally stored sensitive data
+  Future<Map<String, dynamic>> deleteAccount() async {
+    try {
+      final token = await getToken();
+      if (token == null || token.isEmpty) {
+        return {'success': false, 'message': 'Not authenticated.'};
+      }
+      final url = Uri.parse('${ApiConfig.baseUrl}/users/me');
+      final response = await http
+          .delete(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 20));
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      if (response.statusCode == 200) {
+        _cachedToken = null;
+        _cachedUser = null;
+        await _storage.deleteAll();
+        return {'success': true, 'message': data['message'] ?? 'Account deleted.'};
+      }
+      return {'success': false, 'message': data['message'] ?? 'Failed to delete account.'};
+    } catch (e) {
+      return {'success': false, 'message': 'Connection error: ${e.runtimeType}'};
     }
   }
 

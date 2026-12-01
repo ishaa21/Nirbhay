@@ -3,8 +3,10 @@ const Map<String, String> translationsEn = {
   'acceptCall': 'Accept',
   'accountAndSecurity': 'ACCOUNT & SECURITY',
   'acquiringLocation': 'Acquiring location...',
-  'activateRealSosDesc': 'This will IMMEDIATELY notify your saved emergency contacts with your live location. Use only if in real danger.',
-  'activateRealSosDialogDesc': 'This will trigger a REAL emergency alert and dispatch SMS with your GPS location to all your emergency contacts.\n\n(If you only need a pretext to leave, use the simulated Fake Call instead.)',
+  'activateRealSosDesc':
+      'This will IMMEDIATELY notify your saved emergency contacts with your live location. Use only if in real danger.',
+  'activateRealSosDialogDesc':
+      'This will trigger a REAL emergency alert and dispatch SMS with your GPS location to all your emergency contacts.\n\n(If you only need a pretext to leave, use the simulated Fake Call instead.)',
   'activateRealSosDialogTitle': 'Activate Real SOS?',
   'activateRealSosTitle': 'Activate Real SOS?',
   'activeSafetyTimer': 'ACTIVE SAFETY TIMER',
@@ -18,7 +20,8 @@ const Map<String, String> translationsEn = {
   'addNew': 'Add New',
   'additionalDetailsOptional': 'Additional details (optional)...',
   'agreeTermsPrefix': 'I agree to the ',
-  'agreeTermsValidation': 'You must agree to the Terms of Service and Privacy Policy.',
+  'agreeTermsValidation':
+      'You must agree to the Terms of Service and Privacy Policy.',
   'alertContactDuringEmergencies': 'Alert this contact during emergencies',
   'allServices': 'All Services',
   'allServicesTab': 'All Services',
@@ -33,10 +36,12 @@ const Map<String, String> translationsEn = {
   'approximateArea': 'Approximate Area',
   'armCallDelayBtn': 'Arm Call ({s}s Delay)',
   'attachCoarseGps': 'Attach Coarse GPS Coordinates',
-  'attachCoarseGpsDesc': 'Allows nearby users to view distance. Coarsened to ~110m to protect privacy.',
+  'attachCoarseGpsDesc':
+      'Allows nearby users to view distance. Coarsened to ~110m to protect privacy.',
   'attachCoordinates': 'Attach Coarse GPS Coordinates',
   'autoAlertBadge': 'Auto-alert',
-  'autoAlertDescription': 'Send immediate SMS with GPS link when SOS is triggered',
+  'autoAlertDescription':
+      'Send immediate SMS with GPS link when SOS is triggered',
   'autoAlertSms': 'Auto-Alert via SMS',
   'autoRecordedLines': 'Auto-recorded lines',
   'automaticSosAlert': 'Automatic SOS Alert',
@@ -79,7 +84,8 @@ const Map<String, String> translationsEn = {
   'cancelSos': 'Cancel SOS',
   'cancelTimer': 'Cancel Timer',
   'cancelTimerConfirmBtn': 'Cancel Timer',
-  'cancelTimerDialogBody': 'Are you sure you want to cancel the timer? No emergency alerts will be triggered.',
+  'cancelTimerDialogBody':
+      'Are you sure you want to cancel the timer? No emergency alerts will be triggered.',
   'cancelTimerDialogTitle': 'Cancel Safety Timer',
   'catHarassment': 'Harassment',
   'catHelpfulInfo': 'Helpful Info',
@@ -94,13 +100,16 @@ const Map<String, String> translationsEn = {
   'checkInFailedSnack': 'Check-in failed.',
   'checkInNowBtn': 'Check In Now',
   'checkInSafe': 'Check In (Safe)',
-  'checkInSafeDialogBody': 'This will mark you safe and stop the timer. Your emergency contacts will NOT be alerted.',
+  'checkInSafeDialogBody':
+      'This will mark you safe and stop the timer. Your emergency contacts will NOT be alerted.',
   'checkInSafeDialogTitle': 'Check In — I Am Safe',
-  'checkedInSafeSuccessSnack': '✅ Checked in successfully. You are marked safe!',
+  'checkedInSafeSuccessSnack':
+      '✅ Checked in successfully. You are marked safe!',
   'checkedInSuccess': 'Checked in safely! Timer completed.',
   'child1098': '1098 Childline',
   'child1098Sub': 'Child rescue & protection services',
-  'childlineDesc': 'Dedicated child protection, anti-trafficking rescue teams, and runaway youth emergency sanctuary.',
+  'childlineDesc':
+      'Dedicated child protection, anti-trafficking rescue teams, and runaway youth emergency sanctuary.',
   'childlineSub': 'Minors, Students & Young Girls in Distress',
   'childlineTitle': 'Childline & Students',
   'close': 'Close',
@@ -128,14 +137,16 @@ const Map<String, String> translationsEn = {
   'copyDial': 'Copy Dial',
   'couldNotObtainLocation': 'Could not obtain location',
   'couldNotUpdateVote': 'Could not update vote.',
-  'countdownEndedVerifyStatus': 'Countdown ended. The server will verify check-in status and dispatch emergency SMS to your contacts if no check-in is received.',
+  'countdownEndedVerifyStatus':
+      'Countdown ended. The server will verify check-in status and dispatch emergency SMS to your contacts if no check-in is received.',
   'createAccount': 'Create Account',
   'createReport': 'Post Report',
   'createStrongPasswordHint': 'Create a strong password',
   'currentLanguage': 'Current Language',
   'customDuration': 'Set Custom Duration',
   'customTimerTitle': 'Custom Safety Timer',
-  'cyberCrimeDesc': 'Immediate freeze on fraudulent transactions and takedown of abusive multimedia content across platforms.',
+  'cyberCrimeDesc':
+      'Immediate freeze on fraudulent transactions and takedown of abusive multimedia content across platforms.',
   'cyberCrimeSub': 'Online Stalking, Extortion, Morphing & Fraud',
   'cyberCrimeTitle': 'Cyber Crime Cell',
   'dangerousIncitement': 'Dangerous or Incitement',
@@ -146,17 +157,21 @@ const Map<String, String> translationsEn = {
   'delay30s': '30 sec',
   'delayInstant': 'Instant (3s)',
   'delete': 'Delete',
-  'deleteContactConfirm': 'Are you sure you want to remove this contact from your emergency guardians?',
+  'deleteContactConfirm':
+      'Are you sure you want to remove this contact from your emergency guardians?',
   'deleteContactPrompt': 'Remove Emergency Contact?',
   'deleteContactTitle': 'Delete Contact',
   'deleteReportAction': 'Delete Report',
-  'deleteSafetyReportDesc': 'Are you sure you want to remove this report from the community feed?',
-  'deleteSafetyReportDialogDesc': 'Are you sure you want to remove this report from the community feed?',
+  'deleteSafetyReportDesc':
+      'Are you sure you want to remove this report from the community feed?',
+  'deleteSafetyReportDialogDesc':
+      'Are you sure you want to remove this report from the community feed?',
   'deleteSafetyReportDialogTitle': 'Delete Safety Report?',
   'deleteSafetyReportTitle': 'Delete Safety Report?',
   'delhiPcrSub': 'Instant police dispatch across Delhi NCR',
   'delhiPcrTitle': 'Delhi Police Control Room (PCR)',
-  'descFieldHint': 'Provide helpful, objective details to help people navigate safely...',
+  'descFieldHint':
+      'Provide helpful, objective details to help people navigate safely...',
   'descFieldLabel': 'Description',
   'descMin10Chars': 'Please describe the concern (at least 10 characters).',
   'desk247Priority': '24/7 Priority Desk',
@@ -187,17 +202,21 @@ const Map<String, String> translationsEn = {
   'emergencyServiceFallback': 'Emergency Service',
   'emergencyShieldActive': 'Emergency Shield Active',
   'empowermentPrecautions': 'Empowerment & Precautions',
-  'empowermentPrecautionsSub': 'Practical, expert-recommended safety protocols for daily commutes, night travel, and public transit.',
-  'enableLocationNearbyAlerts': 'Please enable device location to view nearby alerts.',
+  'empowermentPrecautionsSub':
+      'Practical, expert-recommended safety protocols for daily commutes, night travel, and public transit.',
+  'enableLocationNearbyAlerts':
+      'Please enable device location to view nearby alerts.',
   'enabled': 'Enabled',
   'endCall': 'End Call',
   'endJourneyButton': 'End Journey',
-  'endJourneyDesc': 'Are you sure you want to end your journey? Live location sharing with guardians will stop.',
+  'endJourneyDesc':
+      'Are you sure you want to end your journey? Live location sharing with guardians will stop.',
   'endJourneyPrompt': 'End Live Journey?',
   'enterFullNameHint': 'Enter your full name',
   'enterMinutes': 'Enter Duration (1 to 1440 minutes):',
   'enterMinutesHint': 'e.g. 45',
-  'enterMinutesRangePrompt': 'Enter timer duration in minutes (1 to 1440 min / 24 hrs):',
+  'enterMinutesRangePrompt':
+      'Enter timer duration in minutes (1 to 1440 min / 24 hrs):',
   'enterPasswordHint': 'Enter your password',
   'enterValidEmailValidation': 'Enter a valid email address',
   'error': 'Error',
@@ -205,11 +224,13 @@ const Map<String, String> translationsEn = {
   'etaUnder15s': '< 15 sec ETA',
   'expiringSoonBadge': '⚠️ Expiring soon!',
   'expiringSoonCheckInNowHeading': '⚠️ EXPIRING SOON! CHECK IN NOW',
-  'expiringSoonDesc': 'Less than 1 minute remains! If you do not check in, the server will dispatch an emergency alert to your saved contacts.',
+  'expiringSoonDesc':
+      'Less than 1 minute remains! If you do not check in, the server will dispatch an emergency alert to your saved contacts.',
   'extendAction': 'Extend',
   'extendFailedSnack': 'Extend failed.',
   'extendTimer': 'Extend +15m',
-  'extendTimerDurationDesc': 'Add more time if your journey or activity is taking longer than expected:',
+  'extendTimerDurationDesc':
+      'Add more time if your journey or activity is taking longer than expected:',
   'extendTimerDurationTitle': 'Extend Timer Duration',
   'failedToCancelSos': 'Failed to cancel SOS.',
   'failedToDeleteComment': 'Failed to delete comment.',
@@ -227,11 +248,14 @@ const Map<String, String> translationsEn = {
   'failedToUpdateReport': 'Failed to update report.',
   'failedToUpdateShakeService': 'Failed to update Shake-to-SOS service',
   'fakeCall': 'Fake Call',
-  'fakeCallDisclaimer': 'This is a simulation tool for discreet emergency evasion. It is not an actual phone call.',
+  'fakeCallDisclaimer':
+      'This is a simulation tool for discreet emergency evasion. It is not an actual phone call.',
   'fakeCallHeading': 'Fake Call Simulator',
   'fakeCallSub': 'Simulate incoming call',
-  'fakeCallSubtitle': 'Simulate incoming call to politely escape uncomfortable situations',
-  'feedEmptyDesc': 'Be the first in your area to share a safety notice or helpful community tip.',
+  'fakeCallSubtitle':
+      'Simulate incoming call to politely escape uncomfortable situations',
+  'feedEmptyDesc':
+      'Be the first in your area to share a safety notice or helpful community tip.',
   'filterLatest': 'Latest',
   'filterLocating': 'Locating...',
   'filterMostUpvoted': 'Most Upvoted',
@@ -255,13 +279,16 @@ const Map<String, String> translationsEn = {
   'gpsDisabled': 'Device GPS is turned off. Please enable device location.',
   'gpsDisabledSubtitle': 'GPS is disabled. Please enable device location.',
   'gpsTurnedOff': 'GPS is turned off',
-  'groceryListContent': '• Milk, Eggs, Bread\n• Green tea\n• Apples & Bananas\n• Almonds',
+  'groceryListContent':
+      '• Milk, Eggs, Bread\n• Green tea\n• Apples & Bananas\n• Almonds',
   'groceryListTitle': 'Grocery List',
   'guardianTracking': 'GUARDIAN TRACKING',
   'harassmentAbusive': 'Harassment or Abusive',
   'helpAndSupport': 'Help & Support',
-  'helpAndSupportDesc': 'Reach out to 24/7 Nirbhay helpline or read safety guidelines.',
-  'helpAndSupportSubtitle': 'Reach out to 24/7 Nirbhay helpline or read safety guidelines.',
+  'helpAndSupportDesc':
+      'Reach out to 24/7 Nirbhay helpline or read safety guidelines.',
+  'helpAndSupportSubtitle':
+      'Reach out to 24/7 Nirbhay helpline or read safety guidelines.',
   'helpAndSupportTitle': 'Help & Support',
   'helplines': 'Helplines',
   'helplinesHeading': 'Helplines & Emergency Desks',
@@ -295,7 +322,8 @@ const Map<String, String> translationsEn = {
   'language': 'Language / भाषा / ભાષા',
   'languageChangedConfirm': 'Language updated successfully.',
   'languageChangedNotice': 'Language updated successfully.',
-  'languageSelectionSubtitle': 'Select your preferred language. All screens, emergency alerts, and SMS templates will adapt immediately.',
+  'languageSelectionSubtitle':
+      'Select your preferred language. All screens, emergency alerts, and SMS templates will adapt immediately.',
   'languageSelectionTitle': 'Choose App Language',
   'languages22Indian': '22 Indian Languages',
   'lastKnownPrefix': '(Last known) ',
@@ -307,13 +335,17 @@ const Map<String, String> translationsEn = {
   'liveJourneySub': 'Share tracking route',
   'liveJourneyTracking': 'Live Journey Tracking',
   'liveLocationSharing': 'Live Location Sharing',
-  'liveLocationSharingSub': 'Share a secure web tracking link with your trusted emergency contacts.',
+  'liveLocationSharingSub':
+      'Share a secure web tracking link with your trusted emergency contacts.',
   'loading': 'Loading...',
   'locationDetailsHint': 'e.g., Near Rajiv Chowk Gate 4',
   'locationDetailsLabel': 'Location Details (Optional)',
-  'locationPermProximitySort': 'Location permission is required to sort alerts by proximity.',
-  'locationPermSubtitle': 'Location permission denied. Please grant permission.',
-  'locationPermissionDenied': 'Location permission denied. Please grant permission in settings.',
+  'locationPermProximitySort':
+      'Location permission is required to sort alerts by proximity.',
+  'locationPermSubtitle':
+      'Location permission denied. Please grant permission.',
+  'locationPermissionDenied':
+      'Location permission denied. Please grant permission in settings.',
   'locationPermissionNeeded': 'Location permission needed',
   'locationUnavailable': 'Location unavailable',
   'logOutTitle': 'Log Out',
@@ -321,7 +353,8 @@ const Map<String, String> translationsEn = {
   'logoutConfirm': 'Are you sure you want to log out of Nirbhay?',
   'logoutConfirmTitle': 'Log Out',
   'manageCircleOfSafety': 'Manage your circle of safety',
-  'meetingAgendaContent': '• Review project timeline\n• Q4 design budget review\n• Client presentation at 4 PM',
+  'meetingAgendaContent':
+      '• Review project timeline\n• Q4 design budget review\n• Client presentation at 4 PM',
   'meetingAgendaTitle': 'Meeting Agenda',
   'mentalHealthCategory': 'Mental Health & Trauma Support',
   'mentalHealthCategorySub': 'KIRAN & Tele-MANAS Govt Support',
@@ -330,7 +363,8 @@ const Map<String, String> translationsEn = {
   'minutesInputLabel': 'Minutes',
   'mute': 'Mute',
   'myReports': 'My Reports',
-  'myReportsEmptyDesc': 'Reports you share about local safety and road hazards will appear here.',
+  'myReportsEmptyDesc':
+      'Reports you share about local safety and road hazards will appear here.',
   'nalsaSub': 'Free legal representation for women in distress',
   'nalsaTitle': 'NALSA Legal Aid Helpline',
   'nameRequired': 'Please enter your name.',
@@ -346,7 +380,8 @@ const Map<String, String> translationsEn = {
   'navProfile': 'Profile',
   'navSettings': 'Settings',
   'navVault': 'Vault',
-  'ncwHelplineDesc': 'Tele-counseling, domestic abuse intervention, and silent WhatsApp messaging for discreet reporting.',
+  'ncwHelplineDesc':
+      'Tele-counseling, domestic abuse intervention, and silent WhatsApp messaging for discreet reporting.',
   'ncwHelplineSub': 'National Commission for Women SOS & WhatsApp',
   'ncwHelplineTitle': 'NCW Helpline',
   'nearbyAlerts': 'Nearby Alerts',
@@ -357,9 +392,12 @@ const Map<String, String> translationsEn = {
   'nirbhayAppHeading': 'Nirbhay App',
   'nirbhayMemberFallback': 'Nirbhay Member',
   'noAlertsInCategory': 'No Alerts in this Category',
-  'noCommentsYetDesc': 'No comments yet. Share an update or helpful info below.',
-  'noContactsDesc': 'Add trusted friends or family members who will receive instant alerts during an emergency.',
-  'noContactsDescription': 'Add trusted friends or family members who will receive instant alerts during an emergency.',
+  'noCommentsYetDesc':
+      'No comments yet. Share an update or helpful info below.',
+  'noContactsDesc':
+      'Add trusted friends or family members who will receive instant alerts during an emergency.',
+  'noContactsDescription':
+      'Add trusted friends or family members who will receive instant alerts during an emergency.',
   'noContactsTitle': 'No Emergency Contacts Yet',
   'noEmergencyContactsYet': 'No Emergency Contacts Yet',
   'noFixYet': 'No fix yet',
@@ -368,11 +406,15 @@ const Map<String, String> translationsEn = {
   'noPlacesFound': 'No emergency services found in this radius.',
   'noReportsYet': 'No Reports Yet',
   'notifications': 'Notifications',
-  'notificationsDesc': 'Customize push notifications, SMS alerts, and sound preferences.',
-  'notificationsSettingsSubtitle': 'Customize push notifications, SMS alerts, and sound preferences.',
+  'notificationsDesc':
+      'Customize push notifications, SMS alerts, and sound preferences.',
+  'notificationsSettingsSubtitle':
+      'Customize push notifications, SMS alerts, and sound preferences.',
   'notificationsSettingsTitle': 'Notifications',
-  'offlineAvailableNotice': 'All languages are available 100% offline. Emergency alerts and SOS SMS will use your selected language.',
-  'offlineLanguageNotice': 'All languages are available 100% offline. Emergency alerts and SOS SMS will use your selected language.',
+  'offlineAvailableNotice':
+      'All languages are available 100% offline. Emergency alerts and SOS SMS will use your selected language.',
+  'offlineLanguageNotice':
+      'All languages are available 100% offline. Emergency alerts and SOS SMS will use your selected language.',
   'ok': 'OK',
   'open247': '24/7 Open',
   'openDecoyDisguise': 'Open Decoy Disguise Screen (Hide App)',
@@ -389,9 +431,11 @@ const Map<String, String> translationsEn = {
   'passwordsDoNotMatch': 'Passwords do not match.',
   'permissionRequired': 'Permission Required',
   'personalInfo': 'Personal Info',
-  'personalInfoDesc': 'Manage your name, phone number, and emergency contacts profile.',
+  'personalInfoDesc':
+      'Manage your name, phone number, and emergency contacts profile.',
   'personalInfoSub': 'Manage name, phone, and emergency account details',
-  'personalInfoSubtitle': 'Manage your name, phone number, and emergency contacts profile.',
+  'personalInfoSubtitle':
+      'Manage your name, phone number, and emergency contacts profile.',
   'personalInfoTitle': 'Personal Info',
   'pharmaciesTab': 'Pharmacies',
   'pharmacy': 'Pharmacies',
@@ -427,27 +471,32 @@ const Map<String, String> translationsEn = {
   'publishReportBtn': 'Publish Report',
   'quickActions': 'QUICK SAFETY ACTIONS',
   'quickEscape': 'Quick Escape Hub',
-  'quickEscapeSubtitle': 'Rapid discreet tools to safely disengage or call for help',
+  'quickEscapeSubtitle':
+      'Rapid discreet tools to safely disengage or call for help',
   'quickNotesTitle': 'Quick Notes',
   'quickPresetsLabel': 'Quick presets:',
   'quickSosEscalate': 'Emergency SOS',
-  'quickSosEscalatePrompt': 'Activate Emergency SOS immediately and alert contacts?',
+  'quickSosEscalatePrompt':
+      'Activate Emergency SOS immediately and alert contacts?',
   'railway139': '139 Railway Security',
   'railway139Sub': 'Assistance inside trains and stations',
   'railwaySecuritySub': 'Emergency assistance inside trains & station premises',
   'railwaySecurityTitle': 'Railway Security Helpline (RPF)',
   'rapidAssistanceCards': 'Rapid Assistance Cards',
   'realEmergencyOnly': 'REAL EMERGENCY ONLY',
-  'realSosAlertTriggeredNotif': '🚨 Real SOS Alert Triggered! Contacts notified.',
+  'realSosAlertTriggeredNotif':
+      '🚨 Real SOS Alert Triggered! Contacts notified.',
   'realSosBadge': 'REAL SOS',
-  'realSosWarningText': 'If you are in actual danger, use Real SOS. This dispatches SMS alerts with your real-time GPS location to your saved guardians.',
+  'realSosWarningText':
+      'If you are in actual danger, use Real SOS. This dispatches SMS alerts with your real-time GPS location to your saved guardians.',
   'reasonDangerous': 'Dangerous or Incitement',
   'reasonDoxxing': 'Doxxing / Personal Phone Numbers',
   'reasonHarassment': 'Harassment or Abusive',
   'reasonInaccurate': 'Inaccurate or False Info',
   'reasonSpam': 'Spam or Advertising',
   'refreshTooltip': 'Refresh',
-  'registrationFailedDefault': 'Registration failed. Please check your details.',
+  'registrationFailedDefault':
+      'Registration failed. Please check your details.',
   'relationship': 'Relationship (optional)',
   'relationshipHint': 'e.g. Sister, Mother, Friend',
   'relationshipOptional': 'Relationship (Optional)',
@@ -456,29 +505,35 @@ const Map<String, String> translationsEn = {
   'reportInappropriate': 'Report Content',
   'reportInappropriateAction': 'Report Inappropriate',
   'reportInappropriateContent': 'Report Inappropriate Content',
-  'reportInappropriateDialogDesc': 'Help keep Nirbhay reliable and safe. Select the primary reason for reporting this post:',
+  'reportInappropriateDialogDesc':
+      'Help keep Nirbhay reliable and safe. Select the primary reason for reporting this post:',
   'reportInappropriateDialogTitle': 'Report Inappropriate Content',
   'reportReceivedNotice': 'Report received.',
   'reportSafetyConcern': 'Report a Safety Concern',
-  'reportSafetyConcernSub': 'Alert people nearby about harassment, hazards, or unsafe spots.',
+  'reportSafetyConcernSub':
+      'Alert people nearby about harassment, hazards, or unsafe spots.',
   'reportSubmitted': 'Report submitted for moderation review.',
   'reportTitleLabel': 'Report Title',
   'reportUpdatedSuccess': 'Report updated successfully.',
-  'resolveSosDesc': 'This will notify your emergency contacts that you are safe now and stop live tracking.',
+  'resolveSosDesc':
+      'This will notify your emergency contacts that you are safe now and stop live tracking.',
   'resolveSosPrompt': 'Resolve Emergency SOS?',
   'resolvingProgress': 'Resolving...',
   'retry': 'Retry',
   'returnToNirbhayTooltip': 'Return to Nirbhay',
   'ringPhoneImmediately': 'Ring Phone Immediately',
   'ringtoneAndAudio': '3. Ringtone & Audio',
-  'ringtoneChannelExplanation': 'Audible bundled telephone ringtone plays on the media/ringer channel when incoming call triggers.',
+  'ringtoneChannelExplanation':
+      'Audible bundled telephone ringtone plays on the media/ringer channel when incoming call triggers.',
   'routeDeviationAlarm': 'Route Deviation Alarm',
   'runningTimerStatus': 'Timer Active • Guardians on Standby',
   'safeZoneType': 'Safe Zone',
   'safetyAlertPublishedSuccess': 'Safety alert published to community.',
   'safetyScore': 'Safety Score',
-  'safetyScoreDesc': 'Your Safety Score is dynamically calculated based on active contacts and alert readiness.',
-  'safetyScoreExplanation': 'Your Safety Score is dynamically calculated based on active contacts and alert readiness.',
+  'safetyScoreDesc':
+      'Your Safety Score is dynamically calculated based on active contacts and alert readiness.',
+  'safetyScoreExplanation':
+      'Your Safety Score is dynamically calculated based on active contacts and alert readiness.',
   'safetyScoreLabel': 'Safety Score: ',
   'safetySettings': 'Safety Settings',
   'safetySettingsDesc': 'Shake detection, timers, and alert preferences.',
@@ -490,11 +545,14 @@ const Map<String, String> translationsEn = {
   'safetyTimerExpiringSoonBanner': 'SAFETY TIMER EXPIRING SOON',
   'safetyTimerHeading': 'Safety Timer',
   'safetyTimerSub': 'Set alert countdown',
-  'safetyTimerSubtitle': 'Auto-alerts your contacts if you do not check in before time expires',
-  'safetyTimerWatchdog': 'Cloud watchdog counts down (5-60 min) and alerts guardians automatically if you don\\\\\\\'t check in.',
+  'safetyTimerSubtitle':
+      'Auto-alerts your contacts if you do not check in before time expires',
+  'safetyTimerWatchdog':
+      'Cloud watchdog counts down (5-60 min) and alerts guardians automatically if you don\\\\\\\'t check in.',
   'safetyTips': 'Safety Tips',
   'safetyTipsHeading': 'Safety Tips & Best Practices',
-  'safetyTipsHeroDesc': 'Practical, expert-recommended safety protocols for daily commutes, night travel, and public transit.',
+  'safetyTipsHeroDesc':
+      'Practical, expert-recommended safety protocols for daily commutes, night travel, and public transit.',
   'safetyTipsSub': 'Precautions & guides',
   'satelliteDispatch': 'Satellite Dispatch',
   'save': 'Save',
@@ -503,7 +561,8 @@ const Map<String, String> translationsEn = {
   'scheduleFakeCall': 'Schedule Fake Call',
   'scheduledFakeCallCancelled': 'Scheduled fake call cancelled.',
   'search': 'Search',
-  'searchHelplineHint': 'Search state, service, or keyword (e.g. 1091, Cyber, Legal)...',
+  'searchHelplineHint':
+      'Search state, service, or keyword (e.g. 1091, Cyber, Legal)...',
   'sec10': '10 sec',
   'sec30': '30 sec',
   'sec60': '60 sec',
@@ -512,7 +571,8 @@ const Map<String, String> translationsEn = {
   'selectDuration': 'SELECT DURATION',
   'selectDurationBelow': 'Select duration below',
   'selectLanguage': 'Select Language',
-  'sessionExpiredDialogBody': 'Your login session has expired. Please sign in again to continue managing your Safety Timer.',
+  'sessionExpiredDialogBody':
+      'Your login session has expired. Please sign in again to continue managing your Safety Timer.',
   'sessionExpiredDialogTitle': 'Session Expired',
   'sessionExpiredSubtitle': 'Session expired. Please log in again.',
   'setCustomDurationPrompt': 'Set Custom Duration',
@@ -521,7 +581,8 @@ const Map<String, String> translationsEn = {
   'shakeBackgroundDesc': 'Detect shakes in background & lock screen',
   'shakeBackgroundLock': 'Detect shakes in background & lock screen',
   'shakeCancelled': 'SOS activation cancelled. You are safe.',
-  'shakeCountdownWarning': 'Emergency SOS will automatically activate if not cancelled.',
+  'shakeCountdownWarning':
+      'Emergency SOS will automatically activate if not cancelled.',
   'shakeDetected': 'SHAKE DETECTED',
   'shakePhoneDetected': 'SHAKE DETECTED',
   'shakeSensitivity': 'Shake Sensitivity',
@@ -529,7 +590,8 @@ const Map<String, String> translationsEn = {
   'shakeSosBgDisabled': 'Shake-to-SOS disabled',
   'shakeSosBgEnabled': 'Shake-to-SOS background detection enabled',
   'shakeSosCancelledNoAlerts': 'Shake SOS cancelled. No alerts were sent.',
-  'shakeSosDescription': 'Shake your phone rapidly 3 times to trigger immediate emergency alert.',
+  'shakeSosDescription':
+      'Shake your phone rapidly 3 times to trigger immediate emergency alert.',
   'shakeSosDetectionTitle': 'Shake-to-SOS Detection',
   'shakeToTriggerSos': 'Shake to Trigger SOS',
   'shakeTriggerDisabled': 'Shake-to-SOS trigger disabled',
@@ -539,7 +601,8 @@ const Map<String, String> translationsEn = {
   'shareLiveLinkGuardians': 'Share Live Tracking Link with Guardians',
   'shareLiveLocation': 'Share Live Location',
   'shareLiveTrackingLinkGuardians': 'Share Live Tracking Link with Guardians',
-  'shareModalSubtitle': 'Anyone with this link can view your live route and safety status in real time.',
+  'shareModalSubtitle':
+      'Anyone with this link can view your live route and safety status in real time.',
   'shareModalTitle': 'Share Live Journey Tracking',
   'shareSms': 'SMS',
   'shareWhatsApp': 'WhatsApp',
@@ -549,33 +612,43 @@ const Map<String, String> translationsEn = {
   'signIn': 'Sign In',
   'signInFailedDefault': 'Sign in failed. Please check your credentials.',
   'signInTitle': 'Sign In to Nirbhay',
-  'signInWelcomeSubtitle': 'Sign in to continue your journey towards total security and peace of mind.',
+  'signInWelcomeSubtitle':
+      'Sign in to continue your journey towards total security and peace of mind.',
   'signUp': 'Sign Up',
   'signUpTitle': 'Create Your Nirbhay Account',
-  'signUpWelcomeSubtitle': 'Create an account to start your journey towards total security and peace of mind.',
+  'signUpWelcomeSubtitle':
+      'Create an account to start your journey towards total security and peace of mind.',
   'simulateFakeCall': 'Simulate Fake Call',
-  'simulateFakeCallSub': 'Ring your phone immediately or in 10s with a realistic caller screen to excuse yourself.',
+  'simulateFakeCallSub':
+      'Ring your phone immediately or in 10s with a realistic caller screen to excuse yourself.',
   'simulatedCallNirbhayBadge': 'SIMULATED CALL • NIRBHAY',
-  'smsAlertPrefix': 'EMERGENCY ALERT: Nirbhay SOS activated at',
-  'smsAlertSuffix': 'Please check immediately.',
+  'smsAlertPrefix':
+      'Hey, I need your help. I\'ve triggered an SOS alert through NIRBHAY.',
+  'smsAlertSuffix': 'Please check on me as soon as you can.',
   'smsJourneyEndedPrefix': 'JOURNEY UPDATE:',
   'smsJourneyStartedPrefix': 'JOURNEY ALERT:',
   'smsLastKnownLocationPrefix': 'LAST KNOWN LOCATION',
   'smsLiveTrackingPrefix': 'Live Tracking:',
   'smsLocationPrefix': 'Location:',
-  'smsResolvedBody': 'STATUS UPDATE: Nirbhay SOS emergency alert has been RESOLVED. User is SAFE now. No further action is required.',
-  'smsTimerExpiredBody': 'EMERGENCY ALERT: Nirbhay Safety Timer expired without check-in at',
+  'smsResolvedBody':
+      'Hey! Just letting you know that I\'m safe now. The SOS alert I sent earlier has been resolved.\n\nThank you for being there for me. I really appreciate you checking in. ❤️\n\nTake care!',
+  'smsTimerExpiredBody':
+      'EMERGENCY ALERT: Nirbhay Safety Timer expired without check-in at',
   'sosActivatingIn': 'Emergency SOS activating in',
-  'sosAlertDispatched': 'Emergency alert dispatched to contacts and safety network.',
+  'sosAlertDispatched':
+      'Emergency alert dispatched to contacts and safety network.',
   'sosDispatchedAt': 'Alert triggered at',
-  'sosDispatchedLiveLocNotif': '🚨 SOS Alert Dispatched! Contacts notified with live location.',
+  'sosDispatchedLiveLocNotif':
+      '🚨 SOS Alert Dispatched! Contacts notified with live location.',
   'sosEmergencyActivated': 'EMERGENCY SOS ACTIVATED',
   'sosEmergencyActivatedTitle': 'SOS Emergency Activated',
-  'sosEmergencyRecordedNetwork': 'Your emergency alert has been recorded on the Nirbhay safety network.',
+  'sosEmergencyRecordedNetwork':
+      'Your emergency alert has been recorded on the Nirbhay safety network.',
   'sosHolding': 'KEEP HOLDING...',
   'sosIncidentCancelled': 'SOS incident CANCELLED.',
   'sosLocationPending': 'Location: Pending/Unavailable',
-  'sosResolvedSafe': 'SOS resolved. "User is safe" SMS sent to emergency contacts.',
+  'sosResolvedSafe':
+      'SOS resolved. "User is safe" SMS sent to emergency contacts.',
   'soundAndVibration': 'Sound & Vibration',
   'spamAdvertising': 'Spam or Advertising',
   'speaker': 'Speaker',
@@ -593,7 +666,8 @@ const Map<String, String> translationsEn = {
   'submitReportButton': 'Submit Report',
   'success': 'Success',
   'tapForSos': 'TAP FOR SOS',
-  'tapLockToReturn': 'Tap the lock icon in the top right to return to safety suite.',
+  'tapLockToReturn':
+      'Tap the lock icon in the top right to return to safety suite.',
   'teleManasSub': '24/7 Comprehensive Mental Health & Trauma Relief',
   'teleManasTitle': 'Tele-MANAS Crisis Counseling',
   'telemetryHeader': 'REAL-TIME TELEMETRY',
@@ -612,20 +686,31 @@ const Map<String, String> translationsEn = {
   'tipCatDigitalCyber': 'Digital & Cyber Protection',
   'tipCatNightTravel': 'Night Travel & Cab Safety',
   'tipCatPublicTransit': 'Public Transport & Metro Safety',
-  'tipDigitalCyber1': 'Never share real-time location on public social media until after leaving a location.',
-  'tipDigitalCyber2': 'Report cyber-harassment, morphing, or stalking immediately to 1930 Cyber Cell.',
-  'tipDigitalCyber3': 'Use two-factor authentication on all social media and messaging apps.',
+  'tipDigitalCyber1':
+      'Never share real-time location on public social media until after leaving a location.',
+  'tipDigitalCyber2':
+      'Report cyber-harassment, morphing, or stalking immediately to 1930 Cyber Cell.',
+  'tipDigitalCyber3':
+      'Use two-factor authentication on all social media and messaging apps.',
   'tipDigitalSafety': 'Digital & Cyber Protection',
   'tipNightTravel': 'Night Travel & Cab Safety',
-  'tipNightTravel1': 'Always check vehicle registration plate & driver photo matches ride app details before stepping in.',
-  'tipNightTravel2': 'Enable Nirbhay Live Tracking to auto-share your real-time GPS location with your guardians.',
-  'tipNightTravel3': 'Sit directly behind the driver to remain out of immediate arm reach in taxis.',
-  'tipNightTravel4': 'Keep your phone battery above 30% and volume turned up during late-night transit.',
+  'tipNightTravel1':
+      'Always check vehicle registration plate & driver photo matches ride app details before stepping in.',
+  'tipNightTravel2':
+      'Enable Nirbhay Live Tracking to auto-share your real-time GPS location with your guardians.',
+  'tipNightTravel3':
+      'Sit directly behind the driver to remain out of immediate arm reach in taxis.',
+  'tipNightTravel4':
+      'Keep your phone battery above 30% and volume turned up during late-night transit.',
   'tipPublicTransit': 'Public Transport & Metro Safety',
-  'tipPublicTransit1': 'Locate CISF/Security kiosks and emergency call buttons on Metro platforms.',
-  'tipPublicTransit2': 'Stay in well-lit areas near group commuters or designated women coaches.',
-  'tipPublicTransit3': 'If followed, head towards station station-master desks or active shops immediately.',
-  'titleDescRequired': 'Title (3+ chars) and description (10+ chars) are required.',
+  'tipPublicTransit1':
+      'Locate CISF/Security kiosks and emergency call buttons on Metro platforms.',
+  'tipPublicTransit2':
+      'Stay in well-lit areas near group commuters or designated women coaches.',
+  'tipPublicTransit3':
+      'If followed, head towards station station-master desks or active shops immediately.',
+  'titleDescRequired':
+      'Title (3+ chars) and description (10+ chars) are required.',
   'titleFieldHint': 'e.g., Streetlight out on 5th Avenue',
   'titleFieldLabel': 'Title',
   'titleMin3Chars': 'Please enter a descriptive title (at least 3 characters).',
@@ -635,11 +720,13 @@ const Map<String, String> translationsEn = {
   'triggerRealSosBtn': 'Trigger Real SOS',
   'unableToAcquireGps': 'Unable to acquire GPS location.',
   'unableToLoadContacts': 'Unable to Load Contacts',
-  'unifiedCrisisDesc': 'Unified crisis response uniting Police, Fire, Ambulance, and coastal patrol with live GPS triangulation.',
+  'unifiedCrisisDesc':
+      'Unified crisis response uniting Police, Fire, Ambulance, and coastal patrol with live GPS triangulation.',
   'updateContact': 'Update Contact',
   'updatedJustNow': 'Updated just now',
   'upvote': 'Upvote',
-  'validMinutesRangeError': 'Please enter a valid duration between 1 and 1440 minutes.',
+  'validMinutesRangeError':
+      'Please enter a valid duration between 1 and 1440 minutes.',
   'verified247Desk': 'Verified 24/7 by Nirbhay Emergency Desk',
   'version': 'Nirbhay Version 2.0.0',
   'versionInfo': 'Nirbhay SafeGuard Suite • Version 2.4.1',
@@ -647,24 +734,30 @@ const Map<String, String> translationsEn = {
   'viewDetails': 'View Details',
   'volumeButtonSosDesc': 'Double-press volume down dials 112 (National SOS)',
   'volumeButtonSosRapidDial': 'Volume Button SOS Rapid Dial',
-  'volumeButtonTriggerEnabled': 'Volume button trigger enabled for 112 Emergency Dial',
+  'volumeButtonTriggerEnabled':
+      'Volume button trigger enabled for 112 Emergency Dial',
   'welcomeBack': 'Welcome Back',
   'whatsAppSos': 'WhatsApp SOS',
   'women1091': '1091 Women Helpline',
   'women1091Sub': 'Dedicated women crisis & safety response',
-  'womenHelplineDesc': 'Trained female police operators ready for street harassment, stalking, and domestic emergencies.',
+  'womenHelplineDesc':
+      'Trained female police operators ready for street harassment, stalking, and domestic emergencies.',
   'womenHelplineSub': 'Women in Distress & Quick PCR van dispatch',
   'womenHelplineTitle': 'Women Helpline',
-  'accountCreatedSuccessfullyWelcome': 'Account created successfully! Welcome to Nirbhay, {name}.',
-  'signedInSuccessfullyWelcome': 'Signed in successfully! Welcome back, {name}.',
+  'accountCreatedSuccessfullyWelcome':
+      'Account created successfully! Welcome to Nirbhay, {name}.',
+  'signedInSuccessfullyWelcome':
+      'Signed in successfully! Welcome back, {name}.',
   'emailAddressPlaceholder': 'name@example.com',
   'phoneNumberPlaceholder': '+91 00000-00000',
   'andWord': ' and ',
   'termsOfServiceShort': 'Terms',
   'privacyPolicyShort': 'Privacy Policy',
   'themeSwitchedMode': 'Theme switched to {theme} mode',
-  'groceryListItems': '• Milk, Eggs, Bread\n• Green tea\n• Apples & Bananas\n• Almonds',
-  'meetingAgendaItems': '• Review project timeline\n• Q4 design budget review\n• Client presentation at 4 PM',
+  'groceryListItems':
+      '• Milk, Eggs, Bread\n• Green tea\n• Apples & Bananas\n• Almonds',
+  'meetingAgendaItems':
+      '• Review project timeline\n• Q4 design budget review\n• Client presentation at 4 PM',
   'callerMom': 'Mom',
   'callerDad': 'Dad',
   'callerPolice': 'Police',
@@ -682,10 +775,12 @@ const Map<String, String> translationsEn = {
   'cached': 'Cached',
   'placesFoundCount': '{count} found',
   'immediateDangerCall112': 'Immediate Danger? Call 112',
-  'allIndiaHelplinePoliceMedical': 'All-India Emergency Helpline for Police & Medical assistance',
+  'allIndiaHelplinePoliceMedical':
+      'All-India Emergency Helpline for Police & Medical assistance',
   'findingNearbyCategory': 'Finding nearby {category}...',
   'noCategoryFoundNearby': 'No {category} Found Nearby',
-  'noRecordsFoundWithinRadius': 'No records found within {km} km of your location on OpenStreetMap.',
+  'noRecordsFoundWithinRadius':
+      'No records found within {km} km of your location on OpenStreetMap.',
   'centeredOnLivePosition': 'Centered on live position.',
   'acquiringGpsFix': 'Acquiring current GPS location...',
   'googleMaps': 'Google Maps',
@@ -700,15 +795,19 @@ const Map<String, String> translationsEn = {
   'couldNotLaunchWhatsApp': 'Could not launch WhatsApp.',
   'couldNotLaunchSms': 'Could not launch SMS.',
   'open': 'Open',
-  'resolveJourneyDesc': 'This will inform your emergency contacts that you are safe now and stop live location tracking.',
+  'resolveJourneyDesc':
+      'This will inform your emergency contacts that you are safe now and stop live location tracking.',
   'activatingSosAlert': 'Activating SOS Emergency Alert...',
-  'sosDispatchedNetworkMessage': 'Emergency alert #{id} has been activated on the network and dispatched to emergency contacts.',
-  'activeSosAlreadyInProgress': 'An active SOS emergency incident is already in progress.',
+  'sosDispatchedNetworkMessage':
+      'Emergency alert #{id} has been activated on the network and dispatched to emergency contacts.',
+  'activeSosAlreadyInProgress':
+      'An active SOS emergency incident is already in progress.',
   'couldNotObtainLocationErr': 'Could not obtain location: {err}',
   'reportedByAuthor': 'Reported by {author}',
   'upvotesCountSuffix': '{count} upvotes',
   'category': 'Category',
-  'accidentalShakeCancelHint': 'Accidental shake? Tap Cancel above or from the notification bar to abort.',
+  'accidentalShakeCancelHint':
+      'Accidental shake? Tap Cancel above or from the notification bar to abort.',
   'imSafeCheckIn': 'I\'m Safe (Check In)',
   'sensitivityLow': 'Low',
   'sensitivityDefault': 'Default',
@@ -730,37 +829,48 @@ const Map<String, String> translationsEn = {
   'delayNow': 'Now',
   'delay60s': '60 sec',
   'delay5min': '5 min',
-  'osmCooldownNotice': 'The public OpenStreetMap service is cooling down. Please retry in 30 seconds.',
-  'allIndiaEmergencyHelplineShort': 'All-India Emergency Helpline: Police • Medical • Fire',
+  'osmCooldownNotice':
+      'The public OpenStreetMap service is cooling down. Please retry in 30 seconds.',
+  'allIndiaEmergencyHelplineShort':
+      'All-India Emergency Helpline: Police • Medical • Fire',
   'publicRateLimitReached': 'Public Rate Limit Reached',
   'unableToLoadServices': 'Unable to Load Services',
-  'networkErrorVerifyConnection': 'Network error. Please verify your internet connection.',
+  'networkErrorVerifyConnection':
+      'Network error. Please verify your internet connection.',
   'retryNow': 'Retry Now',
   'tryAgain': 'Try Again',
   'refreshUpper': 'REFRESH',
   'imSafeUpper': 'I\'M SAFE',
   'unitMin': 'MIN',
   'unitHour': 'HOUR',
-  'enterTimerDurationHint': 'Enter timer duration in minutes (1 to 1440 min / 24 hrs):',
+  'enterTimerDurationHint':
+      'Enter timer duration in minutes (1 to 1440 min / 24 hrs):',
   'customDurationSetToMinutes': 'Custom duration set to {val} minutes.',
-  'lessThanOneMinRemains': 'Less than 1 minute remains! If you do not check in, the server will dispatch an emergency alert to your saved contacts.',
+  'lessThanOneMinRemains':
+      'Less than 1 minute remains! If you do not check in, the server will dispatch an emergency alert to your saved contacts.',
   'liveTrackingLinkCopied': 'Live tracking link copied to clipboard!',
   'noDestinationSet': 'No destination set',
   'liveStreamActive': 'Live stream active',
   'locationStale': 'Location Stale',
-  'noActiveJourneyOrEmergency': 'No active journey or emergency. Tap SOS if in danger.',
+  'noActiveJourneyOrEmergency':
+      'No active journey or emergency. Tap SOS if in danger.',
   'locating': 'Locating',
   'standby': 'Standby',
   'noPerm': 'No Perm',
-  'enterTitleAtLeast3Chars': 'Please enter a descriptive title (at least 3 characters).',
-  'describeConcernAtLeast10Chars': 'Please describe the concern (at least 10 characters).',
+  'enterTitleAtLeast3Chars':
+      'Please enter a descriptive title (at least 3 characters).',
+  'describeConcernAtLeast10Chars':
+      'Please describe the concern (at least 10 characters).',
   'locationDetailsOptional': 'Location Details (Optional)',
   'locationDetailsPlaceholder': 'e.g., Near Rajiv Chowk Gate 4',
   'titlePlaceholder': 'e.g., Streetlight out on 5th Avenue',
-  'descriptionPlaceholder': 'Provide helpful, objective details to help people navigate safely...',
+  'descriptionPlaceholder':
+      'Provide helpful, objective details to help people navigate safely...',
   'attachGpsCoordinates': 'Attach Coarse GPS Coordinates',
-  'attachGpsCoordinatesDesc': 'Allows nearby users to view distance. Coarsened to ~110m to protect privacy.',
-  'titleAndDescRequired': 'Title (3+ chars) and description (10+ chars) are required.',
+  'attachGpsCoordinatesDesc':
+      'Allows nearby users to view distance. Coarsened to ~110m to protect privacy.',
+  'titleAndDescRequired':
+      'Title (3+ chars) and description (10+ chars) are required.',
   'shakeCountdownMessage': 'Emergency SOS alert will send in:',
   'title': 'Title',
   'description': 'Description',
@@ -781,22 +891,26 @@ const Map<String, String> translationsEn = {
   'noGps': 'No GPS',
   'openAppSettings': 'Open App Settings',
   'enableAndRetry': 'Enable & Retry',
-  'locationRequiredNearbyServices': 'Location access is required to discover nearby emergency services.',
+  'locationRequiredNearbyServices':
+      'Location access is required to discover nearby emergency services.',
   'locationPermissionNeededTitle': 'Location Permission Needed',
   'deviceGpsTurnedOffTitle': 'Device GPS is Turned Off',
   'myLocation': 'My Location',
   'showAllPlaces': 'Show All Places',
   'refreshLocationAndPlaces': 'Refresh Location & Places',
   'deleteSafetyReportPrompt': 'Delete Safety Report?',
-  'deleteSafetyReportConfirm': 'Are you sure you want to remove this report from the community feed?',
+  'deleteSafetyReportConfirm':
+      'Are you sure you want to remove this report from the community feed?',
   'deleteReport': 'Delete Report',
   'postSafetyReport': 'Post Safety Report',
   'shareLiveJourneyTracking': 'Share Live Journey Tracking',
   'realTimeTelemetry': 'REAL-TIME TELEMETRY',
   'awaitingSatelliteLock': 'Awaiting Satellite Lock',
   'ensureGpsClearSky': 'Ensure device GPS is turned on with clear sky view',
-  'liveJourneySharingSms': 'I am traveling and sharing my live journey with you for safety via Nirbhay:\n{url}',
-  'sosResolvedSafeSms': 'SOS resolved. "User is safe" SMS sent to emergency contacts.',
+  'liveJourneySharingSms':
+      'I am traveling and sharing my live journey with you for safety via Nirbhay:\n{url}',
+  'sosResolvedSafeSms':
+      'SOS resolved. "User is safe" SMS sent to emergency contacts.',
   'endJourneyTitle': 'End Live Journey?',
   'endJourneyAction': 'End Journey',
   'imSafeNow': 'I am Safe Now',
@@ -814,7 +928,8 @@ const Map<String, String> translationsEn = {
   'hotspotVerified': 'Community Verified',
   'hotspotCommunityReported': 'Community Reported',
   'hotspotDisputed': 'Disputed / Unconfirmed',
-  'hotspotDisclaimer': 'Safety information is based on community reports. Reports may be incomplete or outdated and do not establish that an area is definitely unsafe. Please use your judgment.',
+  'hotspotDisclaimer':
+      'Safety information is based on community reports. Reports may be incomplete or outdated and do not establish that an area is definitely unsafe. Please use your judgment.',
   'hotspotReportsCount': '{count} Safety Reports',
   'hotspotAuthorsCount': '{count} Independent Members',
   'hotspotLatestReport': 'Latest: {time}',
@@ -827,11 +942,14 @@ const Map<String, String> translationsEn = {
   'filterSafetyReports': 'Filter Reports',
   'allSafetyCategories': 'All Categories',
   'proactiveRouteAlertTitle': 'Safety Alert Ahead',
-  'proactiveRouteAlertApproaching': 'Approaching area with community safety reports (~{dist}m)',
-  'proactiveRouteAlertInside': 'You are inside an area with community safety reports',
+  'proactiveRouteAlertApproaching':
+      'Approaching area with community safety reports (~{dist}m)',
+  'proactiveRouteAlertInside':
+      'You are inside an area with community safety reports',
   'safetyAlertSettings': 'Route Safety Alerts',
   'enableRouteAlerts': 'Proactive Safety Alerts',
-  'enableRouteAlertsDesc': 'Warn when approaching locations with community safety reports',
+  'enableRouteAlertsDesc':
+      'Warn when approaching locations with community safety reports',
   'alertWarningDistance': 'Warning Distance',
   'alertVibrate': 'Vibration',
   'alertSound': 'Sound',

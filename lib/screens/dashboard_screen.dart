@@ -9,6 +9,9 @@ import '../services/sos_service.dart';
 import '../services/location_update_service.dart';
 import '../services/nearby_service.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart' hide Path;
+import '../services/api_config.dart';
 import 'map_screen.dart';
 import 'contacts_screen.dart';
 import 'profile_screen.dart';
@@ -55,6 +58,8 @@ class _DashboardScreenState extends State<DashboardScreen>
   String _locationLabel = 'acquiring';
   bool _isLoadingLocation = false;
   LocationResultType? _locationErrorType;
+  Position? _currentPosition;
+  final MapController _mapController = MapController();
 
   @override
   void initState() {
@@ -84,7 +89,8 @@ class _DashboardScreenState extends State<DashboardScreen>
     final locResult = await NearbyService().getCurrentLocation();
     if (!mounted) return;
 
-    if (locResult.type != LocationResultType.success || locResult.position == null) {
+    if (locResult.type != LocationResultType.success ||
+        locResult.position == null) {
       setState(() {
         _isLoadingLocation = false;
         _locationErrorType = locResult.type;
@@ -101,18 +107,26 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
 
     final pos = locResult.position!;
-    final rev = await NearbyService().reverseGeocode(lat: pos.latitude, lng: pos.longitude);
+    final rev = await NearbyService().reverseGeocode(
+      lat: pos.latitude,
+      lng: pos.longitude,
+    );
 
     if (!mounted) return;
     final prefix = locResult.isLastKnown ? '(Last known) ' : '';
-    final locText = rev['formattedLocation']?.toString() ??
+    final locText =
+        rev['formattedLocation']?.toString() ??
         'GPS: ${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
 
     setState(() {
+      _currentPosition = pos;
       _isLoadingLocation = false;
       _locationErrorType = null;
       _locationLabel = '$prefix$locText';
     });
+    try {
+      _mapController.move(LatLng(pos.latitude, pos.longitude), 14.5);
+    } catch (_) {}
   }
 
   Future<void> _onLocationTapped() async {
@@ -204,7 +218,9 @@ class _DashboardScreenState extends State<DashboardScreen>
       if (!mounted) return;
       if (event.type == ShakeSosEventType.countdownStarted) {
         if (!_isCountdownDialogShowing) {
-          _showShakeCountdownModal(event.remainingSeconds > 0 ? event.remainingSeconds : 15);
+          _showShakeCountdownModal(
+            event.remainingSeconds > 0 ? event.remainingSeconds : 15,
+          );
         }
       } else if (event.type == ShakeSosEventType.countdownExpired) {
         Future.delayed(const Duration(milliseconds: 1500), () {
@@ -256,10 +272,14 @@ class _DashboardScreenState extends State<DashboardScreen>
         SnackBar(
           content: Text(
             success
-                ? (value ? AppLocalizations.of(context).shakeSosBgEnabled : AppLocalizations.of(context).shakeSosBgDisabled)
+                ? (value
+                      ? AppLocalizations.of(context).shakeSosBgEnabled
+                      : AppLocalizations.of(context).shakeSosBgDisabled)
                 : AppLocalizations.of(context).failedToUpdateShakeService,
           ),
-          backgroundColor: success ? const Color(0xFF2A1020) : const Color(0xFFD32F2F),
+          backgroundColor: success
+              ? const Color(0xFF2A1020)
+              : const Color(0xFFD32F2F),
         ),
       );
     }
@@ -272,7 +292,9 @@ class _DashboardScreenState extends State<DashboardScreen>
         color: _cardBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: _isShakeEnabled ? const Color(0xFF8E4B72).withOpacity(0.4) : const Color(0xFFE0D8DC),
+          color: _isShakeEnabled
+              ? const Color(0xFF8E4B72).withOpacity(0.4)
+              : const Color(0xFFE0D8DC),
         ),
         boxShadow: [
           BoxShadow(
@@ -287,7 +309,9 @@ class _DashboardScreenState extends State<DashboardScreen>
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: _isShakeEnabled ? const Color(0xFF8E4B72).withOpacity(0.12) : const Color(0xFFF0EBEF),
+              color: _isShakeEnabled
+                  ? const Color(0xFF8E4B72).withOpacity(0.12)
+                  : const Color(0xFFF0EBEF),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
@@ -303,24 +327,33 @@ class _DashboardScreenState extends State<DashboardScreen>
               children: [
                 Row(
                   children: [
-                    Text(
-                      AppLocalizations.of(context).shakeToTriggerSos,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: _textPrimary,
+                    Flexible(
+                      child: Text(
+                        AppLocalizations.of(context).shakeToTriggerSos,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: _textPrimary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: 6),
                     if (_isShakeEnabled)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFF7BC67A).withOpacity(0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          AppLocalizations.of(context).translate('active').toUpperCase(),
+                          AppLocalizations.of(
+                            context,
+                          ).translate('active').toUpperCase(),
                           style: const TextStyle(
                             fontSize: 9,
                             fontWeight: FontWeight.w700,
@@ -342,7 +375,10 @@ class _DashboardScreenState extends State<DashboardScreen>
               ? const SizedBox(
                   width: 24,
                   height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF8E4B72)),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Color(0xFF8E4B72),
+                  ),
                 )
               : Switch(
                   value: _isShakeEnabled,
@@ -354,39 +390,35 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-
-  // ── colour tokens ────────────────────────────────────────────────
-  static const Color _bg = Color(0xFFF7F3F5);
-  static const Color _cardBg = Colors.white;
-  static const Color _sosDark = Color(0xFF2A1020);
-  static const Color _textPrimary = Color(0xFF1B1B1C);
-  static const Color _textSecondary = Color(0xFF6B6570);
-  static const Color _navActiveBg = Color(0xFF2A1020);
-  static const Color _mapSafe = Color(0xFF7BC67A);
+  // ── colour tokens (dynamically reactive to light / dark theme) ────
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  Color get _bg => _isDark ? const Color(0xFF130912) : const Color(0xFFF7F3F5);
+  Color get _cardBg => _isDark ? const Color(0xFF221320) : Colors.white;
+  Color get _sosDark => const Color(0xFF2A1020);
+  Color get _textPrimary =>
+      _isDark ? const Color(0xFFF5EBF2) : const Color(0xFF1B1B1C);
+  Color get _textSecondary =>
+      _isDark ? const Color(0xFFB0A2AA) : const Color(0xFF6B6570);
+  Color get _navActiveBg =>
+      _isDark ? const Color(0xFF381B2F) : const Color(0xFF2A1020);
+  Color get _mapSafe => const Color(0xFF7BC67A);
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: _bg,
-        fontFamily: 'Roboto',
-      ),
-      child: Scaffold(
-        backgroundColor: _bg,
-        body: SafeArea(
-          child: Column(
-            children: [
-              // ── Top App Bar ──────────────────────────────────────
-              _buildTopBar(),
+    return Scaffold(
+      backgroundColor: _bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // ── Top App Bar ──────────────────────────────────────
+            _buildTopBar(),
 
-              // ── Scrollable Body ──────────────────────────────────
-              Expanded(child: _buildBody()),
+            // ── Scrollable Body ──────────────────────────────────
+            Expanded(child: _buildBody()),
 
-              // ── Bottom Navigation ────────────────────────────────
-              _buildBottomNav(),
-            ],
-          ),
+            // ── Bottom Navigation ────────────────────────────────
+            _buildBottomNav(),
+          ],
         ),
       ),
     );
@@ -438,20 +470,20 @@ class _DashboardScreenState extends State<DashboardScreen>
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
-              Positioned(
-                top: 2,
-                right: 2,
-                child: Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF301427),
-                    shape: BoxShape.circle,
+                  Positioned(
+                    top: 2,
+                    right: 2,
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF301427),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
             ],
           ),
         ],
@@ -469,15 +501,15 @@ class _DashboardScreenState extends State<DashboardScreen>
     final greeting = hour < 12
         ? l10n.goodMorning
         : hour < 17
-            ? l10n.goodAfternoon
-            : l10n.goodEvening;
+        ? l10n.goodAfternoon
+        : l10n.goodEvening;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           '$greeting, $name',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
             color: _textPrimary,
@@ -520,7 +552,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 ),
                 if (_isLoadingLocation) ...[
                   const SizedBox(width: 6),
-                  const SizedBox(
+                  SizedBox(
                     width: 10,
                     height: 10,
                     child: CircularProgressIndicator(
@@ -530,7 +562,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                   ),
                 ] else ...[
                   const SizedBox(width: 4),
-                  const Icon(Icons.refresh, size: 12, color: _textSecondary),
+                  Icon(Icons.refresh, size: 12, color: _textSecondary),
                 ],
               ],
             ),
@@ -539,7 +571,6 @@ class _DashboardScreenState extends State<DashboardScreen>
       ],
     );
   }
-
 
   // ─────────────────────────────────────────────────────────────────
   //  SOS Button
@@ -576,7 +607,11 @@ class _DashboardScreenState extends State<DashboardScreen>
               ),
               boxShadow: [
                 BoxShadow(
-                  color: (_activeSosIncident != null ? const Color(0xFFD32F2F) : _sosDark).withOpacity(0.35),
+                  color:
+                      (_activeSosIncident != null
+                              ? const Color(0xFFD32F2F)
+                              : _sosDark)
+                          .withOpacity(0.35),
                   blurRadius: 32,
                   spreadRadius: 8,
                   offset: const Offset(0, 8),
@@ -596,11 +631,16 @@ class _DashboardScreenState extends State<DashboardScreen>
                   const SizedBox(
                     width: 36,
                     height: 36,
-                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 3,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    AppLocalizations.of(context).translate('triggeringSos').toUpperCase(),
+                    AppLocalizations.of(
+                      context,
+                    ).translate('triggeringSos').toUpperCase(),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -620,7 +660,9 @@ class _DashboardScreenState extends State<DashboardScreen>
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _activeSosIncident != null ? AppLocalizations.of(context).viewDetails : AppLocalizations.of(context).tapForSos,
+                    _activeSosIncident != null
+                        ? AppLocalizations.of(context).viewDetails
+                        : AppLocalizations.of(context).tapForSos,
                     style: const TextStyle(
                       fontSize: 12,
                       color: Color(0xFFBBAFB5),
@@ -669,14 +711,22 @@ class _DashboardScreenState extends State<DashboardScreen>
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).failedToTriggerSosAlert)),
+          content: Text(
+            AppLocalizations.of(context).localizeBackendMessage(
+              res['message'],
+              fallback: AppLocalizations.of(context).failedToTriggerSosAlert,
+            ),
+          ),
           backgroundColor: const Color(0xFFD32F2F),
         ),
       );
     }
   }
 
-  void _showSosSuccessModal(SosIncidentModel incident, dynamic notificationSummary) {
+  void _showSosSuccessModal(
+    SosIncidentModel incident,
+    dynamic notificationSummary,
+  ) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -687,7 +737,18 @@ class _DashboardScreenState extends State<DashboardScreen>
           children: [
             const Icon(Icons.warning, color: Color(0xFFD32F2F), size: 28),
             const SizedBox(width: 8),
-            Text(AppLocalizations.of(context).sosEmergencyActivatedTitle, style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context).sosEmergencyActivatedTitle,
+                style: TextStyle(
+                  color: _textPrimary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         content: Column(
@@ -696,7 +757,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           children: [
             Text(
               AppLocalizations.of(context).sosEmergencyRecordedNetwork,
-              style: const TextStyle(color: _textSecondary, fontSize: 13),
+              style: TextStyle(color: _textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 12),
             Container(
@@ -708,15 +769,29 @@ class _DashboardScreenState extends State<DashboardScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(AppLocalizations.of(context).incidentIdVal(incident.id), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _textPrimary)),
-                  const SizedBox(height: 4),
-                  Text(AppLocalizations.of(context).statusWithVal(incident.status), style: const TextStyle(fontSize: 12, color: Color(0xFFD32F2F), fontWeight: FontWeight.bold)),
+                  Text(
+                    AppLocalizations.of(context).incidentIdVal(incident.id),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: _textPrimary,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(
-                    incident.latitude != null 
+                    AppLocalizations.of(context).statusWithVal(incident.status),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFFD32F2F),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    incident.latitude != null
                         ? 'Location: ${incident.latitude!.toStringAsFixed(4)}, ${incident.longitude!.toStringAsFixed(4)}'
                         : AppLocalizations.of(context).sosLocationPending,
-                    style: const TextStyle(fontSize: 12, color: _textSecondary),
+                    style: TextStyle(fontSize: 12, color: _textSecondary),
                   ),
                 ],
               ),
@@ -729,12 +804,20 @@ class _DashboardScreenState extends State<DashboardScreen>
               Navigator.of(ctx).pop();
               _handleCancel(incident.id);
             },
-            child: Text(AppLocalizations.of(context).cancelSos, style: const TextStyle(color: _textSecondary)),
+            child: Text(
+              AppLocalizations.of(context).cancelSos,
+              style: TextStyle(color: _textSecondary),
+            ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2A1020)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2A1020),
+            ),
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(AppLocalizations.of(context).ok, style: const TextStyle(color: Colors.white)),
+            child: Text(
+              AppLocalizations.of(context).ok,
+              style: const TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -751,12 +834,24 @@ class _DashboardScreenState extends State<DashboardScreen>
           children: [
             const Icon(Icons.shield, color: Color(0xFFD32F2F)),
             const SizedBox(width: 8),
-            Text(AppLocalizations.of(context).activeSosIncident, style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.bold)),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context).activeSosIncident,
+                style: TextStyle(
+                  color: _textPrimary,
+                  fontWeight: FontWeight.bold,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         content: Text(
-          AppLocalizations.of(context).sosActivePromptVal(incident.activatedAt.toLocal().toString().split('.')[0]),
-          style: const TextStyle(color: _textSecondary),
+          AppLocalizations.of(context).sosActivePromptVal(
+            incident.activatedAt.toLocal().toString().split('.')[0],
+          ),
+          style: TextStyle(color: _textSecondary),
         ),
         actions: [
           OutlinedButton(
@@ -764,15 +859,23 @@ class _DashboardScreenState extends State<DashboardScreen>
               Navigator.of(ctx).pop();
               _handleCancel(incident.id);
             },
-            child: Text(AppLocalizations.of(context).cancelSos, style: const TextStyle(color: _textSecondary)),
+            child: Text(
+              AppLocalizations.of(context).cancelSos,
+              style: TextStyle(color: _textSecondary),
+            ),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2E7D32)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2E7D32),
+            ),
             onPressed: () {
               Navigator.of(ctx).pop();
               _handleResolve(incident.id);
             },
-            child: Text(AppLocalizations.of(context).resolveSosPrompt, style: const TextStyle(color: Colors.white)),
+            child: Text(
+              AppLocalizations.of(context).resolveSosPrompt,
+              style: const TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -799,7 +902,12 @@ class _DashboardScreenState extends State<DashboardScreen>
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).failedToResolveSos)),
+            content: Text(
+              AppLocalizations.of(context).localizeBackendMessage(
+                res['message'],
+                fallback: AppLocalizations.of(context).failedToResolveSos,
+              ),
+            ),
             backgroundColor: const Color(0xFFD32F2F),
             behavior: SnackBarBehavior.floating,
           ),
@@ -827,11 +935,17 @@ class _DashboardScreenState extends State<DashboardScreen>
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).failedToCancelSos))),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).localizeBackendMessage(
+              res['message'],
+              fallback: AppLocalizations.of(context).failedToCancelSos,
+            ),
+          ),
+        ),
       );
     }
   }
-
 
   // ─────────────────────────────────────────────────────────────────
   //  Section Label
@@ -839,7 +953,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   Widget _buildSectionLabel(String label) {
     return Text(
       label,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w700,
         letterSpacing: 1.8,
@@ -938,9 +1052,9 @@ class _DashboardScreenState extends State<DashboardScreen>
                   } else {
                     return;
                   }
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => screen),
-                  ).then((_) {
+                  Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => screen)).then((_) {
                     _refreshActiveSos();
                     _refreshActiveSafetyTimer();
                   });
@@ -951,105 +1065,198 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   // ─────────────────────────────────────────────────────────────────
-  //  Map Card
+  //  Map Card (Live interactive safety map with OpenStreetMap tiles)
   // ─────────────────────────────────────────────────────────────────
   Widget _buildMapCard() {
-    return Container(
-      height: 160,
-      decoration: BoxDecoration(
-        color: _cardBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE0D8DC)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          // Real map background image
-          Positioned.fill(
-            child: Image.network(
-              'https://lh3.googleusercontent.com/aida-public/AB6AXuCMNpoYuUMwvEnFQqv9iFS7jmGSEAb7Sr7BlZKYtsI4GXDyXhWxc-ZZ6wpIz4Hsw9g9D7oQkcWUR1_fyyZqi5bmrXYbH1nZspCzZBt_J82Z1FCec9qfsAigv9N_c2MQ8QZy6h03WHqoQGoib8DdpQ3xEOythfuxhtKH3lusXv9baA96J8lxzlMeYUJp5c42nRepht63An0WKi1uxLw9Om20cvDTQrjtCR_byMoZnEyO56i5xP6-b8NraOxy0nNdjGqY-YrLTe9rHjQ8',
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  color: const Color(0xFFF0EBE8),
-                  child: const Center(
-                    child: Icon(Icons.map, size: 36, color: Colors.grey),
-                  ),
-                );
-              },
-            ),
-          ),
+    final center = _currentPosition != null
+        ? LatLng(_currentPosition!.latitude, _currentPosition!.longitude)
+        : const LatLng(28.6139, 77.2090);
 
-          // Safe zone circle
-          Center(
-            child: Container(
-              width: 90,
-              height: 90,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: _mapSafe.withOpacity(0.22),
-                border: Border.all(
-                  color: _mapSafe.withOpacity(0.5),
-                  width: 1.5,
+    return InkWell(
+      onTap: () {
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const MapScreen()));
+      },
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        height: 160,
+        decoration: BoxDecoration(
+          color: _cardBg,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE0D8DC)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            // Live FlutterMap with raster tiles
+            Positioned.fill(
+              child: IgnorePointer(
+                child: FlutterMap(
+                  mapController: _mapController,
+                  options: MapOptions(
+                    initialCenter: center,
+                    initialZoom: 14.5,
+                    minZoom: 3.0,
+                    maxZoom: 18.0,
+                    interactionOptions: const InteractionOptions(
+                      flags: InteractiveFlag.none,
+                    ),
+                  ),
+                  children: [
+                    TileLayer(
+                      urlTemplate: ApiConfig.mapRasterTileUrl,
+                      userAgentPackageName: ApiConfig.mapUserAgentPackage,
+                      maxZoom: 19,
+                    ),
+                    CircleLayer(
+                      circles: [
+                        CircleMarker(
+                          point: center,
+                          radius: 50,
+                          useRadiusInMeter: false,
+                          color: _mapSafe.withOpacity(0.18),
+                          borderColor: _mapSafe.withOpacity(0.65),
+                          borderStrokeWidth: 1.5,
+                        ),
+                      ],
+                    ),
+                    MarkerLayer(
+                      markers: [
+                        Marker(
+                          point: center,
+                          width: 32,
+                          height: 32,
+                          child: Center(
+                            child: Container(
+                              width: 16,
+                              height: 16,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: const Color(0xFF2056C0),
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2.5,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(
+                                      0xFF2056C0,
+                                    ).withOpacity(0.5),
+                                    blurRadius: 8,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              child: Center(
-                child: Container(
-                  width: 14,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF2056C0),
-                    border: Border.all(color: Colors.white, width: 2),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF2056C0).withOpacity(0.4),
-                        blurRadius: 8,
+            ),
+
+            // Map label top-left
+            Positioned(
+              top: 8,
+              left: 10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.92),
+                  borderRadius: BorderRadius.circular(6),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 4,
+                    ),
+                  ],
+                ),
+                child: Builder(
+                  builder: (context) {
+                    final l10n = AppLocalizations.of(context);
+                    String label = _locationLabel;
+                    if (label == 'acquiring') {
+                      label = l10n.acquiringLocation;
+                    } else if (label == 'permission_needed') {
+                      label = l10n.locationPermissionNeeded;
+                    } else if (label == 'gps_off') {
+                      label = l10n.gpsTurnedOff;
+                    } else if (label == 'location_unavailable') {
+                      label = l10n.locationUnavailable;
+                    }
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.my_location_rounded,
+                          size: 12,
+                          color: Color(0xFF2056C0),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: _textSecondary,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+
+            // "Live Map" shortcut bottom-right
+            Positioned(
+              bottom: 8,
+              right: 10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: _sosDark.withOpacity(0.9),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.12),
+                      blurRadius: 4,
+                    ),
+                  ],
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Live Map',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
                       ),
-                    ],
-                  ),
+                    ),
+                    SizedBox(width: 3),
+                    Icon(
+                      Icons.open_in_new_rounded,
+                      size: 11,
+                      color: Colors.white,
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-
-          // Map label top-left
-          Positioned(
-            top: 8,
-            left: 10,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.85),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Builder(builder: (context) {
-                final l10n = AppLocalizations.of(context);
-                String label = _locationLabel;
-                if (label == 'acquiring') {
-                  label = l10n.acquiringLocation;
-                } else if (label == 'permission_needed') {
-                  label = l10n.locationPermissionNeeded;
-                } else if (label == 'gps_off') {
-                  label = l10n.gpsTurnedOff;
-                } else if (label == 'location_unavailable') {
-                  label = l10n.locationUnavailable;
-                }
-                return Text(
-                  label,
-                  style: TextStyle(fontSize: 10, color: _textSecondary),
-                );
-              }),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1135,7 +1342,9 @@ class _DashboardScreenState extends State<DashboardScreen>
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  AppLocalizations.of(context).translate('activeSosIncidentBanner'),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('activeSosIncidentBanner'),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w900,
@@ -1168,19 +1377,31 @@ class _DashboardScreenState extends State<DashboardScreen>
                 onTap: () => _shareTrackingLink(trackingUrl),
                 onLongPress: () => _copyTrackingLink(trackingUrl),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF3A1A2E),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFE57373), width: 1),
+                    border: Border.all(
+                      color: const Color(0xFFE57373),
+                      width: 1,
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.share_location_outlined, color: Color(0xFFFF8A80), size: 16),
+                      const Icon(
+                        Icons.share_location_outlined,
+                        color: Color(0xFFFF8A80),
+                        size: 16,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          AppLocalizations.of(context).shareLiveTrackingLinkGuardians,
+                          AppLocalizations.of(
+                            context,
+                          ).shareLiveTrackingLinkGuardians,
                           style: const TextStyle(
                             color: Color(0xFFFF8A80),
                             fontSize: 12,
@@ -1188,7 +1409,11 @@ class _DashboardScreenState extends State<DashboardScreen>
                           ),
                         ),
                       ),
-                      Icon(Icons.open_in_new, color: Color(0xFFFF8A80), size: 14),
+                      Icon(
+                        Icons.open_in_new,
+                        color: Color(0xFFFF8A80),
+                        size: 14,
+                      ),
                     ],
                   ),
                 ),
@@ -1203,17 +1428,32 @@ class _DashboardScreenState extends State<DashboardScreen>
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF2E7D32),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
-                  onPressed: _isResolvingSos ? null : () => _handleResolve(incident.id),
+                  onPressed: _isResolvingSos
+                      ? null
+                      : () => _handleResolve(incident.id),
                   icon: _isResolvingSos
                       ? const SizedBox(
                           width: 14,
                           height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : const Icon(Icons.check_circle_outline, size: 16),
-                  label: Text(_isResolvingSos ? AppLocalizations.of(context).resolvingProgress : AppLocalizations.of(context).resolveSosPrompt, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  label: Text(
+                    _isResolvingSos
+                        ? AppLocalizations.of(context).resolvingProgress
+                        : AppLocalizations.of(context).resolveSosPrompt,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -1222,11 +1462,19 @@ class _DashboardScreenState extends State<DashboardScreen>
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Colors.white54),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   onPressed: () => _handleCancel(incident.id),
                   icon: const Icon(Icons.cancel_outlined, size: 16),
-                  label: Text(AppLocalizations.of(context).cancel, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  label: Text(
+                    AppLocalizations.of(context).cancel,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -1268,7 +1516,8 @@ class _DashboardScreenState extends State<DashboardScreen>
     final remainingSec = timer.remainingSeconds(_timerRemainingMs);
     final m = remainingSec ~/ 60;
     final s = remainingSec % 60;
-    final timeStr = '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
+    final timeStr =
+        '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
     final bool warning = remainingSec <= 60;
 
     return Container(
@@ -1283,7 +1532,8 @@ class _DashboardScreenState extends State<DashboardScreen>
         ),
         boxShadow: [
           BoxShadow(
-            color: (warning ? const Color(0xFFD32F2F) : const Color(0xFF8E4B72)).withOpacity(0.25),
+            color: (warning ? const Color(0xFFD32F2F) : const Color(0xFF8E4B72))
+                .withOpacity(0.25),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -1297,15 +1547,25 @@ class _DashboardScreenState extends State<DashboardScreen>
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: warning ? const Color(0xFFD32F2F) : const Color(0xFF8E4B72),
+                  color: warning
+                      ? const Color(0xFFD32F2F)
+                      : const Color(0xFF8E4B72),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.timer_outlined, color: Colors.white, size: 18),
+                child: const Icon(
+                  Icons.timer_outlined,
+                  color: Colors.white,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  warning ? AppLocalizations.of(context).safetyTimerExpiringSoonBanner : AppLocalizations.of(context).activeSafetyTimerBanner,
+                  warning
+                      ? AppLocalizations.of(
+                          context,
+                        ).safetyTimerExpiringSoonBanner
+                      : AppLocalizations.of(context).activeSafetyTimerBanner,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w900,
@@ -1315,7 +1575,10 @@ class _DashboardScreenState extends State<DashboardScreen>
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(8),
@@ -1347,7 +1610,11 @@ class _DashboardScreenState extends State<DashboardScreen>
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(AppLocalizations.of(context).checkedInSafeSuccessSnack),
+                            content: Text(
+                              AppLocalizations.of(
+                                context,
+                              ).checkedInSafeSuccessSnack,
+                            ),
                             backgroundColor: const Color(0xFF2E7D32),
                           ),
                         );
@@ -1355,14 +1622,24 @@ class _DashboardScreenState extends State<DashboardScreen>
                       _refreshActiveSafetyTimer();
                     }
                   },
-                  icon: const Icon(Icons.check_circle_outline, color: Colors.white, size: 18),
+                  icon: const Icon(
+                    Icons.check_circle_outline,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                   label: Text(
                     AppLocalizations.of(context).checkInSafe,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF2E7D32),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
                 ),
@@ -1370,17 +1647,32 @@ class _DashboardScreenState extends State<DashboardScreen>
               const SizedBox(width: 8),
               OutlinedButton(
                 onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SafetyTimerScreen()),
-                  ).then((_) => _refreshActiveSafetyTimer());
+                  Navigator.of(context)
+                      .push(
+                        MaterialPageRoute(
+                          builder: (_) => const SafetyTimerScreen(),
+                        ),
+                      )
+                      .then((_) => _refreshActiveSafetyTimer());
                 },
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
                   side: const BorderSide(color: Color(0xFFBBAFB5)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 10,
+                    horizontal: 14,
+                  ),
                 ),
-                child: Text(AppLocalizations.of(context).translate('view'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                child: Text(
+                  AppLocalizations.of(context).translate('view'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
               ),
             ],
           ),
@@ -1422,13 +1714,19 @@ class _DashboardScreenState extends State<DashboardScreen>
           const SizedBox(height: 28),
 
           // Safety Suite
-          _buildSectionLabel(AppLocalizations.of(context).translate('quickActions')),
+          _buildSectionLabel(
+            AppLocalizations.of(context).translate('quickActions'),
+          ),
           const SizedBox(height: 12),
           _buildSafetyGrid(),
           const SizedBox(height: 32),
 
           // Currently Safe Area
-          _buildSectionLabel(AppLocalizations.of(context).translate('shieldActive').toUpperCase()),
+          _buildSectionLabel(
+            AppLocalizations.of(
+              context,
+            ).translate('shieldActive').toUpperCase(),
+          ),
           const SizedBox(height: 12),
           _buildMapCard(),
           const SizedBox(height: 90), // Generous padding for floating nav bar
@@ -1436,8 +1734,6 @@ class _DashboardScreenState extends State<DashboardScreen>
       ),
     );
   }
-
-
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -1465,6 +1761,21 @@ class _SafetyCardState extends State<_SafetyCard> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = isDark ? const Color(0xFF221320) : Colors.white;
+    final titleColor = isDark
+        ? const Color(0xFFF5EBF2)
+        : const Color(0xFF1B1B1C);
+    final subtitleColor = isDark
+        ? const Color(0xFFB0A2AA)
+        : const Color(0xFF6B6570);
+    final iconColor = isDark
+        ? const Color(0xFFFFD8ED)
+        : const Color(0xFF2A1020);
+    final borderColor = isDark
+        ? const Color(0x33FFFFFF)
+        : (_hovered ? const Color(0xFFD1B8C5) : const Color(0xFFEDE7EA));
+
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -1473,13 +1784,9 @@ class _SafetyCardState extends State<_SafetyCard> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: cardColor,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: _hovered
-                  ? const Color(0xFFD1B8C5)
-                  : const Color(0xFFEDE7EA),
-            ),
+            border: Border.all(color: borderColor),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(_hovered ? 0.07 : 0.03),
@@ -1493,7 +1800,7 @@ class _SafetyCardState extends State<_SafetyCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Icon at top
-              Icon(widget.icon, size: 22, color: const Color(0xFF2A1020)),
+              Icon(widget.icon, size: 22, color: iconColor),
               const SizedBox(height: 6),
               // Text block in middle
               Expanded(
@@ -1503,10 +1810,10 @@ class _SafetyCardState extends State<_SafetyCard> {
                   children: [
                     Text(
                       widget.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1B1B1C),
+                        color: titleColor,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1514,9 +1821,9 @@ class _SafetyCardState extends State<_SafetyCard> {
                     const SizedBox(height: 3),
                     Text(
                       widget.subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Color(0xFF6B6570),
+                        color: subtitleColor,
                         height: 1.3,
                       ),
                       maxLines: 2,

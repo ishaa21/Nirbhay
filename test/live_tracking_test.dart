@@ -9,33 +9,37 @@ import 'package:nirbhay/screens/live_tracking_screen.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const MethodChannel geolocatorChannel = MethodChannel('flutter.baseflow.com/geolocator');
+  const MethodChannel geolocatorChannel = MethodChannel(
+    'flutter.baseflow.com/geolocator',
+  );
 
   setUpAll(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      geolocatorChannel,
-      (MethodCall methodCall) async {
-        if (methodCall.method == 'isLocationServiceEnabled') {
-          return true;
-        }
-        if (methodCall.method == 'checkPermission' || methodCall.method == 'requestPermission') {
-          return 3; // LocationPermission.always
-        }
-        if (methodCall.method == 'getLastKnownPosition' || methodCall.method == 'getCurrentPosition') {
-          return {
-            'latitude': 22.2500,
-            'longitude': 73.2000,
-            'timestamp': DateTime.now().millisecondsSinceEpoch,
-            'accuracy': 15.0,
-            'altitude': 0.0,
-            'heading': 0.0,
-            'speed': 0.0,
-            'speed_accuracy': 0.0,
-          };
-        }
-        return null;
-      },
-    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(geolocatorChannel, (
+          MethodCall methodCall,
+        ) async {
+          if (methodCall.method == 'isLocationServiceEnabled') {
+            return true;
+          }
+          if (methodCall.method == 'checkPermission' ||
+              methodCall.method == 'requestPermission') {
+            return 3; // LocationPermission.always
+          }
+          if (methodCall.method == 'getLastKnownPosition' ||
+              methodCall.method == 'getCurrentPosition') {
+            return {
+              'latitude': 22.2500,
+              'longitude': 73.2000,
+              'timestamp': DateTime.now().millisecondsSinceEpoch,
+              'accuracy': 15.0,
+              'altitude': 0.0,
+              'heading': 0.0,
+              'speed': 0.0,
+              'speed_accuracy': 0.0,
+            };
+          }
+          return null;
+        });
   });
 
   group('JourneyModel Unit Tests', () {
@@ -66,7 +70,10 @@ void main() {
       expect(model.isActive, isTrue);
       expect(model.destination, 'Home');
       expect(model.trackingToken, 'token-abc-123');
-      expect(model.trackingUrl, 'https://nirbhay-9d5i.onrender.com/track/token-abc-123');
+      expect(
+        model.trackingUrl,
+        'https://nirbhay-9d5i.onrender.com/track/token-abc-123',
+      );
       expect(model.startLatitude, 28.6139);
       expect(model.startLongitude, 77.2090);
       expect(model.lastKnownLatitude, 28.6145);
@@ -132,33 +139,40 @@ void main() {
       expect(service.state, equals(TrackingState.stopped));
     });
 
-    test('Status notifier reports state changes and tracks active SOS id', () async {
-      final states = <TrackingState>[];
-      service.statusNotifier.addListener(() {
-        states.add(service.statusNotifier.value.state);
-      });
+    test(
+      'Status notifier reports state changes and tracks active SOS id',
+      () async {
+        final states = <TrackingState>[];
+        service.statusNotifier.addListener(() {
+          states.add(service.statusNotifier.value.state);
+        });
 
-      // Starting with SOS id
-      await service.startSos('sos-test-uuid-1234');
-      expect(service.isRunning, isTrue);
-      expect(service.activeSosId, equals('sos-test-uuid-1234'));
+        // Starting with SOS id
+        await service.startSos('sos-test-uuid-1234');
+        expect(service.isRunning, isTrue);
+        expect(service.activeSosId, equals('sos-test-uuid-1234'));
 
-      service.stop();
-      expect(service.isRunning, isFalse);
-      expect(service.state, equals(TrackingState.stopped));
-      expect(states, contains(TrackingState.stopped));
-    });
+        service.stop();
+        expect(service.isRunning, isFalse);
+        expect(service.state, equals(TrackingState.stopped));
+        expect(states, contains(TrackingState.stopped));
+      },
+    );
 
     test('TrackingStatus isStale calculation works', () {
       final fresh = TrackingStatus(
         state: TrackingState.tracking,
-        lastSuccessfulUploadTime: DateTime.now().subtract(const Duration(seconds: 10)),
+        lastSuccessfulUploadTime: DateTime.now().subtract(
+          const Duration(seconds: 10),
+        ),
       );
       expect(fresh.isStale, isFalse);
 
       final stale = TrackingStatus(
         state: TrackingState.tracking,
-        lastSuccessfulUploadTime: DateTime.now().subtract(const Duration(seconds: 75)),
+        lastSuccessfulUploadTime: DateTime.now().subtract(
+          const Duration(seconds: 75),
+        ),
       );
       expect(stale.isStale, isTrue);
 
@@ -191,38 +205,37 @@ void main() {
       LocationUpdateService().stop();
     });
 
-    testWidgets('Renders LiveTrackingScreen structure and widgets without crashing', (tester) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'Renders LiveTrackingScreen structure and widgets without crashing',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: LiveTrackingScreen(),
-        ),
-      );
+        await tester.pumpWidget(const MaterialApp(home: LiveTrackingScreen()));
 
-      // Allow initial async checks to pump
-      await tester.pump();
+        // Allow initial async checks to pump
+        await tester.pump();
 
-      // Verify title & app bar
-      expect(find.text('Nirbhay'), findsOneWidget);
-      expect(find.text('Live Journey Tracking'), findsOneWidget);
+        // Verify title & app bar
+        expect(find.text('Nirbhay'), findsOneWidget);
+        expect(find.text('Live Journey Tracking'), findsOneWidget);
 
-      // Verify status banner and telemetry card
-      expect(find.text('REAL-TIME TELEMETRY'), findsOneWidget);
-      expect(find.text('Speed'), findsOneWidget);
-      expect(find.text('GPS Accuracy'), findsOneWidget);
-      expect(find.text('Last Sync'), findsOneWidget);
+        // Verify status banner and telemetry card
+        expect(find.text('REAL-TIME TELEMETRY'), findsOneWidget);
+        expect(find.text('Speed'), findsOneWidget);
+        expect(find.text('GPS Accuracy'), findsOneWidget);
+        expect(find.text('Last Sync'), findsOneWidget);
 
-      // Verify action buttons
-      expect(find.text('Google Maps'), findsOneWidget);
-      expect(find.text('SOS'), findsOneWidget);
-      expect(find.text('Share Live Link'), findsOneWidget);
-      expect(find.text('Start Journey & Share'), findsOneWidget);
+        // Verify action buttons
+        expect(find.text('Google Maps'), findsOneWidget);
+        expect(find.text('SOS'), findsOneWidget);
+        expect(find.text('Share Live Link'), findsOneWidget);
+        expect(find.text('Start Journey & Share'), findsOneWidget);
 
-      // Verify OpenStreetMap interactive widget is rendered immediately
-      expect(find.byType(FlutterMap), findsOneWidget);
-    });
+        // Verify OpenStreetMap interactive widget is rendered immediately
+        expect(find.byType(FlutterMap), findsOneWidget);
+      },
+    );
   });
 }

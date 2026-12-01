@@ -4,42 +4,38 @@ const { isDeviceSmsMode } = require('./smsDispatchMode');
 const { prepareDeviceSosAlerts } = require('./deviceSmsDispatch');
 
 /**
- * Format SMS alert body with timestamp, Google Maps location link, and live tracking URL
+ * Format human, warm SOS emergency alert SMS body
  */
-function buildAlertMessage({ activatedAt, latitude, longitude, trackingUrl, lang = 'en' }) {
-  const timeStr = new Date(activatedAt || Date.now()).toLocaleString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    dateStyle: 'medium',
-    timeStyle: 'medium',
-  });
-
+function buildAlertMessage({ activatedAt, latitude, longitude, trackingUrl, address, lang = 'en' }) {
   const hasCoords = latitude !== null && latitude !== undefined && longitude !== null && longitude !== undefined;
   const latNum = hasCoords ? parseFloat(latitude) : NaN;
   const lngNum = hasCoords ? parseFloat(longitude) : NaN;
   const validCoords = !isNaN(latNum) && !isNaN(lngNum);
 
-  if (lang === 'hi') {
-    const locPart = validCoords
-      ? `स्थान: https://maps.google.com/?q=${latNum},${lngNum} (${latNum.toFixed(4)}, ${lngNum.toFixed(4)})`
-      : 'स्थान: अनुपलब्ध';
-    const trackPart = trackingUrl ? ` लाइव ट्रैकिंग: ${trackingUrl}` : '';
-    return `आपातकालीन सूचना: निर्भय SOS ${timeStr} पर सक्रिय हुआ। ${locPart}.${trackPart} कृपया तुरंत सहायता करें।`;
+  // 1. Current Location: readable address if available, or Google Maps link with coordinates
+  let currentLocation = 'Location unavailable';
+  if (address && typeof address === 'string' && address.trim().length > 0) {
+    currentLocation = address.trim();
+  } else if (validCoords) {
+    currentLocation = `https://maps.google.com/?q=${latNum},${lngNum}`;
   }
 
-  if (lang === 'gu') {
-    const locPart = validCoords
-      ? `સ્થળ: https://maps.google.com/?q=${latNum},${lngNum} (${latNum.toFixed(4)}, ${lngNum.toFixed(4)})`
-      : 'સ્થળ: અપ્રાપ્ય';
-    const trackPart = trackingUrl ? ` લાઇવ ટ્રેકિંગ: ${trackingUrl}` : '';
-    return `કટોકટી ચેતવણી: નિર્ભય SOS ${timeStr} વાગ્યે સક્રિય થયું. ${locPart}.${trackPart} કૃપા કરીને તાત્કાલિક મદદ કરો.`;
+  // 2. Live Location: unique live tracking URL, or fallback to last known Google Maps location
+  let liveLocation = 'Location unavailable';
+  if (trackingUrl && typeof trackingUrl === 'string' && trackingUrl.trim().length > 0) {
+    liveLocation = trackingUrl.trim();
+  } else if (validCoords) {
+    liveLocation = `https://maps.google.com/?q=${latNum},${lngNum}`;
   }
 
-  let locationStr = 'Location: Unavailable';
-  if (validCoords) {
-    locationStr = `Location: https://maps.google.com/?q=${latNum},${lngNum} (${latNum.toFixed(4)}, ${lngNum.toFixed(4)})`;
-  }
-  const trackingStr = trackingUrl ? ` Live Tracking: ${trackingUrl}` : '';
-  return `EMERGENCY ALERT: Nirbhay SOS activated at ${timeStr}. ${locationStr}.${trackingStr} Please check immediately.`;
+  return `Hey, I need your help. I've triggered an SOS alert through NIRBHAY. I might be in an unsafe situation.
+
+Please check on me as soon as you can.
+
+📍 My current location: ${currentLocation}
+🗺️ Track my live location: ${liveLocation}
+
+Please don't ignore this message. I may need you. ❤️`;
 }
 
 function buildJourneyStartedMessage({ userName, trackingUrl, destination, startedAt, lang = 'en' }) {
@@ -240,7 +236,7 @@ async function sendAlertsToUserContacts({ userId, messageBody }) {
  * @param {number|null} params.longitude - Initial longitude if available
  * @param {Date} params.activatedAt - Incident timestamp
  */
-async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, trackingUrl, customMessage }) {
+async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, trackingUrl, address, customMessage }) {
   try {
     // 1. Fetch user's saved emergency contacts where auto_alert is enabled
     const contactsResult = await db.query(
@@ -262,7 +258,7 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
     }
 
     // 2. Format alert message content (uses customMessage if provided, else standard SOS message)
-    const messageBody = customMessage || buildAlertMessage({ activatedAt, latitude, longitude, trackingUrl });
+    const messageBody = customMessage || buildAlertMessage({ activatedAt, latitude, longitude, trackingUrl, address });
 
     const isTestMode = process.env.SMS_TEST_MODE === 'true' || process.env.SMS_TEST_MODE === '1';
     const testPhoneNumber = process.env.SMS_TEST_PHONE_NUMBER;
@@ -507,17 +503,14 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
 }
 
 /**
- * Format SMS body for resolved incident ("user is safe now")
+ * Format warm, reassuring SMS body for resolved incident ("user is safe now")
  */
-function buildResolvedMessage({ resolvedAt, userName }) {
-  const timeStr = new Date(resolvedAt || Date.now()).toLocaleString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    dateStyle: 'medium',
-    timeStyle: 'medium',
-  });
+function buildResolvedMessage({ resolvedAt, userName, lang = 'en' }) {
+  return `Hey! Just letting you know that I'm safe now. The SOS alert I sent earlier has been resolved.
 
-  const name = userName ? userName.trim() : 'The user';
-  return `STATUS UPDATE: ${name}'s Nirbhay SOS emergency alert has been RESOLVED at ${timeStr}. User is SAFE now. No further action is required.`;
+Thank you for being there for me. I really appreciate you checking in. ❤️
+
+Take care!`;
 }
 
 /**
@@ -732,6 +725,200 @@ async function buildPendingDeviceSmsPayload({ sosId, incident, customMessage }) 
   return { messageBody, recipients, isTestMode: false };
 }
 
+/**
+ * Send journey sharing/completion SMS to selected emergency contacts (or auto_alert contacts if omitted).
+ * Supports both DEVICE dispatch mode (returns deviceSms payload) and GATEWAY mode,
+ * and always returns per-contact delivery status.
+ */
+async function sendJourneyAlertsToContacts({ userId, contactIds = null, messageBody }) {
+  let contactsResult;
+  if (Array.isArray(contactIds) && contactIds.length > 0) {
+    contactsResult = await db.query(
+      `SELECT id, name, phone, auto_alert
+       FROM emergency_contacts
+       WHERE user_id = $1 AND id = ANY($2::uuid[])`,
+      [userId, contactIds]
+    );
+  } else {
+    contactsResult = await db.query(
+      `SELECT id, name, phone, auto_alert
+       FROM emergency_contacts
+       WHERE user_id = $1 AND auto_alert = true`,
+      [userId]
+    );
+  }
+
+  const contacts = contactsResult.rows;
+  if (contacts.length === 0) {
+    return {
+      status: 'NO_CONTACTS',
+      dispatchMode: isDeviceSmsMode() ? 'DEVICE' : 'GATEWAY',
+      sentCount: 0,
+      pendingCount: 0,
+      failedCount: 0,
+      recipients: [],
+      notifiedContactIds: [],
+    };
+  }
+
+  if (isDeviceSmsMode()) {
+    const recipients = contacts.map((c) => {
+      const dispatchPhone = smsGateway.normalizePhoneNumber(c.phone);
+      return {
+        notificationId: `journey_${c.id}_${Date.now()}`,
+        contactId: c.id,
+        contactName: c.name,
+        contactPhone: c.phone,
+        dispatchPhone,
+        simulateOnly: false,
+        status: dispatchPhone ? 'DEVICE_PENDING' : 'FAILED',
+        errorMessage: dispatchPhone ? null : 'Invalid or empty phone number.',
+      };
+    });
+
+    const validRecipients = recipients.filter((r) => r.status !== 'FAILED');
+    return {
+      status: validRecipients.length > 0 ? 'DEVICE_REQUIRED' : 'FAILED',
+      dispatchMode: 'DEVICE',
+      sentCount: 0,
+      pendingCount: validRecipients.length,
+      failedCount: recipients.length - validRecipients.length,
+      recipients,
+      notifiedContactIds: validRecipients.map((r) => r.contactId),
+      deviceSms: {
+        messageBody,
+        recipients: validRecipients,
+      },
+    };
+  }
+
+  const isGatewayConfigured = smsGateway.isGatewayConfigured();
+  const twilioAccountSid = process.env.TWILIO_ACCOUNT_SID;
+  const twilioAuthToken = process.env.TWILIO_AUTH_TOKEN;
+  const twilioFromNumber = process.env.TWILIO_PHONE_NUMBER;
+  const isTwilioConfigured = !!(twilioAccountSid && twilioAuthToken && twilioFromNumber);
+  const isProviderConfigured = isGatewayConfigured || isTwilioConfigured;
+
+  let sentCount = 0;
+  let pendingCount = 0;
+  let failedCount = 0;
+  const recipients = [];
+
+  for (const contact of contacts) {
+    const targetPhone = smsGateway.normalizePhoneNumber(contact.phone) || contact.phone;
+    if (!isProviderConfigured) {
+      failedCount++;
+      recipients.push({
+        contactId: contact.id,
+        contactName: contact.name,
+        contactPhone: contact.phone,
+        status: 'FAILED',
+        errorMessage: 'SMS provider is not configured on the server.',
+      });
+      continue;
+    }
+
+    if (isGatewayConfigured) {
+      try {
+        const gatewayResult = await smsGateway.sendSms({ to: targetPhone, message: messageBody });
+        if (gatewayResult.success) {
+          const mappedStatus = gatewayResult.state?.toUpperCase() === 'SENT' ? 'SENT' : 'PENDING';
+          if (mappedStatus === 'SENT') sentCount++;
+          else pendingCount++;
+          recipients.push({
+            contactId: contact.id,
+            contactName: contact.name,
+            contactPhone: contact.phone,
+            status: mappedStatus,
+            errorMessage: null,
+          });
+        } else {
+          failedCount++;
+          recipients.push({
+            contactId: contact.id,
+            contactName: contact.name,
+            contactPhone: contact.phone,
+            status: 'FAILED',
+            errorMessage: gatewayResult.error || 'SMS gateway rejected message.',
+          });
+        }
+      } catch (err) {
+        failedCount++;
+        recipients.push({
+          contactId: contact.id,
+          contactName: contact.name,
+          contactPhone: contact.phone,
+          status: 'FAILED',
+          errorMessage: err.message || 'SMS gateway error.',
+        });
+      }
+    } else if (isTwilioConfigured) {
+      try {
+        const authString = Buffer.from(`${twilioAccountSid}:${twilioAuthToken}`).toString('base64');
+        const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${twilioAccountSid}/Messages.json`;
+        const params = new URLSearchParams();
+        params.append('To', targetPhone);
+        params.append('From', twilioFromNumber);
+        params.append('Body', messageBody);
+        const response = await fetch(twilioUrl, {
+          method: 'POST',
+          headers: {
+            Authorization: `Basic ${authString}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: params.toString(),
+          signal: AbortSignal.timeout(10000),
+        });
+        const resData = await response.json();
+        if (response.ok && resData.sid) {
+          sentCount++;
+          recipients.push({
+            contactId: contact.id,
+            contactName: contact.name,
+            contactPhone: contact.phone,
+            status: 'SENT',
+            errorMessage: null,
+          });
+        } else {
+          failedCount++;
+          recipients.push({
+            contactId: contact.id,
+            contactName: contact.name,
+            contactPhone: contact.phone,
+            status: 'FAILED',
+            errorMessage: resData.message || 'Twilio rejected message.',
+          });
+        }
+      } catch (err) {
+        failedCount++;
+        recipients.push({
+          contactId: contact.id,
+          contactName: contact.name,
+          contactPhone: contact.phone,
+          status: 'FAILED',
+          errorMessage: err.message || 'Twilio request failed.',
+        });
+      }
+    }
+  }
+
+  let finalStatus = 'SENT';
+  const totalSuccess = sentCount + pendingCount;
+  if (totalSuccess === 0 && failedCount > 0) finalStatus = 'FAILED';
+  else if (totalSuccess > 0 && failedCount > 0) finalStatus = 'PARTIAL';
+  else if (sentCount === 0 && pendingCount > 0) finalStatus = 'PENDING';
+
+  return {
+    status: finalStatus,
+    dispatchMode: 'GATEWAY',
+    sentCount,
+    pendingCount,
+    failedCount,
+    recipients,
+    notifiedContactIds: recipients.filter((r) => r.status !== 'FAILED').map((r) => r.contactId),
+  };
+}
+
 module.exports = {
   buildAlertMessage,
   buildResolvedMessage,
@@ -739,6 +926,7 @@ module.exports = {
   buildJourneyEndedMessage,
   buildJourneyDeviationMessage,
   sendAlertsToUserContacts,
+  sendJourneyAlertsToContacts,
   sendSosAlerts,
   sendSosResolvedAlerts,
   reportDeviceSmsResults,

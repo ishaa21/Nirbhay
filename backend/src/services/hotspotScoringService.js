@@ -17,11 +17,84 @@ const CATEGORY_WEIGHTS = {
   ROAD_SAFETY: 0.65,
   OTHER: 0.50,
   LOST_PERSON: 0.35,
-  HELPFUL_INFO: 0.05,
+  HELPFUL_INFO: 0.15,
 };
 
 // Earth radius in meters for geospatial calculations
 const EARTH_RADIUS_METERS = 6371000;
+
+// ── Phase 2 Heatmap Density Named Constants ─────────────────────────────────
+// Report score = 1 + 0.25 x confirmations, with a maximum of 2.
+const CONFIRMATION_WEIGHT = 0.25;
+const MAX_REPORT_SCORE = 2.0;
+
+// Density radius R = 250 m (real Haversine distance)
+const DENSITY_RADIUS_METERS = 250;
+
+// Fixed Density Thresholds (never normalised by dataset maximum)
+// Score below 2: Green (Low). 2 to below 4: Yellow (Moderate). 4 to below 7: Orange (Elevated). 7 or more: Red (High).
+const DENSITY_THRESHOLDS = {
+  LOW_MAX: 2.0,       // < 2.0: Green (Low)
+  MODERATE_MAX: 4.0,  // 2.0 to < 4.0: Yellow (Moderate)
+  ELEVATED_MAX: 7.0,  // 4.0 to < 7.0: Orange (Elevated)
+  // >= 7.0: Red (High)
+};
+
+/**
+ * Computes individual report score: 1 + 0.25 * confirmations (max 2.0).
+ *
+ * @param {number|string} confirmationsCount - Number of community confirmations
+ * @returns {number} Score between 1.0 and 2.0
+ */
+function computeReportScore(confirmationsCount = 0) {
+  const conf = Math.max(0, parseInt(confirmationsCount || 0, 10));
+  return Math.min(MAX_REPORT_SCORE, 1.0 + conf * CONFIRMATION_WEIGHT);
+}
+
+/**
+ * Calculates density at any given lat/lng point:
+ * Density at a point = sum of the scores of reports (after filters) within radius R of it,
+ * measured in real distance (Haversine).
+ *
+ * @param {number} targetLat - Target latitude
+ * @param {number} targetLng - Target longitude
+ * @param {Array} reports - List of safety report objects
+ * @param {number} radiusMeters - Radius R in meters (default 250m)
+ * @returns {number} Sum of report scores within radius R
+ */
+function computePointDensity(targetLat, targetLng, reports, radiusMeters = DENSITY_RADIUS_METERS) {
+  if (!reports || reports.length === 0) return 0;
+  let density = 0;
+  for (const r of reports) {
+    const rLat = parseFloat(r.latitude);
+    const rLng = parseFloat(r.longitude);
+    if (isNaN(rLat) || isNaN(rLng)) continue;
+
+    const dist = haversineDistanceMeters(targetLat, targetLng, rLat, rLng);
+    if (dist <= radiusMeters) {
+      const conf = r.confirmations_count ?? r.confirmationsCount ?? 0;
+      density += computeReportScore(conf);
+    }
+  }
+  return Math.round(density * 100) / 100;
+}
+
+/**
+ * Maps a density score to its fixed level tier:
+ * Score below 2: Green (Low).
+ * 2 to below 4: Yellow (Moderate).
+ * 4 to below 7: Orange (Elevated).
+ * 7 or more: Red (High).
+ *
+ * @param {number} densityScore
+ * @returns {'GREEN'|'YELLOW'|'ORANGE'|'RED'}
+ */
+function getDensityLevel(densityScore) {
+  if (densityScore < DENSITY_THRESHOLDS.LOW_MAX) return 'GREEN';
+  if (densityScore < DENSITY_THRESHOLDS.MODERATE_MAX) return 'YELLOW';
+  if (densityScore < DENSITY_THRESHOLDS.ELEVATED_MAX) return 'ORANGE';
+  return 'RED';
+}
 
 /**
  * Calculates Haversine distance in meters between two lat/lng coordinates.
@@ -55,9 +128,9 @@ function getRecencyDecay(createdAt, referenceDate = new Date()) {
 }
 
 /**
- * Spatial clustering: groups points within clusterThresholdMeters (default 280m)
+ * Spatial clustering: groups points within clusterThresholdMeters (default 250m)
  */
-function clusterReports(reports, clusterThresholdMeters = 280) {
+function clusterReports(reports, clusterThresholdMeters = DENSITY_RADIUS_METERS) {
   const clusters = [];
   const assigned = new Set();
 
@@ -131,8 +204,8 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
     authorMap.get(userId).push(report);
   }
 
-  const centerLat = sumLat / cluster.length;
-  const centerLng = sumLng / cluster.length;
+  const centerLat = cluster.length === 1 ? parseFloat(cluster[0].latitude) : (sumLat / cluster.length);
+  const centerLng = cluster.length === 1 ? parseFloat(cluster[0].longitude) : (sumLng / cluster.length);
 
   // Determine radius in meters to cover all cluster reports (min 150m, max 400m)
   let maxDistFromCenter = 0;
@@ -178,7 +251,14 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
   // Dispute penalty (-0.4 per dispute)
   const disputePenalty = totalDisputes * 0.4;
 
-  const finalScore = Math.max(0, Math.round((baseScore + confirmationBonus - disputePenalty) * 10) / 10);
+  // If all reports in cluster are expired (baseScore is 0), do not create active hotspot
+  if (baseScore <= 0) {
+    return null;
+  }
+
+  const rawScore = Math.round((baseScore + confirmationBonus - disputePenalty) * 10) / 10;
+  // Ensure unexpired report clusters retain minimum display score of 0.5 even if disputed
+  const finalScore = Math.max(0.5, rawScore);
   const independentAuthorCount = authorMap.size;
 
   // Primary Category is the most frequent category (or highest weighted on tie)
@@ -191,19 +271,19 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
     }
   }
 
-  // Risk Level Determination:
-  // RULE: Red zone MUST have score >= 4.0 AND at least 2 independent authors.
-  let riskLevel = 'YELLOW';
-  if (finalScore >= 4.0 && independentAuthorCount >= 2) {
-    riskLevel = 'RED';
-  } else if (finalScore >= 2.0 || (finalScore >= 1.5 && independentAuthorCount >= 2)) {
-    riskLevel = 'ORANGE';
-  } else if (finalScore >= 0.7) {
-    riskLevel = 'YELLOW';
-  } else {
-    // Insignificant confidence
-    return null;
+  // Phase 2 Specification:
+  // Density at a point = sum of the scores of reports within radius R of it.
+  // Report score = 1 + 0.25 x confirmations, with a maximum of 2.
+  // Fixed thresholds: < 2 Green, 2 to < 4 Yellow, 4 to < 7 Orange, >= 7 Red.
+  let clusterDensityScore = 0;
+  for (const r of cluster) {
+    const conf = r.confirmations_count ?? r.confirmationsCount ?? 0;
+    clusterDensityScore += computeReportScore(conf);
   }
+  clusterDensityScore = Math.round(clusterDensityScore * 100) / 100;
+
+  const riskLevel = getDensityLevel(clusterDensityScore);
+  const displayScore = clusterDensityScore;
 
   // Verification Status
   let verificationStatus = 'COMMUNITY_REPORTED';
@@ -213,22 +293,22 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
     verificationStatus = 'COMMUNITY_VERIFIED';
   }
 
-  // Deterministic ID based on center coordinates to 3 decimals
-  const id = `hotspot_${Math.round(centerLat * 1000)}_${Math.round(centerLng * 1000)}`;
+  const topReport = cluster[0];
+  // Deterministic ID based on report ID or center coordinates to 3 decimals
+  const id = cluster.length === 1 ? `hotspot_${topReport.id}` : `hotspot_${Math.round(centerLat * 1000)}_${Math.round(centerLng * 1000)}`;
 
   // Human-readable summary
-  const topReport = cluster[0];
   const locationName = topReport.location_name || `Area near ${centerLat.toFixed(3)}, ${centerLng.toFixed(3)}`;
   const summary = `${independentAuthorCount} community report${independentAuthorCount > 1 ? 's' : ''} regarding ${primaryCategory.toLowerCase().replace(/_/g, ' ')}.`;
 
   return {
     id,
     center: {
-      latitude: Math.round(centerLat * 1000000) / 1000000,
-      longitude: Math.round(centerLng * 1000000) / 1000000,
+      latitude: cluster.length === 1 ? parseFloat(topReport.latitude) : Math.round(centerLat * 1000000) / 1000000,
+      longitude: cluster.length === 1 ? parseFloat(topReport.longitude) : Math.round(centerLng * 1000000) / 1000000,
     },
-    radiusMeters,
-    riskScore: finalScore,
+    radiusMeters: DENSITY_RADIUS_METERS,
+    riskScore: displayScore,
     riskLevel,
     primaryCategory,
     categoryCounts,
@@ -240,17 +320,24 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
     summary,
     confirmationsCount: totalConfirmations,
     disputesCount: totalDisputes,
-    reports: cluster.map((r) => ({
-      id: r.id,
-      category: r.category,
-      title: r.title,
-      description: r.description,
-      locationName: r.location_name,
-      createdAt: r.created_at,
-      upvotesCount: parseInt(r.upvotes_count || 0, 10),
-      confirmationsCount: parseInt(r.confirmations_count || 0, 10),
-      authorFullName: r.author_full_name || 'Nirbhay Member',
-    })),
+    reports: cluster.map((r) => {
+      const rawLat = parseFloat(r.latitude);
+      const rawLng = parseFloat(r.longitude);
+      console.log(`[REPORT_COORD_PIPELINE] HOTSPOT_CLUSTER_REPORT: ReportID=${r.id}, ClusterID=${id}, RawLat=${rawLat}, RawLng=${rawLng}, ClusterCenterLat=${centerLat}, ClusterCenterLng=${centerLng}`);
+      return {
+        id: r.id,
+        category: r.category,
+        title: r.title,
+        description: r.description,
+        locationName: r.location_name,
+        latitude: rawLat,
+        longitude: rawLng,
+        createdAt: r.created_at,
+        upvotesCount: parseInt(r.upvotes_count || 0, 10),
+        confirmationsCount: parseInt(r.confirmations_count || 0, 10),
+        authorFullName: r.author_full_name || 'Nirbhay Member',
+      };
+    }),
   };
 }
 
@@ -366,6 +453,13 @@ function pointToSegmentDistanceMeters(pLat, pLon, aLat, aLon, bLat, bLon) {
 }
 
 module.exports = {
+  CONFIRMATION_WEIGHT,
+  MAX_REPORT_SCORE,
+  DENSITY_RADIUS_METERS,
+  DENSITY_THRESHOLDS,
+  computeReportScore,
+  computePointDensity,
+  getDensityLevel,
   CATEGORY_WEIGHTS,
   haversineDistanceMeters,
   getRecencyDecay,

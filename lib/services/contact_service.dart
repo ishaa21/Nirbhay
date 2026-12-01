@@ -9,7 +9,8 @@ import 'api_config.dart';
 import 'auth_service.dart';
 
 class EmergencyContactService {
-  static final EmergencyContactService _instance = EmergencyContactService._internal();
+  static final EmergencyContactService _instance =
+      EmergencyContactService._internal();
   factory EmergencyContactService() => _instance;
   EmergencyContactService._internal();
 
@@ -27,14 +28,20 @@ class EmergencyContactService {
       if (raw != null && raw.isNotEmpty) {
         final List decoded = jsonDecode(raw);
         _memoryCache = decoded
-            .map((e) => EmergencyContactModel.fromJson(Map<String, dynamic>.from(e as Map)))
+            .map(
+              (e) => EmergencyContactModel.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ),
+            )
             .toList();
         return List<EmergencyContactModel>.from(_memoryCache!);
       }
     } catch (e) {
       debugPrint('[ContactService] Error reading local contacts: $e');
     }
-    return _memoryCache != null ? List<EmergencyContactModel>.from(_memoryCache!) : [];
+    return _memoryCache != null
+        ? List<EmergencyContactModel>.from(_memoryCache!)
+        : [];
   }
 
   Future<void> _saveLocalContacts(List<EmergencyContactModel> contacts) async {
@@ -56,23 +63,30 @@ class EmergencyContactService {
         if (cached.isNotEmpty) {
           return {'success': true, 'contacts': cached, 'offline': true};
         }
-        return {'success': false, 'message': 'Not authenticated. Please log in.'};
+        return {
+          'success': false,
+          'message': 'Not authenticated. Please log in.',
+        };
       }
 
       final url = Uri.parse('${ApiConfig.baseUrl}/contacts');
-      final response = await http.get(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 15));
 
       final data = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
         final List rawList = data['contacts'] ?? [];
-        final contacts = rawList.map((e) => EmergencyContactModel.fromJson(e)).toList();
+        final contacts = rawList
+            .map((e) => EmergencyContactModel.fromJson(e))
+            .toList();
         await _saveLocalContacts(contacts);
         return {'success': true, 'contacts': contacts};
       } else {
@@ -84,10 +98,7 @@ class EmergencyContactService {
         if (data['error'] != null) {
           msg += ' (${data['error']})';
         }
-        return {
-          'success': false,
-          'message': msg,
-        };
+        return {'success': false, 'message': msg};
       }
     } on SocketException {
       final cached = await getLocalContacts();
@@ -97,7 +108,8 @@ class EmergencyContactService {
       return {
         'success': false,
         'offline': true,
-        'message': 'No internet connection. No cached emergency contacts found.',
+        'message':
+            'No internet connection. No cached emergency contacts found.',
       };
     } on TimeoutException {
       final cached = await getLocalContacts();
@@ -131,23 +143,28 @@ class EmergencyContactService {
     try {
       final token = await AuthService().getToken();
       if (token == null || token.isEmpty) {
-        return {'success': false, 'message': 'Not authenticated. Please log in.'};
+        return {
+          'success': false,
+          'message': 'Not authenticated. Please log in.',
+        };
       }
 
       final url = Uri.parse('${ApiConfig.baseUrl}/contacts');
-      final response = await http.post(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'name': name,
-          'phone': phone,
-          'relationship': relationship ?? '',
-          'autoAlert': autoAlert,
-        }),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({
+              'name': name,
+              'phone': phone,
+              'relationship': relationship ?? '',
+              'autoAlert': autoAlert,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
 
       final data = jsonDecode(response.body);
 
@@ -195,7 +212,10 @@ class EmergencyContactService {
     try {
       final token = await AuthService().getToken();
       if (token == null || token.isEmpty) {
-        return {'success': false, 'message': 'Not authenticated. Please log in.'};
+        return {
+          'success': false,
+          'message': 'Not authenticated. Please log in.',
+        };
       }
 
       final url = Uri.parse('${ApiConfig.baseUrl}/contacts/$contactId');
@@ -205,14 +225,16 @@ class EmergencyContactService {
       if (relationship != null) bodyMap['relationship'] = relationship;
       if (autoAlert != null) bodyMap['autoAlert'] = autoAlert;
 
-      final response = await http.put(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(bodyMap),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .put(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode(bodyMap),
+          )
+          .timeout(const Duration(seconds: 15));
 
       final data = jsonDecode(response.body);
 
@@ -256,17 +278,22 @@ class EmergencyContactService {
     try {
       final token = await AuthService().getToken();
       if (token == null || token.isEmpty) {
-        return {'success': false, 'message': 'Not authenticated. Please log in.'};
+        return {
+          'success': false,
+          'message': 'Not authenticated. Please log in.',
+        };
       }
 
       final url = Uri.parse('${ApiConfig.baseUrl}/contacts/$contactId');
-      final response = await http.delete(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .delete(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 15));
 
       final data = jsonDecode(response.body);
 

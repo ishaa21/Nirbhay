@@ -1,16 +1,22 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import '../models/journey_model.dart';
 import 'api_config.dart';
 import 'auth_service.dart';
+import 'device_sms_service.dart';
 
 class JourneyService {
   static final JourneyService _instance = JourneyService._internal();
   factory JourneyService() => _instance;
   JourneyService._internal();
+
+  static const MethodChannel _shareChannel = MethodChannel(
+    'com.ishaa21.nirbhay/share',
+  );
 
   // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -62,10 +68,11 @@ class JourneyService {
   // ── API Methods ────────────────────────────────────────────────────────────
 
   /// Start a new live journey session.
-  /// Optionally pass [destination] text (e.g. "Home", "Office").
-  /// Pass [forceNew] = true to automatically replace any stale/existing active journey.
+  /// [shareMode] is 'manual' (native share sheet) or 'contacts' (SMS to selected contacts).
   Future<Map<String, dynamic>> startJourney({
     String? destination,
+    String shareMode = 'manual',
+    List<String>? selectedContactIds,
     bool routeDeviationEnabled = true,
     int deviationThresholdMeters = 150,
     bool forceNew = false,
@@ -78,11 +85,13 @@ class JourneyService {
 
       final position = await _tryGetLocation();
       final body = <String, dynamic>{
+        'shareMode': shareMode,
+        if (selectedContactIds != null) 'selectedContactIds': selectedContactIds,
         'routeDeviationEnabled': routeDeviationEnabled,
         'deviationThresholdMeters': deviationThresholdMeters,
         'forceNew': forceNew,
-        if (destination != null && destination.isNotEmpty)
-          'destination': destination,
+        if (destination != null && destination.trim().isNotEmpty)
+          'destination': destination.trim(),
         if (position != null) 'latitude': position.latitude,
         if (position != null) 'longitude': position.longitude,
       };
@@ -115,24 +124,18 @@ class JourneyService {
           'notifications': data['notifications'],
         };
       } else if (response.statusCode == 409) {
-        if (!forceNew) {
-          // Attempt auto-recovery by forcing new journey
-          return await startJourney(
-            destination: destination,
-            routeDeviationEnabled: routeDeviationEnabled,
-            deviationThresholdMeters: deviationThresholdMeters,
-            forceNew: true,
-          );
-        }
         return {
           'success': false,
           'alreadyActive': true,
+          'journeyId': data['journeyId'],
           'message': data['message'] ?? 'A journey is already active.',
         };
       } else {
         return {
           'success': false,
-          'message': data['message'] ?? 'Failed to start journey (${response.statusCode}).',
+          'message':
+              data['message'] ??
+              'Failed to start journey (${response.statusCode}).',
         };
       }
     } on TimeoutException {
@@ -147,7 +150,11 @@ class JourneyService {
     try {
       final headers = await _authHeaders();
       if (!headers.containsKey('Authorization')) {
-        return {'success': false, 'active': false, 'message': 'Not authenticated.'};
+        return {
+          'success': false,
+          'active': false,
+          'message': 'Not authenticated.',
+        };
       }
 
       final response = await http
@@ -161,7 +168,11 @@ class JourneyService {
           data = decoded;
         }
       } catch (_) {
-        return {'success': false, 'active': false, 'message': 'Unexpected response format.'};
+        return {
+          'success': false,
+          'active': false,
+          'message': 'Unexpected response format.',
+        };
       }
 
       if (response.statusCode == 200) {
@@ -183,7 +194,11 @@ class JourneyService {
     } on TimeoutException {
       return {'success': false, 'active': false, 'message': 'Timed out.'};
     } catch (e) {
-      return {'success': false, 'active': false, 'message': 'Connection error.'};
+      return {
+        'success': false,
+        'active': false,
+        'message': 'Connection error.',
+      };
     }
   }
 
@@ -261,13 +276,19 @@ class JourneyService {
         if (response.statusCode == 200) {
           return {'success': true, 'message': 'Journey ended.'};
         }
-        return {'success': false, 'message': 'Failed to end journey (${response.statusCode}).'};
+        return {
+          'success': false,
+          'message': 'Failed to end journey (${response.statusCode}).',
+        };
       }
 
       if (response.statusCode == 200) {
         return {
           'success': true,
-          'journey': data['journey'] != null ? JourneyModel.fromJson(data['journey']) : null,
+          'journey': data['journey'] != null
+              ? JourneyModel.fromJson(data['journey'])
+              : null,
+          'notifications': data['notifications'],
           'message': data['message'] ?? 'Journey ended.',
         };
       } else {
@@ -303,10 +324,7 @@ class JourneyService {
           .timeout(const Duration(seconds: 10));
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
-      return {
-        'success': response.statusCode == 200,
-        ...data,
-      };
+      return {'success': response.statusCode == 200, ...data};
     } catch (e) {
       return {'success': false, 'message': 'Error: $e'};
     }
@@ -334,5 +352,191 @@ class JourneyService {
     } catch (e) {
       return {'success': false, 'message': 'Error: $e'};
     }
+  }
+
+  /// Revoke public tracking link for a journey.
+  Future<Map<String, dynamic>> revokeJourney({
+    required String journeyId,
+  }) async {
+    try {
+      final headers = await _authHeaders();
+      if (!headers.containsKey('Authorization')) {
+        return {'success': false, 'message': 'Not authenticated.'};
+      }
+      final response = await http
+          .post(_url('/$journeyId/revoke'), headers: headers)
+          .timeout(const Duration(seconds: 12));
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      return {
+        'success': response.statusCode == 200 && data['success'] == true,
+        'journey': data['journey'] != null
+            ? JourneyModel.fromJson(data['journey'])
+            : null,
+        'message': data['message'] ?? 'Journey link revoked.',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Failed to revoke link: $e'};
+    }
+  }
+
+  /// Opens the native Android share sheet (WhatsApp, SMS, Telegram, etc.).
+  Future<bool> shareLinkNatively(String url, {String? destination}) async {
+    final destText = (destination != null && destination.trim().isNotEmpty)
+        ? ' to ${destination.trim()}'
+        : '';
+    final message =
+        'Track my live journey$destText on Nirbhay: $url';
+    try {
+      final ok = await _shareChannel.invokeMethod<bool>('shareText', {
+        'text': message,
+        'subject': 'Nirbhay Live Journey Link',
+      });
+      return ok == true;
+    } catch (e) {
+      debugPrint('[JourneyService] shareLinkNatively error: $e');
+      return false;
+    }
+  }
+
+  /// Dispatches SMS to selected contacts when backend returns DEVICE_REQUIRED,
+  /// or normalizes GATEWAY delivery results. Never silently reports success on failure.
+  Future<List<Map<String, dynamic>>> dispatchContactSmsFromPayload(
+    Map<String, dynamic>? notifications,
+  ) async {
+    if (notifications == null) return [];
+
+    final dispatchMode = notifications['dispatchMode']?.toString();
+    final rawRecipients = (notifications['recipients'] as List?) ?? [];
+
+    if (dispatchMode != 'DEVICE') {
+      return rawRecipients
+          .map((r) => Map<String, dynamic>.from(r as Map))
+          .toList();
+    }
+
+    final deviceSms = notifications['deviceSms'] as Map<String, dynamic>?;
+    if (deviceSms == null) {
+      return rawRecipients
+          .map((r) => Map<String, dynamic>.from(r as Map))
+          .toList();
+    }
+
+    final messageBody = deviceSms['messageBody']?.toString() ?? '';
+    final deviceRecipients = (deviceSms['recipients'] as List?) ?? [];
+    final resultsByContactId = <String, Map<String, dynamic>>{};
+
+    for (final r in rawRecipients) {
+      final map = Map<String, dynamic>.from(r as Map);
+      final cid = map['contactId']?.toString() ?? '';
+      resultsByContactId[cid] = map;
+    }
+
+    if (deviceRecipients.isEmpty) {
+      return resultsByContactId.values.toList();
+    }
+
+    final deviceSmsService = DeviceSmsService();
+    if (!deviceSmsService.isAndroid) {
+      for (final r in deviceRecipients) {
+        final map = Map<String, dynamic>.from(r as Map);
+        final cid = map['contactId']?.toString() ?? '';
+        resultsByContactId[cid] = {
+          ...map,
+          'status': 'FAILED',
+          'errorMessage': 'Direct SMS is only supported on Android devices.',
+        };
+      }
+      return resultsByContactId.values.toList();
+    }
+
+    final caps = await deviceSmsService.checkCapabilities();
+    bool hasPerm = caps['hasSendSmsPermission'] == true;
+    if (!hasPerm) {
+      hasPerm = await deviceSmsService.requestSendPermission();
+    }
+
+    if (!hasPerm) {
+      for (final r in deviceRecipients) {
+        final map = Map<String, dynamic>.from(r as Map);
+        final cid = map['contactId']?.toString() ?? '';
+        resultsByContactId[cid] = {
+          ...map,
+          'status': 'FAILED',
+          'errorMessage': 'SMS permission denied on device.',
+        };
+      }
+      return resultsByContactId.values.toList();
+    }
+
+    final smsMessages = <DeviceSmsMessage>[];
+    final reqIdToContactId = <String, String>{};
+    for (final r in deviceRecipients) {
+      final map = Map<String, dynamic>.from(r as Map);
+      final cid = map['contactId']?.toString() ?? '';
+      final reqId = map['notificationId']?.toString() ??
+          'journey_${cid}_${DateTime.now().millisecondsSinceEpoch}';
+      final phone = map['dispatchPhone']?.toString() ??
+          map['contactPhone']?.toString() ??
+          '';
+      reqIdToContactId[reqId] = cid;
+      smsMessages.add(
+        DeviceSmsMessage(
+          clientRequestId: reqId,
+          phone: phone,
+          body: messageBody,
+        ),
+      );
+    }
+
+    final sendResults = await deviceSmsService.sendMessages(smsMessages);
+    final pendingIds = <String>{};
+    for (final sr in sendResults) {
+      final cid = reqIdToContactId[sr.clientRequestId] ?? '';
+      final existing = resultsByContactId[cid] ?? {};
+      if (sr.status == 'FAILED') {
+        resultsByContactId[cid] = {
+          ...existing,
+          'status': 'FAILED',
+          'errorMessage': sr.errorMessage ?? 'Failed to queue SMS on device.',
+        };
+      } else {
+        pendingIds.add(sr.clientRequestId);
+      }
+    }
+
+    if (pendingIds.isNotEmpty) {
+      final outcomes = await deviceSmsService.waitForOutcomes(
+        pendingIds,
+        timeout: const Duration(seconds: 20),
+      );
+      for (final reqId in pendingIds) {
+        final cid = reqIdToContactId[reqId] ?? '';
+        final existing = resultsByContactId[cid] ?? {};
+        final outcome = outcomes[reqId];
+        final outcomeStatus = outcome?.deliveredStatus ?? outcome?.sentStatus;
+        final outcomeError = outcome?.deliveredError ?? outcome?.sentError;
+        if (outcome == null || outcomeStatus == null) {
+          resultsByContactId[cid] = {
+            ...existing,
+            'status': 'FAILED',
+            'errorMessage': 'SMS delivery confirmation timed out.',
+          };
+        } else if (outcomeStatus == 'SENT' || outcomeStatus == 'DELIVERED') {
+          resultsByContactId[cid] = {
+            ...existing,
+            'status': 'SENT',
+            'errorMessage': null,
+          };
+        } else {
+          resultsByContactId[cid] = {
+            ...existing,
+            'status': 'FAILED',
+            'errorMessage': outcomeError ?? 'SMS failed to send.',
+          };
+        }
+      }
+    }
+
+    return resultsByContactId.values.toList();
   }
 }

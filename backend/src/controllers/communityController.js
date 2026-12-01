@@ -57,6 +57,35 @@ const maskAuthorName = (fullName) => {
 };
 
 /**
+ * Forward geocodes a location query using OpenStreetMap Nominatim with safe timeout.
+ */
+const geocodeLocationName = async (query) => {
+  if (!query || typeof query !== 'string' || query.trim().length < 2) return null;
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query.trim())}&limit=1`;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'NirbhaySafetyApp/1.0', Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0 && data[0].lat && data[0].lon) {
+      return {
+        lat: parseFloat(data[0].lat),
+        lng: parseFloat(data[0].lon),
+        displayName: data[0].display_name,
+      };
+    }
+  } catch (err) {
+    // Graceful fallback
+  }
+  return null;
+};
+
+/**
  * GET /api/community/posts
  * Paginated feed with category, sort, and nearby filters.
  */
@@ -311,7 +340,7 @@ const getPostById = async (req, res) => {
  */
 const createPost = async (req, res) => {
   const userId = req.userId;
-  const { title, description, category, location_name, latitude, longitude } = req.body;
+  const { title, description, category, location_name, latitude, longitude, exact_location, is_exact } = req.body;
 
   // Validation
   if (!title || typeof title !== 'string' || title.trim().length < 3) {
@@ -348,14 +377,36 @@ const createPost = async (req, res) => {
     });
   }
 
-  // Location validation & privacy coarsening
-  const coarseLat = coarsenCoordinate(latitude);
-  const coarseLng = coarsenCoordinate(longitude);
+  // Location validation: user-picked location is the sole source.
+  // Reject missing, NaN or invalid coordinates. No auto-geocode or city-center fallback.
+  let reportLat = null;
+  let reportLng = null;
 
-  if (coarseLat !== null && (coarseLat < -90 || coarseLat > 90)) {
+  if (latitude !== undefined && latitude !== null && latitude !== '') {
+    const parsedLat = parseFloat(latitude);
+    if (!isNaN(parsedLat)) {
+      reportLat = Math.round(parsedLat * 10000000) / 10000000;
+    }
+  }
+
+  if (longitude !== undefined && longitude !== null && longitude !== '') {
+    const parsedLng = parseFloat(longitude);
+    if (!isNaN(parsedLng)) {
+      reportLng = Math.round(parsedLng * 10000000) / 10000000;
+    }
+  }
+
+  if (reportLat === null || reportLng === null) {
+    return res.status(400).json({
+      success: false,
+      message: 'Valid incident coordinates (latitude and longitude) are required.',
+    });
+  }
+
+  if (reportLat < -90 || reportLat > 90) {
     return res.status(400).json({ success: false, message: 'Latitude out of range [-90, 90].' });
   }
-  if (coarseLng !== null && (coarseLng < -180 || coarseLng > 180)) {
+  if (reportLng < -180 || reportLng > 180) {
     return res.status(400).json({ success: false, message: 'Longitude out of range [-180, 180].' });
   }
 
@@ -375,37 +426,43 @@ const createPost = async (req, res) => {
         title.trim(),
         description.trim(),
         cleanLocationName,
-        coarseLat,
-        coarseLng,
+        reportLat,
+        reportLng,
       ]
     );
 
     const post = insertResult.rows[0];
 
+    console.log(`[REPORT_COORD_PIPELINE] DB_INSERT_CONFIRMED: PostID=${post.id}, StoredLat=${post.latitude}, StoredLng=${post.longitude}`);
+
     // Fetch user's name
     const userRes = await db.query('SELECT full_name FROM users WHERE id = $1', [userId]);
     const authorName = userRes.rows.length > 0 ? maskAuthorName(userRes.rows[0].full_name) : 'You';
 
+    const responsePost = {
+      id: post.id,
+      category: post.category,
+      title: post.title,
+      description: post.description,
+      locationName: post.location_name,
+      latitude: post.latitude ? parseFloat(post.latitude) : null,
+      longitude: post.longitude ? parseFloat(post.longitude) : null,
+      upvotesCount: 0,
+      commentsCount: 0,
+      authorName,
+      authorId: post.user_id,
+      createdAt: post.created_at,
+      updatedAt: post.updated_at,
+      hasUpvoted: false,
+      isOwner: true,
+    };
+
+    console.log(`[REPORT_COORD_PIPELINE] API_POST_RESPONSE: PostID=${responsePost.id}, ApiLat=${responsePost.latitude}, ApiLng=${responsePost.longitude}`);
+
     return res.status(201).json({
       success: true,
       message: 'Safety report posted successfully.',
-      post: {
-        id: post.id,
-        category: post.category,
-        title: post.title,
-        description: post.description,
-        locationName: post.location_name,
-        latitude: post.latitude ? parseFloat(post.latitude) : null,
-        longitude: post.longitude ? parseFloat(post.longitude) : null,
-        upvotesCount: 0,
-        commentsCount: 0,
-        authorName,
-        authorId: post.user_id,
-        createdAt: post.created_at,
-        updatedAt: post.updated_at,
-        hasUpvoted: false,
-        isOwner: true,
-      },
+      post: responsePost,
     });
   } catch (error) {
     console.error('[COMMUNITY] Error creating post:', error);
@@ -424,7 +481,7 @@ const createPost = async (req, res) => {
 const updatePost = async (req, res) => {
   const userId = req.userId;
   const { id } = req.params;
-  const { title, description, category } = req.body;
+  const { title, description, category, location_name, latitude, longitude } = req.body;
 
   if (!isValidUuid(id)) {
     return res.status(400).json({ success: false, message: 'Invalid post ID format.' });
@@ -487,6 +544,31 @@ const updatePost = async (req, res) => {
       }
       params.push(cleanCat);
       updates.push(`category = $${params.length}`);
+    }
+
+    if (location_name !== undefined) {
+      const cleanLoc = location_name && typeof location_name === 'string'
+        ? location_name.trim().slice(0, 255)
+        : null;
+      params.push(cleanLoc);
+      updates.push(`location_name = $${params.length}`);
+    }
+
+    if (latitude !== undefined && longitude !== undefined) {
+      if (latitude === null && longitude === null) {
+        updates.push('latitude = NULL');
+        updates.push('longitude = NULL');
+      } else {
+        const parsedLat = parseFloat(latitude);
+        const parsedLng = parseFloat(longitude);
+        if (isNaN(parsedLat) || isNaN(parsedLng) || parsedLat < -90 || parsedLat > 90 || parsedLng < -180 || parsedLng > 180) {
+          return res.status(400).json({ success: false, message: 'Invalid coordinates provided.' });
+        }
+        params.push(Math.round(parsedLat * 10000000) / 10000000);
+        updates.push(`latitude = $${params.length}`);
+        params.push(Math.round(parsedLng * 10000000) / 10000000);
+        updates.push(`longitude = $${params.length}`);
+      }
     }
 
     if (updates.length === 0) {
@@ -584,7 +666,10 @@ const deletePost = async (req, res) => {
 
 /**
  * POST /api/community/posts/:id/upvote
- * Upvote a post. Toggles off if already upvoted or adds if not upvoted.
+ * POST /api/community/posts/:id/confirm
+ * Confirm / upvote a post ("This is true / I experienced this too").
+ * Toggles off if already confirmed or adds if not confirmed.
+ * Enforces: One confirmation per logged-in user, non-self, removable.
  */
 const upvotePost = async (req, res) => {
   const userId = req.userId;
@@ -597,54 +682,76 @@ const upvotePost = async (req, res) => {
   try {
     // Check if post exists and is active
     const postRes = await db.query(
-      "SELECT id, status, upvotes_count FROM community_posts WHERE id = $1 AND status = 'ACTIVE'",
+      "SELECT id, user_id, status, upvotes_count, confirmations_count FROM community_posts WHERE id = $1 AND status = 'ACTIVE'",
       [id]
     );
     if (postRes.rows.length === 0) {
       return res.status(404).json({ success: false, message: 'Active post not found.' });
     }
 
-    // Check if already upvoted
+    const post = postRes.rows[0];
+
+    // Phase 2 Rule: Reject confirmation on user's own report
+    if (post.user_id === userId) {
+      return res.status(403).json({
+        success: false,
+        message: 'You cannot confirm or upvote your own report.',
+      });
+    }
+
+    // Check if already confirmed/upvoted
     const existingUpvote = await db.query(
       'SELECT id FROM community_upvotes WHERE post_id = $1 AND user_id = $2',
       [id, userId]
     );
 
     if (existingUpvote.rows.length > 0) {
-      // Toggle off / remove upvote
+      // Toggle off / remove confirmation
       await db.query('DELETE FROM community_upvotes WHERE post_id = $1 AND user_id = $2', [id, userId]);
       const updated = await db.query(
-        'UPDATE community_posts SET upvotes_count = GREATEST(0, upvotes_count - 1) WHERE id = $1 RETURNING upvotes_count',
+        `UPDATE community_posts 
+         SET upvotes_count = GREATEST(0, upvotes_count - 1),
+             confirmations_count = GREATEST(0, confirmations_count - 1)
+         WHERE id = $1 
+         RETURNING upvotes_count, confirmations_count`,
         [id]
       );
       return res.status(200).json({
         success: true,
         upvoted: false,
+        confirmed: false,
         upvotesCount: updated.rows[0].upvotes_count,
-        message: 'Upvote removed.',
+        confirmationsCount: updated.rows[0].confirmations_count,
+        message: 'Confirmation removed.',
       });
     } else {
-      // Add upvote
+      // Add confirmation (enforced with UNIQUE (post_id, user_id) in database)
       await db.query(
         'INSERT INTO community_upvotes (post_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
         [id, userId]
       );
       const updated = await db.query(
-        'UPDATE community_posts SET upvotes_count = upvotes_count + 1 WHERE id = $1 RETURNING upvotes_count',
+        `UPDATE community_posts 
+         SET upvotes_count = upvotes_count + 1,
+             confirmations_count = confirmations_count + 1
+         WHERE id = $1 
+         RETURNING upvotes_count, confirmations_count`,
         [id]
       );
       return res.status(200).json({
         success: true,
         upvoted: true,
+        confirmed: true,
         upvotesCount: updated.rows[0].upvotes_count,
-        message: 'Post upvoted.',
+        confirmationsCount: updated.rows[0].confirmations_count,
+        message: 'Report confirmed.',
       });
     }
   } catch (error) {
-    console.error('[COMMUNITY] Error upvoting post:', error);
+    console.error('[COMMUNITY] Error confirming post:', error);
     return res.status(500).json({
       success: false,
-      message: 'Failed to update upvote.',
+      message: 'Failed to update confirmation.',
       error: error.message,
     });
   }
@@ -652,7 +759,8 @@ const upvotePost = async (req, res) => {
 
 /**
  * DELETE /api/community/posts/:id/upvote
- * Explicitly remove upvote.
+ * DELETE /api/community/posts/:id/confirm
+ * Explicitly remove confirmation.
  */
 const removeUpvote = async (req, res) => {
   const userId = req.userId;
@@ -663,6 +771,14 @@ const removeUpvote = async (req, res) => {
   }
 
   try {
+    const postRes = await db.query(
+      "SELECT id, user_id, status FROM community_posts WHERE id = $1 AND status = 'ACTIVE'",
+      [id]
+    );
+    if (postRes.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Active post not found.' });
+    }
+
     const deleted = await db.query(
       'DELETE FROM community_upvotes WHERE post_id = $1 AND user_id = $2 RETURNING id',
       [id, userId]
@@ -670,29 +786,37 @@ const removeUpvote = async (req, res) => {
 
     if (deleted.rows.length > 0) {
       const updated = await db.query(
-        'UPDATE community_posts SET upvotes_count = GREATEST(0, upvotes_count - 1) WHERE id = $1 RETURNING upvotes_count',
+        `UPDATE community_posts 
+         SET upvotes_count = GREATEST(0, upvotes_count - 1),
+             confirmations_count = GREATEST(0, confirmations_count - 1)
+         WHERE id = $1 
+         RETURNING upvotes_count, confirmations_count`,
         [id]
       );
       return res.status(200).json({
         success: true,
         upvoted: false,
+        confirmed: false,
         upvotesCount: updated.rows[0].upvotes_count,
-        message: 'Upvote removed.',
+        confirmationsCount: updated.rows[0].confirmations_count,
+        message: 'Confirmation removed.',
       });
     }
 
-    const current = await db.query('SELECT upvotes_count FROM community_posts WHERE id = $1', [id]);
+    const current = await db.query('SELECT upvotes_count, confirmations_count FROM community_posts WHERE id = $1', [id]);
     return res.status(200).json({
       success: true,
       upvoted: false,
+      confirmed: false,
       upvotesCount: current.rows[0]?.upvotes_count || 0,
-      message: 'Post was not upvoted.',
+      confirmationsCount: current.rows[0]?.confirmations_count || 0,
+      message: 'Post was not confirmed.',
     });
   } catch (error) {
-    console.error('[COMMUNITY] Error removing upvote:', error);
+    console.error('[COMMUNITY] Error removing confirmation:', error);
     return res.status(500).json({
       success: false,
-      message: 'Failed to remove upvote.',
+      message: 'Failed to remove confirmation.',
       error: error.message,
     });
   }
@@ -1062,7 +1186,7 @@ const fetchActiveSafetyReports = async ({
     "NOT (p.moderation_status = 'FLAGGED' AND p.reports_count >= 3)",
     "p.latitude IS NOT NULL",
     "p.longitude IS NOT NULL",
-    "p.created_at >= NOW() - INTERVAL '30 days'",
+    "p.created_at >= NOW() - INTERVAL '180 days'",
   ];
   const params = [];
 
@@ -1150,20 +1274,22 @@ const fetchActiveSafetyReports = async ({
  */
 const getSafetyHotspots = async (req, res) => {
   try {
-    const { minLat, minLng, maxLat, maxLng, latitude, longitude, radiusKm, category } = req.query;
+    const { minLat, minLng, maxLat, maxLng, latitude, longitude, radiusKm, category, all, individual } = req.query;
 
     const reports = await fetchActiveSafetyReports({
-      minLat,
-      minLng,
-      maxLat,
-      maxLng,
-      latitude,
-      longitude,
-      radiusKm,
+      minLat: all === 'true' ? undefined : minLat,
+      minLng: all === 'true' ? undefined : minLng,
+      maxLat: all === 'true' ? undefined : maxLat,
+      maxLng: all === 'true' ? undefined : maxLng,
+      latitude: all === 'true' ? undefined : latitude,
+      longitude: all === 'true' ? undefined : longitude,
+      radiusKm: all === 'true' ? undefined : radiusKm,
       category,
     });
 
-    const clusters = clusterReports(reports);
+    const clusters = individual === 'true'
+      ? reports.map((r) => [r])
+      : clusterReports(reports);
     const hotspots = [];
 
     for (const cluster of clusters) {
@@ -1361,20 +1487,31 @@ const submitHotspotFeedback = async (req, res) => {
 
     let targetPostId = postId;
 
-    // If postId is not provided directly, find the primary post associated with this hotspot ID
-    if (!targetPostId) {
-      const match = req.params.id.match(/^hotspot_(-?\d+)_(-?\d+)$/);
+    // If postId is not provided directly or is not a valid UUID, find the primary post from hotspot ID or centroid
+    if (!targetPostId || !isValidUuid(targetPostId)) {
+      const match = req.params.id.match(/(-?\d+)_(-?\d+)/);
       if (match) {
         const approxLat = parseInt(match[1], 10) / 1000;
         const approxLng = parseInt(match[2], 10) / 1000;
-        const reports = await fetchActiveSafetyReports({
-          latitude: approxLat,
-          longitude: approxLng,
-          radiusKm: 0.5,
-        });
-        if (reports.length > 0) {
-          targetPostId = reports[0].id;
+        const reportsRes = await db.query(
+          `SELECT id FROM community_posts 
+           WHERE status = 'ACTIVE' 
+             AND latitude IS NOT NULL AND longitude IS NOT NULL
+           ORDER BY (
+             6371000 * acos(
+               cos(radians($1)) * cos(radians(latitude)) *
+               cos(radians(longitude) - radians($2)) +
+               sin(radians($1)) * sin(radians(latitude))
+             )
+           ) ASC
+           LIMIT 1`,
+          [approxLat, approxLng]
+        );
+        if (reportsRes.rows.length > 0) {
+          targetPostId = reportsRes.rows[0].id;
         }
+      } else if (isValidUuid(req.params.id)) {
+        targetPostId = req.params.id;
       }
     }
 

@@ -98,7 +98,10 @@ class CommunityService {
           .get(_url('/posts', queryParams), headers: headers)
           .timeout(const Duration(seconds: 15));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to load community feed.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to load community feed.',
+      );
 
       if (response.statusCode == 200 && data['success'] == true) {
         final List<CommunityPost> posts = (data['posts'] as List? ?? [])
@@ -118,14 +121,24 @@ class CommunityService {
       } else {
         return {
           'success': false,
-          'message': data['message'] ?? 'Failed to load community feed (${response.statusCode}).',
+          'message':
+              data['message'] ??
+              'Failed to load community feed (${response.statusCode}).',
           'posts': <CommunityPost>[],
         };
       }
     } on TimeoutException {
-      return {'success': false, 'message': 'Request timed out. Please pull down to refresh.', 'posts': <CommunityPost>[]};
+      return {
+        'success': false,
+        'message': 'Request timed out. Please pull down to refresh.',
+        'posts': <CommunityPost>[],
+      };
     } catch (e) {
-      return {'success': false, 'message': 'Network error: $e', 'posts': <CommunityPost>[]};
+      return {
+        'success': false,
+        'message': 'Network error: $e',
+        'posts': <CommunityPost>[],
+      };
     }
   }
 
@@ -137,15 +150,23 @@ class CommunityService {
           .get(_url('/posts/$id'), headers: headers)
           .timeout(const Duration(seconds: 12));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Post not found.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Post not found.',
+      );
 
-      if (response.statusCode == 200 && data['success'] == true && data['post'] != null) {
+      if (response.statusCode == 200 &&
+          data['success'] == true &&
+          data['post'] != null) {
         return {
           'success': true,
           'post': CommunityPost.fromJson(data['post'] as Map<String, dynamic>),
         };
       } else {
-        return {'success': false, 'message': data['message'] ?? 'Post not found.'};
+        return {
+          'success': false,
+          'message': data['message'] ?? 'Post not found.',
+        };
       }
     } catch (e) {
       return {'success': false, 'message': 'Error loading post: $e'};
@@ -160,11 +181,15 @@ class CommunityService {
     String? locationName,
     double? latitude,
     double? longitude,
+    bool exactLocation = false,
   }) async {
     try {
       final headers = await _headers(requireAuth: true);
       if (!headers.containsKey('Authorization')) {
-        return {'success': false, 'message': 'Please log in to report a safety concern.'};
+        return {
+          'success': false,
+          'message': 'Please log in to report a safety concern.',
+        };
       }
 
       final body = <String, dynamic>{
@@ -177,21 +202,32 @@ class CommunityService {
       }
       if (latitude != null) body['latitude'] = latitude;
       if (longitude != null) body['longitude'] = longitude;
+      if (exactLocation) body['exact_location'] = true;
 
       final response = await http
           .post(_url('/posts'), headers: headers, body: jsonEncode(body))
           .timeout(const Duration(seconds: 15));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to publish report.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to publish report.',
+      );
 
-      if (response.statusCode == 201 && data['success'] == true && data['post'] != null) {
+      if (response.statusCode == 201 &&
+          data['success'] == true &&
+          data['post'] != null) {
         return {
           'success': true,
           'post': CommunityPost.fromJson(data['post'] as Map<String, dynamic>),
           'message': data['message'] ?? 'Report published successfully.',
         };
       } else {
-        return {'success': false, 'message': data['message'] ?? 'Failed to publish report (${response.statusCode}).'};
+        return {
+          'success': false,
+          'message':
+              data['message'] ??
+              'Failed to publish report (${response.statusCode}).',
+        };
       }
     } catch (e) {
       return {'success': false, 'message': 'Failed to submit report: $e'};
@@ -204,32 +240,51 @@ class CommunityService {
     String? title,
     String? description,
     String? category,
+    String? locationName,
+    double? latitude,
+    double? longitude,
   }) async {
     try {
       final headers = await _headers(requireAuth: true);
       if (!headers.containsKey('Authorization')) {
-        return {'success': false, 'message': 'Please log in to update this post.'};
+        return {
+          'success': false,
+          'message': 'Please log in to update this post.',
+        };
       }
 
       final body = <String, dynamic>{};
       if (title != null) body['title'] = title;
       if (description != null) body['description'] = description;
       if (category != null) body['category'] = category;
+      if (locationName != null) body['location_name'] = locationName;
+      if (latitude != null) body['latitude'] = latitude;
+      if (longitude != null) body['longitude'] = longitude;
 
       final response = await http
           .patch(_url('/posts/$id'), headers: headers, body: jsonEncode(body))
-          .timeout(const Duration(seconds: 12));
+          .timeout(const Duration(seconds: 15));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to update post.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to update post.',
+      );
 
-      if (response.statusCode == 200 && data['success'] == true && data['post'] != null) {
+      if (response.statusCode == 200 &&
+          data['success'] == true &&
+          data['post'] != null) {
         return {
           'success': true,
           'post': CommunityPost.fromJson(data['post'] as Map<String, dynamic>),
           'message': data['message'] ?? 'Post updated successfully.',
         };
       } else {
-        return {'success': false, 'message': data['message'] ?? 'Failed to update post (${response.statusCode}).'};
+        return {
+          'success': false,
+          'message':
+              data['message'] ??
+              'Failed to update post (${response.statusCode}).',
+        };
       }
     } catch (e) {
       return {'success': false, 'message': 'Error updating post: $e'};
@@ -241,19 +296,30 @@ class CommunityService {
     try {
       final headers = await _headers(requireAuth: true);
       if (!headers.containsKey('Authorization')) {
-        return {'success': false, 'message': 'Please log in to delete this post.'};
+        return {
+          'success': false,
+          'message': 'Please log in to delete this post.',
+        };
       }
 
       final response = await http
           .delete(_url('/posts/$id'), headers: headers)
           .timeout(const Duration(seconds: 10));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to delete post.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to delete post.',
+      );
 
       if (response.statusCode == 200 && data['success'] == true) {
         return {'success': true, 'message': data['message'] ?? 'Post deleted.'};
       } else {
-        return {'success': false, 'message': data['message'] ?? 'Failed to delete post (${response.statusCode}).'};
+        return {
+          'success': false,
+          'message':
+              data['message'] ??
+              'Failed to delete post (${response.statusCode}).',
+        };
       }
     } catch (e) {
       return {'success': false, 'message': 'Error deleting post: $e'};
@@ -272,16 +338,30 @@ class CommunityService {
           .post(_url('/posts/$id/upvote'), headers: headers)
           .timeout(const Duration(seconds: 10));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to update vote.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to update vote.',
+      );
 
       if (response.statusCode == 200 && data['success'] == true) {
         return {
           'success': true,
           'upvoted': data['upvoted'] as bool? ?? false,
+          'confirmed':
+              data['confirmed'] as bool? ?? data['upvoted'] as bool? ?? false,
           'upvotesCount': data['upvotesCount'] as int? ?? 0,
+          'confirmationsCount':
+              data['confirmationsCount'] as int? ??
+              data['upvotesCount'] as int? ??
+              0,
         };
       } else {
-        return {'success': false, 'message': data['message'] ?? 'Failed to update vote (${response.statusCode}).'};
+        return {
+          'success': false,
+          'message':
+              data['message'] ??
+              'Failed to update vote (${response.statusCode}).',
+        };
       }
     } catch (e) {
       return {'success': false, 'message': 'Error updating vote: $e'};
@@ -289,26 +369,50 @@ class CommunityService {
   }
 
   /// Fetch comments for a post.
-  Future<Map<String, dynamic>> getComments(String postId, {int page = 1, int limit = 50}) async {
+  Future<Map<String, dynamic>> getComments(
+    String postId, {
+    int page = 1,
+    int limit = 50,
+  }) async {
     try {
       final headers = await _headers();
       final response = await http
-          .get(_url('/posts/$postId/comments', {'page': page.toString(), 'limit': limit.toString()}), headers: headers)
+          .get(
+            _url('/posts/$postId/comments', {
+              'page': page.toString(),
+              'limit': limit.toString(),
+            }),
+            headers: headers,
+          )
           .timeout(const Duration(seconds: 10));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to load comments.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to load comments.',
+      );
 
       if (response.statusCode == 200 && data['success'] == true) {
-        final List<CommunityComment> comments = (data['comments'] as List? ?? [])
-            .map((c) => CommunityComment.fromJson(c as Map<String, dynamic>))
-            .toList();
+        final List<CommunityComment> comments =
+            (data['comments'] as List? ?? [])
+                .map(
+                  (c) => CommunityComment.fromJson(c as Map<String, dynamic>),
+                )
+                .toList();
 
         return {'success': true, 'comments': comments};
       } else {
-        return {'success': false, 'comments': <CommunityComment>[], 'message': data['message'] ?? 'Failed to load comments.'};
+        return {
+          'success': false,
+          'comments': <CommunityComment>[],
+          'message': data['message'] ?? 'Failed to load comments.',
+        };
       }
     } catch (e) {
-      return {'success': false, 'comments': <CommunityComment>[], 'message': 'Error: $e'};
+      return {
+        'success': false,
+        'comments': <CommunityComment>[],
+        'message': 'Error: $e',
+      };
     }
   }
 
@@ -328,15 +432,27 @@ class CommunityService {
           )
           .timeout(const Duration(seconds: 10));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to add comment.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to add comment.',
+      );
 
-      if (response.statusCode == 201 && data['success'] == true && data['comment'] != null) {
+      if (response.statusCode == 201 &&
+          data['success'] == true &&
+          data['comment'] != null) {
         return {
           'success': true,
-          'comment': CommunityComment.fromJson(data['comment'] as Map<String, dynamic>),
+          'comment': CommunityComment.fromJson(
+            data['comment'] as Map<String, dynamic>,
+          ),
         };
       } else {
-        return {'success': false, 'message': data['message'] ?? 'Failed to add comment (${response.statusCode}).'};
+        return {
+          'success': false,
+          'message':
+              data['message'] ??
+              'Failed to add comment (${response.statusCode}).',
+        };
       }
     } catch (e) {
       return {'success': false, 'message': 'Error adding comment: $e'};
@@ -344,30 +460,49 @@ class CommunityService {
   }
 
   /// Delete author's own comment.
-  Future<Map<String, dynamic>> deleteComment(String postId, String commentId) async {
+  Future<Map<String, dynamic>> deleteComment(
+    String postId,
+    String commentId,
+  ) async {
     try {
       final headers = await _headers(requireAuth: true);
       if (!headers.containsKey('Authorization')) {
-        return {'success': false, 'message': 'Please log in to delete this comment.'};
+        return {
+          'success': false,
+          'message': 'Please log in to delete this comment.',
+        };
       }
 
       final response = await http
           .delete(_url('/posts/$postId/comments/$commentId'), headers: headers)
           .timeout(const Duration(seconds: 10));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to delete comment.');
-      return {'success': response.statusCode == 200 && data['success'] == true, 'message': data['message']};
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to delete comment.',
+      );
+      return {
+        'success': response.statusCode == 200 && data['success'] == true,
+        'message': data['message'],
+      };
     } catch (e) {
       return {'success': false, 'message': 'Error deleting comment: $e'};
     }
   }
 
   /// Report a post for inappropriate or dangerous content.
-  Future<Map<String, dynamic>> reportPost(String postId, {required String reason, String? details}) async {
+  Future<Map<String, dynamic>> reportPost(
+    String postId, {
+    required String reason,
+    String? details,
+  }) async {
     try {
       final headers = await _headers(requireAuth: true);
       if (!headers.containsKey('Authorization')) {
-        return {'success': false, 'message': 'Please log in to submit a report.'};
+        return {
+          'success': false,
+          'message': 'Please log in to submit a report.',
+        };
       }
 
       final body = <String, dynamic>{'reason': reason};
@@ -381,7 +516,10 @@ class CommunityService {
           )
           .timeout(const Duration(seconds: 10));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to submit report.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to submit report.',
+      );
 
       return {
         'success': response.statusCode == 200 && data['success'] == true,
@@ -393,18 +531,34 @@ class CommunityService {
   }
 
   /// List authenticated user's own posts.
-  Future<Map<String, dynamic>> getMyPosts({int page = 1, int limit = 20}) async {
+  Future<Map<String, dynamic>> getMyPosts({
+    int page = 1,
+    int limit = 20,
+  }) async {
     try {
       final headers = await _headers(requireAuth: true);
       if (!headers.containsKey('Authorization')) {
-        return {'success': false, 'posts': <CommunityPost>[], 'message': 'Please log in.'};
+        return {
+          'success': false,
+          'posts': <CommunityPost>[],
+          'message': 'Please log in.',
+        };
       }
 
       final response = await http
-          .get(_url('/my-posts', {'page': page.toString(), 'limit': limit.toString()}), headers: headers)
+          .get(
+            _url('/my-posts', {
+              'page': page.toString(),
+              'limit': limit.toString(),
+            }),
+            headers: headers,
+          )
           .timeout(const Duration(seconds: 12));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to load your posts.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to load your posts.',
+      );
 
       if (response.statusCode == 200 && data['success'] == true) {
         final List<CommunityPost> posts = (data['posts'] as List? ?? [])
@@ -422,16 +576,26 @@ class CommunityService {
           'hasMore': pagination['hasMore'] ?? false,
         };
       } else {
-        return {'success': false, 'posts': <CommunityPost>[], 'message': data['message'] ?? 'Failed to load posts (${response.statusCode}).'};
+        return {
+          'success': false,
+          'posts': <CommunityPost>[],
+          'message':
+              data['message'] ??
+              'Failed to load posts (${response.statusCode}).',
+        };
       }
     } catch (e) {
-      return {'success': false, 'posts': <CommunityPost>[], 'message': 'Error: $e'};
+      return {
+        'success': false,
+        'posts': <CommunityPost>[],
+        'message': 'Error: $e',
+      };
     }
   }
 
   // ── Safety Hotspots & Route Warnings ──────────────────────────────────────
 
-  /// Fetch active safety hotspots within a bounding box or radius.
+  /// Fetch active safety hotspots within a bounding box or radius (or all reports).
   Future<Map<String, dynamic>> getSafetyHotspots({
     double? minLat,
     double? minLng,
@@ -439,14 +603,21 @@ class CommunityService {
     double? maxLng,
     double? latitude,
     double? longitude,
-    double radiusKm = 10.0,
+    double? radiusKm,
     String? category,
+    bool all = false,
+    bool individual = false,
   }) async {
     try {
       final headers = await _headers();
       final queryParams = <String, String>{};
 
-      if (minLat != null && minLng != null && maxLat != null && maxLng != null) {
+      if (all) {
+        queryParams['all'] = 'true';
+      } else if (minLat != null &&
+          minLng != null &&
+          maxLat != null &&
+          maxLng != null) {
         queryParams['minLat'] = minLat.toString();
         queryParams['minLng'] = minLng.toString();
         queryParams['maxLat'] = maxLat.toString();
@@ -454,7 +625,15 @@ class CommunityService {
       } else if (latitude != null && longitude != null) {
         queryParams['latitude'] = latitude.toString();
         queryParams['longitude'] = longitude.toString();
-        queryParams['radiusKm'] = radiusKm.toString();
+        if (radiusKm != null) {
+          queryParams['radiusKm'] = radiusKm.toString();
+        }
+      } else {
+        queryParams['all'] = 'true';
+      }
+
+      if (individual) {
+        queryParams['individual'] = 'true';
       }
 
       if (category != null && category.isNotEmpty && category != 'ALL') {
@@ -465,7 +644,10 @@ class CommunityService {
           .get(_url('/safety-hotspots', queryParams), headers: headers)
           .timeout(const Duration(seconds: 15));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to load safety hotspots.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to load safety hotspots.',
+      );
       if (data['success'] == true && data['hotspots'] is List) {
         final list = (data['hotspots'] as List)
             .whereType<Map<String, dynamic>>()
@@ -485,7 +667,11 @@ class CommunityService {
         'message': data['message'] ?? 'Failed to load hotspots.',
       };
     } catch (e) {
-      return {'success': false, 'hotspots': <SafetyHotspotModel>[], 'message': 'Error: $e'};
+      return {
+        'success': false,
+        'hotspots': <SafetyHotspotModel>[],
+        'message': 'Error: $e',
+      };
     }
   }
 
@@ -497,9 +683,14 @@ class CommunityService {
           .get(_url('/safety-hotspots/$id'), headers: headers)
           .timeout(const Duration(seconds: 15));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to load hotspot details.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to load hotspot details.',
+      );
       if (data['success'] == true && data['hotspot'] is Map<String, dynamic>) {
-        final hotspot = SafetyHotspotModel.fromJSON(data['hotspot'] as Map<String, dynamic>);
+        final hotspot = SafetyHotspotModel.fromJSON(
+          data['hotspot'] as Map<String, dynamic>,
+        );
         return {
           'success': true,
           'hotspot': hotspot,
@@ -525,20 +716,28 @@ class CommunityService {
     try {
       final headers = await _headers(requireAuth: true);
       if (!headers.containsKey('Authorization')) {
-        return {'success': false, 'message': 'Authentication required to submit feedback.'};
+        return {
+          'success': false,
+          'message': 'Authentication required to submit feedback.',
+        };
       }
 
-      final body = <String, dynamic>{
-        'type': feedbackType,
-      };
+      final body = <String, dynamic>{'type': feedbackType};
       if (postId != null) body['postId'] = postId;
       if (comments != null && comments.isNotEmpty) body['comments'] = comments;
 
       final response = await http
-          .post(_url('/safety-hotspots/$id/feedback'), headers: headers, body: jsonEncode(body))
+          .post(
+            _url('/safety-hotspots/$id/feedback'),
+            headers: headers,
+            body: jsonEncode(body),
+          )
           .timeout(const Duration(seconds: 15));
 
-      return _parseResponse(response, defaultErrorMessage: 'Failed to submit feedback.');
+      return _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to submit feedback.',
+      );
     } catch (e) {
       return {'success': false, 'message': 'Error: $e'};
     }
@@ -563,10 +762,17 @@ class CommunityService {
       if (waypoints != null) body['waypoints'] = waypoints;
 
       final response = await http
-          .post(_url('/safety-hotspots/route-check'), headers: headers, body: jsonEncode(body))
+          .post(
+            _url('/safety-hotspots/route-check'),
+            headers: headers,
+            body: jsonEncode(body),
+          )
           .timeout(const Duration(seconds: 15));
 
-      final data = _parseResponse(response, defaultErrorMessage: 'Failed to check route hotspots.');
+      final data = _parseResponse(
+        response,
+        defaultErrorMessage: 'Failed to check route hotspots.',
+      );
       if (data['success'] == true && data['upcomingHotspots'] is List) {
         final list = (data['upcomingHotspots'] as List)
             .whereType<Map<String, dynamic>>()

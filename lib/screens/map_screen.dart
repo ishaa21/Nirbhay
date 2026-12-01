@@ -8,10 +8,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/nearby_place_model.dart';
 import '../services/api_config.dart';
 import '../services/nearby_service.dart';
-import '../models/safety_hotspot_model.dart';
-import '../services/community_service.dart';
-import '../widgets/hotspot_details_sheet.dart';
-import 'package:flutter/services.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -57,28 +53,34 @@ class _MapScreenState extends State<MapScreen> {
   List<NearbyPlaceModel> _places = [];
   String _attribution = 'Data © OpenStreetMap contributors, ODbL 1.0';
 
-  // Category filter definitions
-  // Safety Heatmap state
-  final CommunityService _communityService = CommunityService();
-  bool _showSafetyHeatmap = true;
-  List<SafetyHotspotModel> _hotspots = [];
-  bool _isLoadingHotspots = false;
-  String _selectedHotspotCategory = 'ALL';
-  static const MethodChannel _routeAlertChannel = MethodChannel('com.ishaa21.nirbhay/route_alerts');
-
   final List<Map<String, dynamic>> _categories = [
     {'key': 'all', 'label': 'All Services', 'icon': Icons.shield_rounded},
-    {'key': 'police', 'label': 'Police Stations', 'icon': Icons.local_police_rounded},
-    {'key': 'hospital', 'label': 'Hospitals & Medical', 'icon': Icons.medical_services_rounded},
-    {'key': 'pharmacy', 'label': 'Pharmacies', 'icon': Icons.local_pharmacy_rounded},
-    {'key': 'fire_station', 'label': 'Fire Stations', 'icon': Icons.local_fire_department_rounded},
+    {
+      'key': 'police',
+      'label': 'Police Stations',
+      'icon': Icons.local_police_rounded,
+    },
+    {
+      'key': 'hospital',
+      'label': 'Hospitals & Medical',
+      'icon': Icons.medical_services_rounded,
+    },
+    {
+      'key': 'pharmacy',
+      'label': 'Pharmacies',
+      'icon': Icons.local_pharmacy_rounded,
+    },
+    {
+      'key': 'fire_station',
+      'label': 'Fire Stations',
+      'icon': Icons.local_fire_department_rounded,
+    },
   ];
 
   @override
   void initState() {
     super.initState();
     _loadLocationAndPlaces();
-    _checkForPendingHotspotTap();
   }
 
   @override
@@ -99,21 +101,20 @@ class _MapScreenState extends State<MapScreen> {
 
     final locResult = await _nearbyService.getCurrentLocation();
 
-    if (locResult.type != LocationResultType.success || locResult.position == null) {
+    if (locResult.type != LocationResultType.success ||
+        locResult.position == null) {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
         _locationErrorType = locResult.type;
-        _errorMessage = locResult.errorMessage ?? 'Unable to acquire GPS location.';
+        _errorMessage =
+            locResult.errorMessage ?? 'Unable to acquire GPS location.';
       });
       return;
     }
 
     _currentPosition = locResult.position;
-    await Future.wait([
-      _fetchPlacesForCategory(_selectedCategory),
-      _fetchSafetyHotspots(),
-    ]);
+    await _fetchPlacesForCategory(_selectedCategory);
   }
 
   void _onCategorySelected(String categoryKey) {
@@ -130,68 +131,11 @@ class _MapScreenState extends State<MapScreen> {
     });
   }
 
-  Future<void> _checkForPendingHotspotTap() async {
-    try {
-      final result = await _routeAlertChannel.invokeMapMethod<String, dynamic>('getPendingHotspotTap');
-      if (result != null && mounted) {
-        final lat = (result['latitude'] as num?)?.toDouble();
-        final lng = (result['longitude'] as num?)?.toDouble();
-        final hotspotId = result['hotspotId']?.toString();
-        if (lat != null && lng != null) {
-          _mapController.move(LatLng(lat, lng), 16.0);
-          if (hotspotId != null) {
-            _loadAndOpenHotspot(hotspotId);
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('[MapScreen] Check pending hotspot tap: $e');
-    }
-  }
-
-  Future<void> _fetchSafetyHotspots() async {
-    if (_currentPosition == null) return;
-    setState(() => _isLoadingHotspots = true);
-    try {
-      final res = await _communityService.getSafetyHotspots(
-        latitude: _currentPosition!.latitude,
-        longitude: _currentPosition!.longitude,
-        radiusKm: 15.0,
-        category: _selectedHotspotCategory == 'ALL' ? null : _selectedHotspotCategory,
-      );
-      if (mounted && res['success'] == true && res['hotspots'] is List<SafetyHotspotModel>) {
-        setState(() {
-          _hotspots = res['hotspots'] as List<SafetyHotspotModel>;
-        });
-      }
-    } catch (e) {
-      debugPrint('[MapScreen] Error fetching safety hotspots: $e');
-    } finally {
-      if (mounted) setState(() => _isLoadingHotspots = false);
-    }
-  }
-
-  Future<void> _loadAndOpenHotspot(String hotspotId) async {
-    try {
-      final res = await _communityService.getHotspotDetails(hotspotId);
-      if (mounted && res['success'] == true && res['hotspot'] is SafetyHotspotModel) {
-        _openHotspotDetails(res['hotspot'] as SafetyHotspotModel);
-      }
-    } catch (e) {
-      debugPrint('[MapScreen] Error opening hotspot: $e');
-    }
-  }
-
-  void _openHotspotDetails(SafetyHotspotModel hotspot) {
-    HotspotDetailsSheet.show(
-      context,
-      hotspot: hotspot,
-      onFeedbackSubmitted: _fetchSafetyHotspots,
-    );
-  }
-
   /// Fetches places for the selected category from the backend
-  Future<void> _fetchPlacesForCategory(String categoryKey, {bool forceRefresh = false}) async {
+  Future<void> _fetchPlacesForCategory(
+    String categoryKey, {
+    bool forceRefresh = false,
+  }) async {
     if (_currentPosition == null) {
       await _loadLocationAndPlaces();
       return;
@@ -238,7 +182,8 @@ class _MapScreenState extends State<MapScreen> {
       setState(() {
         _isLoading = false;
         _errorCode = res['code']?.toString();
-        _errorMessage = res['message']?.toString() ?? 'Failed to retrieve nearby services.';
+        _errorMessage =
+            res['message']?.toString() ?? 'Failed to retrieve nearby services.';
       });
     }
   }
@@ -259,7 +204,12 @@ class _MapScreenState extends State<MapScreen> {
           _mapController.fitCamera(
             CameraFit.bounds(
               bounds: bounds,
-              padding: const EdgeInsets.only(top: 80, bottom: 220, left: 40, right: 40),
+              padding: const EdgeInsets.only(
+                top: 80,
+                bottom: 220,
+                left: 40,
+                right: 40,
+              ),
               maxZoom: 16.0,
             ),
           );
@@ -279,7 +229,6 @@ class _MapScreenState extends State<MapScreen> {
   void _centerOnUser() {
     if (_currentPosition == null) {
       _loadLocationAndPlaces();
-    _checkForPendingHotspotTap();
       return;
     }
     _mapController.move(
@@ -294,10 +243,7 @@ class _MapScreenState extends State<MapScreen> {
       _selectedPlaceId = place.id;
     });
 
-    _mapController.move(
-      LatLng(place.latitude, place.longitude),
-      16.0,
-    );
+    _mapController.move(LatLng(place.latitude, place.longitude), 16.0);
 
     // Scroll corresponding card into view in the sheet
     final targetKey = _cardKeys[place.id];
@@ -317,10 +263,7 @@ class _MapScreenState extends State<MapScreen> {
       _selectedPlaceId = place.id;
     });
 
-    _mapController.move(
-      LatLng(place.latitude, place.longitude),
-      16.0,
-    );
+    _mapController.move(LatLng(place.latitude, place.longitude), 16.0);
   }
 
   /// One-tap emergency call to 112 (National Emergency Helpline)
@@ -362,7 +305,10 @@ class _MapScreenState extends State<MapScreen> {
       'https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}',
     );
     try {
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
       if (!launched) {
         _showSnackBar('Could not open map navigation application.');
       }
@@ -404,24 +350,16 @@ class _MapScreenState extends State<MapScreen> {
       body: Stack(
         children: [
           // 1. Interactive OpenStreetMap Tile Layer with Markers
-          Positioned.fill(
-            child: _buildMapWidget(),
-          ),
+          Positioned.fill(child: _buildMapWidget()),
 
           // 2. Top Header Overlay (Title, Emergency Pill, GPS indicator)
           _buildTopHeaderOverlay(),
-
-          // 2b. Safety Heatmap Category Chips (when heatmap is enabled)
-          if (_showSafetyHeatmap)
-            _buildHeatmapCategoryBar(),
 
           // 3. Floating Map Controls (Re-center & Fit bounds)
           _buildFloatingMapControls(),
 
           // 4. Draggable Scrollable Bottom Sheet with Place Cards
-          Positioned.fill(
-            child: _buildDraggableSheet(),
-          ),
+          Positioned.fill(child: _buildDraggableSheet()),
         ],
       ),
     );
@@ -458,22 +396,8 @@ class _MapScreenState extends State<MapScreen> {
           userAgentPackageName: ApiConfig.mapUserAgentPackage,
           maxZoom: 19,
         ),
-        // Safety Heatmap Zones
-        if (_showSafetyHeatmap && _hotspots.isNotEmpty)
-          CircleLayer(
-            circles: _hotspots.map((h) => CircleMarker(
-              point: LatLng(h.latitude, h.longitude),
-              radius: h.radiusMeters,
-              useRadiusInMeter: true,
-              color: h.color.withOpacity(0.25),
-              borderColor: h.borderColor,
-              borderStrokeWidth: 1.5,
-            )).toList(),
-          ),
         // Place and User Markers
-        MarkerLayer(
-          markers: _buildMapMarkers(),
-        ),
+        MarkerLayer(markers: _buildMapMarkers()),
       ],
     );
   }
@@ -486,7 +410,10 @@ class _MapScreenState extends State<MapScreen> {
     if (_currentPosition != null) {
       markers.add(
         Marker(
-          point: LatLng(_currentPosition!.latitude, _currentPosition!.longitude),
+          point: LatLng(
+            _currentPosition!.latitude,
+            _currentPosition!.longitude,
+          ),
           width: 44,
           height: 44,
           child: GestureDetector(
@@ -512,11 +439,19 @@ class _MapScreenState extends State<MapScreen> {
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 2.5),
                     boxShadow: const [
-                      BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
+                      BoxShadow(
+                        color: Colors.black26,
+                        blurRadius: 4,
+                        offset: Offset(0, 2),
+                      ),
                     ],
                   ),
                   child: const Center(
-                    child: Icon(Icons.person_pin_circle_rounded, color: Colors.white, size: 14),
+                    child: Icon(
+                      Icons.person_pin_circle_rounded,
+                      color: Colors.white,
+                      size: 14,
+                    ),
                   ),
                 ),
               ],
@@ -524,54 +459,6 @@ class _MapScreenState extends State<MapScreen> {
           ),
         ),
       );
-    }
-
-    // Safety Hotspot Centroid Pins
-    if (_showSafetyHeatmap) {
-      for (final hotspot in _hotspots) {
-        markers.add(
-          Marker(
-            point: LatLng(hotspot.latitude, hotspot.longitude),
-            width: 38,
-            height: 38,
-            alignment: Alignment.center,
-            child: GestureDetector(
-              onTap: () => _openHotspotDetails(hotspot),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: hotspot.color,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2.2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: hotspot.borderColor.withOpacity(0.55),
-                      blurRadius: 7,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.warning_amber_rounded, size: 11, color: Colors.white),
-                      const SizedBox(width: 1),
-                      Text(
-                        '${hotspot.reportCount}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      }
     }
 
     // Nearby Service Place Markers
@@ -598,7 +485,9 @@ class _MapScreenState extends State<MapScreen> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: isSelected ? markerColor.withOpacity(0.6) : Colors.black26,
+                    color: isSelected
+                        ? markerColor.withOpacity(0.6)
+                        : Colors.black26,
                     blurRadius: isSelected ? 10 : 4,
                     offset: const Offset(0, 3),
                   ),
@@ -651,7 +540,11 @@ class _MapScreenState extends State<MapScreen> {
                     color: Colors.white.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.shield_outlined, color: Colors.white, size: 20),
+                  child: const Icon(
+                    Icons.shield_outlined,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -671,14 +564,20 @@ class _MapScreenState extends State<MapScreen> {
                         _currentPosition != null
                             ? 'GPS: ${_currentPosition!.latitude.toStringAsFixed(4)}, ${_currentPosition!.longitude.toStringAsFixed(4)}'
                             : AppLocalizations.of(context).acquiringGpsFix,
-                        style: const TextStyle(fontSize: 11, color: Colors.white70),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.white70,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 // Live location status pill
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: _currentPosition != null
                         ? const Color(0xFF10B981).withOpacity(0.2)
@@ -695,9 +594,13 @@ class _MapScreenState extends State<MapScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        _currentPosition != null ? Icons.gps_fixed_rounded : Icons.gps_not_fixed_rounded,
+                        _currentPosition != null
+                            ? Icons.gps_fixed_rounded
+                            : Icons.gps_not_fixed_rounded,
                         size: 12,
-                        color: _currentPosition != null ? const Color(0xFF10B981) : Colors.orangeAccent,
+                        color: _currentPosition != null
+                            ? const Color(0xFF10B981)
+                            : Colors.orangeAccent,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -707,7 +610,9 @@ class _MapScreenState extends State<MapScreen> {
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: _currentPosition != null ? const Color(0xFF10B981) : Colors.orangeAccent,
+                          color: _currentPosition != null
+                              ? const Color(0xFF10B981)
+                              : Colors.orangeAccent,
                         ),
                       ),
                     ],
@@ -721,81 +626,6 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-
-  /// Category filter pills specifically for the Safety Heatmap layer
-  Widget _buildHeatmapCategoryBar() {
-    final l10n = AppLocalizations.of(context);
-    final categories = [
-      {'key': 'ALL', 'label': l10n.allSafetyCategories, 'icon': Icons.radar_rounded},
-      {'key': 'HARASSMENT', 'label': l10n.catHarassment, 'icon': Icons.warning_rounded},
-      {'key': 'UNSAFE_AREA', 'label': l10n.catUnsafeArea, 'icon': Icons.visibility_off_rounded},
-      {'key': 'SUSPICIOUS_ACTIVITY', 'label': l10n.catSuspiciousActivity, 'icon': Icons.remove_red_eye_rounded},
-      {'key': 'THEFT', 'label': l10n.catTheft, 'icon': Icons.pan_tool_rounded},
-      {'key': 'ROAD_SAFETY', 'label': l10n.catRoadSafety, 'icon': Icons.traffic_rounded},
-    ];
-
-    return Positioned(
-      top: 96,
-      left: 14,
-      right: 64,
-      child: SizedBox(
-        height: 36,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: categories.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 6),
-          itemBuilder: (context, index) {
-            final cat = categories[index];
-            final isSelected = _selectedHotspotCategory == cat['key'];
-            return InkWell(
-              onTap: () {
-                setState(() => _selectedHotspotCategory = cat['key'] as String);
-                _fetchSafetyHotspots();
-              },
-              borderRadius: BorderRadius.circular(18),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFFE53935) : Colors.white.withOpacity(0.92),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: isSelected ? const Color(0xFFB71C1C) : _border,
-                    width: 1,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      cat['icon'] as IconData,
-                      size: 13,
-                      color: isSelected ? Colors.white : _primary,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      cat['label'] as String,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected ? Colors.white : _primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
   /// Floating map buttons (My Location and Fit View)
   Widget _buildFloatingMapControls() {
     return Positioned(
@@ -803,30 +633,6 @@ class _MapScreenState extends State<MapScreen> {
       right: 14,
       child: Column(
         children: [
-          // Safety Heatmap Toggle
-          FloatingActionButton.small(
-            heroTag: 'btn_heatmap_toggle',
-            backgroundColor: _showSafetyHeatmap ? const Color(0xFFE53935) : _cardBg,
-            foregroundColor: _showSafetyHeatmap ? Colors.white : _primary,
-            elevation: 3,
-            tooltip: _showSafetyHeatmap
-                ? AppLocalizations.of(context).hideHeatmap
-                : AppLocalizations.of(context).showHeatmap,
-            onPressed: () {
-              setState(() => _showSafetyHeatmap = !_showSafetyHeatmap);
-            },
-            child: _isLoadingHotspots
-                ? SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: _showSafetyHeatmap ? Colors.white : _primary,
-                    ),
-                  )
-                : const Icon(Icons.local_fire_department_rounded, size: 18),
-          ),
-          const SizedBox(height: 8),
           // Re-center on user
           FloatingActionButton.small(
             heroTag: 'btn_recenter',
@@ -861,7 +667,10 @@ class _MapScreenState extends State<MapScreen> {
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: _primary),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: _primary,
+                    ),
                   )
                 : const Icon(Icons.refresh_rounded, size: 18),
           ),
@@ -930,36 +739,60 @@ class _MapScreenState extends State<MapScreen> {
                       children: [
                         if (_isResultCached)
                           InkWell(
-                            onTap: () => _fetchPlacesForCategory(_selectedCategory, forceRefresh: true),
+                            onTap: () => _fetchPlacesForCategory(
+                              _selectedCategory,
+                              forceRefresh: true,
+                            ),
                             child: Container(
                               margin: const EdgeInsets.only(right: 6),
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.amber.withOpacity(0.15),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: Colors.amber.shade700, width: 0.8),
+                                border: Border.all(
+                                  color: Colors.amber.shade700,
+                                  width: 0.8,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.history_rounded, size: 11, color: Colors.amber.shade900),
+                                  Icon(
+                                    Icons.history_rounded,
+                                    size: 11,
+                                    color: Colors.amber.shade900,
+                                  ),
                                   const SizedBox(width: 3),
                                   Text(
-                                    AppLocalizations.of(context).translate('cached'),
-                                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.amber.shade900),
+                                    AppLocalizations.of(
+                                      context,
+                                    ).translate('cached'),
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.amber.shade900,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: _chipBg,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            AppLocalizations.of(context).placesFoundCount(_places.length),
+                            AppLocalizations.of(
+                              context,
+                            ).placesFoundCount(_places.length),
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -996,7 +829,10 @@ class _MapScreenState extends State<MapScreen> {
                   padding: const EdgeInsets.only(bottom: 24),
                   child: Text(
                     _attribution,
-                    style: const TextStyle(fontSize: 10, color: _onSurfaceVariant),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: _onSurfaceVariant,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -1032,7 +868,11 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ],
             ),
-            child: const Icon(Icons.phone_in_talk_rounded, color: Colors.white, size: 18),
+            child: const Icon(
+              Icons.phone_in_talk_rounded,
+              color: Colors.white,
+              size: 18,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1040,7 +880,9 @@ class _MapScreenState extends State<MapScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).translate('immediateDangerCall112'),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('immediateDangerCall112'),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -1049,8 +891,13 @@ class _MapScreenState extends State<MapScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  AppLocalizations.of(context).translate('allIndiaHelplinePoliceMedical'),
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF6B2121)),
+                  AppLocalizations.of(
+                    context,
+                  ).translate('allIndiaHelplinePoliceMedical'),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF6B2121),
+                  ),
                 ),
               ],
             ),
@@ -1060,7 +907,9 @@ class _MapScreenState extends State<MapScreen> {
               backgroundColor: _emergencyRed,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
               elevation: 0,
             ),
             onPressed: _call112,
@@ -1133,7 +982,9 @@ class _MapScreenState extends State<MapScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: isSelected ? Colors.white : const Color(0xFF705D67),
+                      color: isSelected
+                          ? Colors.white
+                          : const Color(0xFF705D67),
                     ),
                   ),
                 ],
@@ -1155,7 +1006,9 @@ class _MapScreenState extends State<MapScreen> {
             const CircularProgressIndicator(color: _primary),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).findingNearbyCategory(_getLocalizedCategoryLabel(context, _selectedCategory)),
+              AppLocalizations.of(context).findingNearbyCategory(
+                _getLocalizedCategoryLabel(context, _selectedCategory),
+              ),
               style: const TextStyle(fontSize: 13, color: _onSurfaceVariant),
             ),
           ],
@@ -1166,7 +1019,8 @@ class _MapScreenState extends State<MapScreen> {
 
   /// Location error states (permission denied / GPS disabled)
   Widget _buildLocationErrorState() {
-    final isPerm = _locationErrorType == LocationResultType.permissionDenied ||
+    final isPerm =
+        _locationErrorType == LocationResultType.permissionDenied ||
         _locationErrorType == LocationResultType.permissionDeniedForever;
 
     return Padding(
@@ -1183,11 +1037,16 @@ class _MapScreenState extends State<MapScreen> {
             isPerm
                 ? AppLocalizations.of(context).locationPermissionNeededTitle
                 : AppLocalizations.of(context).deviceGpsTurnedOffTitle,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _onSurface),
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: _onSurface,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
-            _errorMessage ?? AppLocalizations.of(context).locationRequiredNearbyServices,
+            _errorMessage ??
+                AppLocalizations.of(context).locationRequiredNearbyServices,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 12, color: _onSurfaceVariant),
           ),
@@ -1196,17 +1055,20 @@ class _MapScreenState extends State<MapScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: _primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             ),
             onPressed: () async {
-              if (_locationErrorType == LocationResultType.permissionDeniedForever) {
+              if (_locationErrorType ==
+                  LocationResultType.permissionDeniedForever) {
                 await Geolocator.openAppSettings();
-              } else if (_locationErrorType == LocationResultType.serviceDisabled) {
+              } else if (_locationErrorType ==
+                  LocationResultType.serviceDisabled) {
                 await Geolocator.openLocationSettings();
               }
               _loadLocationAndPlaces();
-    _checkForPendingHotspotTap();
             },
             icon: const Icon(Icons.refresh_rounded, size: 16),
             label: Text(
@@ -1235,15 +1097,23 @@ class _MapScreenState extends State<MapScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            isRateLimit ? AppLocalizations.of(context).publicRateLimitReached : AppLocalizations.of(context).unableToLoadServices,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _onSurface),
+            isRateLimit
+                ? AppLocalizations.of(context).publicRateLimitReached
+                : AppLocalizations.of(context).unableToLoadServices,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: _onSurface,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
             _errorMessage ??
                 (isRateLimit
                     ? AppLocalizations.of(context).osmCooldownNotice
-                    : AppLocalizations.of(context).networkErrorVerifyConnection),
+                    : AppLocalizations.of(
+                        context,
+                      ).networkErrorVerifyConnection),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 12, color: _onSurfaceVariant),
           ),
@@ -1252,12 +1122,20 @@ class _MapScreenState extends State<MapScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: _primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             ),
-            onPressed: () => _fetchPlacesForCategory(_selectedCategory, forceRefresh: true),
+            onPressed: () =>
+                _fetchPlacesForCategory(_selectedCategory, forceRefresh: true),
             icon: const Icon(Icons.refresh, size: 16),
-            label: Text(isRateLimit ? AppLocalizations.of(context).retryNow : AppLocalizations.of(context).tryAgain, style: const TextStyle(fontSize: 12)),
+            label: Text(
+              isRateLimit
+                  ? AppLocalizations.of(context).retryNow
+                  : AppLocalizations.of(context).tryAgain,
+              style: const TextStyle(fontSize: 12),
+            ),
           ),
         ],
       ),
@@ -1270,15 +1148,27 @@ class _MapScreenState extends State<MapScreen> {
       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
       child: Column(
         children: [
-          const Icon(Icons.search_off_rounded, size: 46, color: _onSurfaceVariant),
+          const Icon(
+            Icons.search_off_rounded,
+            size: 46,
+            color: _onSurfaceVariant,
+          ),
           const SizedBox(height: 12),
           Text(
-            AppLocalizations.of(context).noCategoryFoundNearby(_getLocalizedCategoryLabel(context, _selectedCategory)),
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _onSurface),
+            AppLocalizations.of(context).noCategoryFoundNearby(
+              _getLocalizedCategoryLabel(context, _selectedCategory),
+            ),
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: _onSurface,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
-            AppLocalizations.of(context).noRecordsFoundWithinRadius(_searchRadius ~/ 1000),
+            AppLocalizations.of(
+              context,
+            ).noRecordsFoundWithinRadius(_searchRadius ~/ 1000),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 12, color: _onSurfaceVariant),
           ),
@@ -1288,10 +1178,15 @@ class _MapScreenState extends State<MapScreen> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: _primary,
                 side: const BorderSide(color: _primary),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               onPressed: () => _fetchPlacesForCategory('all'),
-              child: Text(AppLocalizations.of(context).showAllServices, style: const TextStyle(fontSize: 12)),
+              child: Text(
+                AppLocalizations.of(context).showAllServices,
+                style: const TextStyle(fontSize: 12),
+              ),
             ),
         ],
       ),
@@ -1321,7 +1216,9 @@ class _MapScreenState extends State<MapScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: isSelected ? _primary.withOpacity(0.08) : Colors.black.withOpacity(0.03),
+              color: isSelected
+                  ? _primary.withOpacity(0.08)
+                  : Colors.black.withOpacity(0.03),
               blurRadius: isSelected ? 10 : 6,
               offset: const Offset(0, 2),
             ),
@@ -1341,7 +1238,11 @@ class _MapScreenState extends State<MapScreen> {
                     color: categoryColor.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(place.categoryIcon, color: categoryColor, size: 20),
+                  child: Icon(
+                    place.categoryIcon,
+                    color: categoryColor,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1379,14 +1280,20 @@ class _MapScreenState extends State<MapScreen> {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            place.localizedDisplayStatus(AppLocalizations.of(context)),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: place.isVerifiedOpen
-                                  ? const Color(0xFF059669)
-                                  : _onSurfaceVariant,
+                          Flexible(
+                            child: Text(
+                              place.localizedDisplayStatus(
+                                AppLocalizations.of(context),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: place.isVerifiedOpen
+                                    ? const Color(0xFF059669)
+                                    : _onSurfaceVariant,
+                              ),
                             ),
                           ),
                         ],
@@ -1421,12 +1328,16 @@ class _MapScreenState extends State<MapScreen> {
                 children: [
                   const Icon(Icons.phone_outlined, size: 13, color: _primary),
                   const SizedBox(width: 5),
-                  Text(
-                    place.phone!,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: _primary,
+                  Expanded(
+                    child: Text(
+                      place.phone!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: _primary,
+                      ),
                     ),
                   ),
                 ],
@@ -1434,14 +1345,24 @@ class _MapScreenState extends State<MapScreen> {
             else
               Row(
                 children: [
-                  Icon(Icons.phone_disabled_outlined, size: 13, color: _onSurfaceVariant.withOpacity(0.8)),
+                  Icon(
+                    Icons.phone_disabled_outlined,
+                    size: 13,
+                    color: _onSurfaceVariant.withOpacity(0.8),
+                  ),
                   const SizedBox(width: 5),
-                  Text(
-                    AppLocalizations.of(context).translate('phoneUnavailable'),
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontStyle: FontStyle.italic,
-                      color: _onSurfaceVariant.withOpacity(0.8),
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(
+                        context,
+                      ).translate('phoneUnavailable'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontStyle: FontStyle.italic,
+                        color: _onSurfaceVariant.withOpacity(0.8),
+                      ),
                     ),
                   ),
                 ],
@@ -1457,13 +1378,18 @@ class _MapScreenState extends State<MapScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _primary,
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       elevation: 0,
                     ),
                     onPressed: () => _openDirections(place),
                     icon: const Icon(Icons.directions_rounded, size: 15),
-                    label: Text(AppLocalizations.of(context).translate('directions'), style: const TextStyle(fontSize: 12)),
+                    label: Text(
+                      AppLocalizations.of(context).translate('directions'),
+                      style: const TextStyle(fontSize: 12),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1472,26 +1398,44 @@ class _MapScreenState extends State<MapScreen> {
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: _primary,
-                      side: const BorderSide(color: Color(0xFF807479), width: 1.2),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      side: const BorderSide(
+                        color: Color(0xFF807479),
+                        width: 1.2,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
                     ),
                     onPressed: () => _callPlace(place.phone!),
                     icon: const Icon(Icons.call_rounded, size: 15),
                     label: Text(
                       AppLocalizations.of(context).translate('call'),
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   )
                 else
                   Tooltip(
-                    message: AppLocalizations.of(context).translate('phoneUnavailable'),
+                    message: AppLocalizations.of(
+                      context,
+                    ).translate('phoneUnavailable'),
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: _onSurfaceVariant.withOpacity(0.4),
                         side: BorderSide(color: _border.withOpacity(0.5)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                       ),
                       onPressed: null,
                       icon: Icon(
@@ -1501,7 +1445,10 @@ class _MapScreenState extends State<MapScreen> {
                       ),
                       label: Text(
                         AppLocalizations.of(context).translate('call'),
-                        style: TextStyle(fontSize: 12, color: _onSurfaceVariant.withOpacity(0.4)),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: _onSurfaceVariant.withOpacity(0.4),
+                        ),
                       ),
                     ),
                   ),

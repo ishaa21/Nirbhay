@@ -158,21 +158,36 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
           style: const TextStyle(color: Color(0xFF5D4037), fontSize: 13),
         ),
         backgroundColor: _warningBg,
-        leading: const Icon(Icons.warning_amber_rounded, color: Color(0xFFD84315)),
+        leading: const Icon(
+          Icons.warning_amber_rounded,
+          color: Color(0xFFD84315),
+        ),
         actions: [
           TextButton(
             onPressed: () {
               ScaffoldMessenger.of(context).hideCurrentMaterialBanner();
               _loadActiveTimer();
             },
-            child: Text(AppLocalizations.of(context).refreshUpper, style: const TextStyle(color: _primary, fontWeight: FontWeight.bold)),
+            child: Text(
+              AppLocalizations.of(context).refreshUpper,
+              style: const TextStyle(
+                color: _primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
           TextButton(
             onPressed: () {
               ScaffoldMessenger.of(context).hideCurrentMaterialBanner();
               _handleCheckIn();
             },
-            child: Text(AppLocalizations.of(context).imSafeUpper, style: const TextStyle(color: _successColor, fontWeight: FontWeight.bold)),
+            child: Text(
+              AppLocalizations.of(context).imSafeUpper,
+              style: const TextStyle(
+                color: _successColor,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -202,14 +217,28 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
 
     if (res['success'] == true) {
       _setActiveTimer(res['timer'] as SafetyTimerModel, null);
-      _showSnack(AppLocalizations.of(context).safetyTimerStartedForMinutes(_selectedMinutes), _primary);
+      _showSnack(
+        AppLocalizations.of(
+          context,
+        ).safetyTimerStartedForMinutes(_selectedMinutes),
+        _primary,
+      );
     } else if (res['alreadyActive'] == true) {
-      _showSnack(AppLocalizations.of(context).timerAlreadyActiveRefreshing, Colors.orange.shade800);
+      _showSnack(
+        AppLocalizations.of(context).timerAlreadyActiveRefreshing,
+        Colors.orange.shade800,
+      );
       await _loadActiveTimer();
     } else if (res['offline'] == true) {
       _showOfflineDialog(res['message'] as String);
     } else {
-      _showSnack(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).failedToStartTimer), _error);
+      _showSnack(
+        AppLocalizations.of(context).localizeBackendMessage(
+          res['message'],
+          fallback: AppLocalizations.of(context).failedToStartTimer,
+        ),
+        _error,
+      );
     }
   }
 
@@ -237,11 +266,20 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
       _countdownTimer?.cancel();
       ScaffoldMessenger.of(context).hideCurrentMaterialBanner();
       setState(() => _activeTimer = null);
-      _showSnack(AppLocalizations.of(context).checkedInSafeSuccessSnack, _successColor);
+      _showSnack(
+        AppLocalizations.of(context).checkedInSafeSuccessSnack,
+        _successColor,
+      );
     } else if (res['offline'] == true) {
       _showOfflineDialog(res['message'] as String);
     } else {
-      _showSnack(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).checkInFailedSnack), _error);
+      _showSnack(
+        AppLocalizations.of(context).localizeBackendMessage(
+          res['message'],
+          fallback: AppLocalizations.of(context).checkInFailedSnack,
+        ),
+        _error,
+      );
     }
   }
 
@@ -269,18 +307,30 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
       _countdownTimer?.cancel();
       ScaffoldMessenger.of(context).hideCurrentMaterialBanner();
       setState(() => _activeTimer = null);
-      _showSnack(AppLocalizations.of(context).safetyTimerCancelledSnack, Colors.grey.shade800);
+      _showSnack(
+        AppLocalizations.of(context).safetyTimerCancelledSnack,
+        Colors.grey.shade800,
+      );
     } else if (res['offline'] == true) {
       _showOfflineDialog(res['message'] as String);
     } else {
-      _showSnack(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).cancelFailedSnack), _error);
+      _showSnack(
+        AppLocalizations.of(context).localizeBackendMessage(
+          res['message'],
+          fallback: AppLocalizations.of(context).cancelFailedSnack,
+        ),
+        _error,
+      );
     }
   }
 
   Future<void> _handleExtend(int extendMinutes) async {
     if (_processing || _activeTimer == null) return;
     setState(() => _processing = true);
-    final res = await SafetyTimerService().extendTimer(_activeTimer!.id, extendMinutes);
+    final res = await SafetyTimerService().extendTimer(
+      _activeTimer!.id,
+      extendMinutes,
+    );
     if (!mounted) return;
     setState(() => _processing = false);
 
@@ -297,7 +347,13 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
     } else if (res['offline'] == true) {
       _showOfflineDialog(res['message'] as String);
     } else {
-      _showSnack(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).extendFailedSnack), _error);
+      _showSnack(
+        AppLocalizations.of(context).localizeBackendMessage(
+          res['message'],
+          fallback: AppLocalizations.of(context).extendFailedSnack,
+        ),
+        _error,
+      );
     }
   }
 
@@ -308,7 +364,10 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: _cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(AppLocalizations.of(context).sessionExpiredDialogTitle, style: const TextStyle(fontWeight: FontWeight.bold, color: _primary)),
+        title: Text(
+          AppLocalizations.of(context).sessionExpiredDialogTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold, color: _primary),
+        ),
         content: Text(
           AppLocalizations.of(context).sessionExpiredDialogBody,
           style: const TextStyle(color: _onSurfaceVariant, fontSize: 13.5),
@@ -326,7 +385,13 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
                 (route) => false,
               );
             },
-            child: Text(AppLocalizations.of(context).signIn, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: Text(
+              AppLocalizations.of(context).signIn,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -343,17 +408,31 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
           children: [
             const Icon(Icons.wifi_off_rounded, color: _error, size: 24),
             const SizedBox(width: 8),
-            Text(AppLocalizations.of(context).translate('networkRequiredHeading'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: _primary)),
+            Text(
+              AppLocalizations.of(context).translate('networkRequiredHeading'),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: _primary,
+              ),
+            ),
           ],
         ),
         content: Text(
           message,
-          style: const TextStyle(fontSize: 13.5, color: _onSurfaceVariant, height: 1.4),
+          style: const TextStyle(
+            fontSize: 13.5,
+            color: _onSurfaceVariant,
+            height: 1.4,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('OK', style: TextStyle(color: _primary, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'OK',
+              style: TextStyle(color: _primary, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -363,63 +442,90 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
   void _showExtendSheet() {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    AppLocalizations.of(context).translate('extendTimerDurationTitle'),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _primary),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                AppLocalizations.of(context).translate('extendTimerDurationDesc'),
-                style: const TextStyle(fontSize: 13, color: _onSurfaceVariant),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: _extensions.map((min) {
-                  return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: OutlinedButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                          _handleExtend(min);
-                        },
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: _primary,
-                          side: const BorderSide(color: _primary, width: 1.5),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(
+                          context,
+                        ).translate('extendTimerDurationTitle'),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: _primary,
                         ),
-                        child: Text(
-                          AppLocalizations.of(context).addMinutesShort(min),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _primary, height: 1.2),
-                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  );
-                }).toList(),
-              ),
-            ],
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  AppLocalizations.of(
+                    context,
+                  ).translate('extendTimerDurationDesc'),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: _onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: _extensions.map((min) {
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: OutlinedButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+                            _handleExtend(min);
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _primary,
+                            side: const BorderSide(color: _primary, width: 1.5),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                          child: Text(
+                            AppLocalizations.of(context).addMinutesShort(min),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: _primary,
+                              height: 1.2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -437,22 +543,36 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         backgroundColor: _cardBg,
-        title: Text(title, style: const TextStyle(color: _primary, fontWeight: FontWeight.bold)),
+        title: Text(
+          title,
+          style: const TextStyle(color: _primary, fontWeight: FontWeight.bold),
+        ),
         content: Text(body, style: const TextStyle(color: _onSurfaceVariant)),
         actions: [
           TextButton(
             style: TextButton.styleFrom(foregroundColor: _onSurfaceVariant),
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(context).goBackBtn, style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(
+              AppLocalizations.of(context).goBackBtn,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: confirmColor,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(confirmLabel, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: Text(
+              confirmLabel,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -466,7 +586,11 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
       SnackBar(
         content: Text(
           msg,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+          ),
         ),
         backgroundColor: color,
         behavior: SnackBarBehavior.floating,
@@ -551,52 +675,83 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
                             borderRadius: BorderRadius.circular(14),
                             onTap: _showCustomTimerDialog,
                             child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: (_selectedMinutes != 5 && _selectedMinutes != 15 && _selectedMinutes != 30 && _selectedMinutes != 60)
-                                  ? _primary.withOpacity(0.09)
-                                  : _cardBg,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: (_selectedMinutes != 5 && _selectedMinutes != 15 && _selectedMinutes != 30 && _selectedMinutes != 60)
-                                    ? _primary
-                                    : _outlineVariant,
-                                width: (_selectedMinutes != 5 && _selectedMinutes != 15 && _selectedMinutes != 30 && _selectedMinutes != 60) ? 2 : 1,
+                              duration: const Duration(milliseconds: 180),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 14,
+                                horizontal: 16,
                               ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  (_selectedMinutes != 5 && _selectedMinutes != 15 && _selectedMinutes != 30 && _selectedMinutes != 60)
-                                      ? Icons.check_circle_rounded
-                                      : Icons.tune_rounded,
-                                  size: 18,
-                                  color: (_selectedMinutes != 5 && _selectedMinutes != 15 && _selectedMinutes != 30 && _selectedMinutes != 60)
+                              decoration: BoxDecoration(
+                                color:
+                                    (_selectedMinutes != 5 &&
+                                        _selectedMinutes != 15 &&
+                                        _selectedMinutes != 30 &&
+                                        _selectedMinutes != 60)
+                                    ? _primary.withOpacity(0.09)
+                                    : _cardBg,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color:
+                                      (_selectedMinutes != 5 &&
+                                          _selectedMinutes != 15 &&
+                                          _selectedMinutes != 30 &&
+                                          _selectedMinutes != 60)
                                       ? _primary
-                                      : _onSurfaceVariant,
+                                      : _outlineVariant,
+                                  width:
+                                      (_selectedMinutes != 5 &&
+                                          _selectedMinutes != 15 &&
+                                          _selectedMinutes != 30 &&
+                                          _selectedMinutes != 60)
+                                      ? 2
+                                      : 1,
                                 ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  (_selectedMinutes != 5 && _selectedMinutes != 15 && _selectedMinutes != 30 && _selectedMinutes != 60)
-                                      ? 'Custom: $_selectedMinutes MIN (Tap to change)'
-                                      : 'Set Custom Duration',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: (_selectedMinutes != 5 && _selectedMinutes != 15 && _selectedMinutes != 30 && _selectedMinutes != 60)
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    (_selectedMinutes != 5 &&
+                                            _selectedMinutes != 15 &&
+                                            _selectedMinutes != 30 &&
+                                            _selectedMinutes != 60)
+                                        ? Icons.check_circle_rounded
+                                        : Icons.tune_rounded,
+                                    size: 18,
+                                    color:
+                                        (_selectedMinutes != 5 &&
+                                            _selectedMinutes != 15 &&
+                                            _selectedMinutes != 30 &&
+                                            _selectedMinutes != 60)
                                         ? _primary
                                         : _onSurfaceVariant,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    (_selectedMinutes != 5 &&
+                                            _selectedMinutes != 15 &&
+                                            _selectedMinutes != 30 &&
+                                            _selectedMinutes != 60)
+                                        ? 'Custom: $_selectedMinutes MIN (Tap to change)'
+                                        : 'Set Custom Duration',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color:
+                                          (_selectedMinutes != 5 &&
+                                              _selectedMinutes != 15 &&
+                                              _selectedMinutes != 30 &&
+                                              _selectedMinutes != 60)
+                                          ? _primary
+                                          : _onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 20),
+                        const SizedBox(height: 20),
                         _buildStartButton(),
                       ] else ...[
                         _buildActiveActions(),
@@ -621,15 +776,26 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
           children: [
             GestureDetector(
               onTap: () => Navigator.of(context).pop(),
-              child: const Icon(Icons.arrow_back_ios_new_rounded, color: _primary, size: 20),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: _primary,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: _primaryFixed, borderRadius: BorderRadius.circular(6)),
+              decoration: BoxDecoration(
+                color: _primaryFixed,
+                borderRadius: BorderRadius.circular(6),
+              ),
               child: const Text(
                 '03',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _primaryContainer),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: _primaryContainer,
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -639,7 +805,12 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
         const SizedBox(height: 10),
         Text(
           AppLocalizations.of(context).translate('safetyTimerHeading'),
-          style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: _primary, height: 1.2),
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
+            color: _primary,
+            height: 1.2,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
@@ -668,7 +839,11 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
               Expanded(
                 child: Text(
                   AppLocalizations.of(context).expiringSoonCheckInNow,
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: _error, fontSize: 14),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: _error,
+                    fontSize: 14,
+                  ),
                 ),
               ),
             ],
@@ -676,7 +851,11 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
           const SizedBox(height: 6),
           Text(
             AppLocalizations.of(context).lessThanOneMinRemains,
-            style: const TextStyle(fontSize: 12.5, color: _onSurfaceVariant, height: 1.4),
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: _onSurfaceVariant,
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: 10),
           Row(
@@ -684,12 +863,25 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: _processing ? null : _handleCheckIn,
-                  icon: const Icon(Icons.check_circle_outline, color: Colors.white, size: 18),
-                  label: Text(AppLocalizations.of(context).translate('checkIn'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                  icon: const Icon(
+                    Icons.check_circle_outline,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                  label: Text(
+                    AppLocalizations.of(context).translate('checkIn'),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _successColor,
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 ),
               ),
@@ -698,12 +890,21 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
                 child: OutlinedButton.icon(
                   onPressed: _processing ? null : _showExtendSheet,
                   icon: const Icon(Icons.add_alarm, color: _primary, size: 18),
-                  label: Text(AppLocalizations.of(context).translate('extendTimer'), style: const TextStyle(color: _primary, fontWeight: FontWeight.bold, fontSize: 13)),
+                  label: Text(
+                    AppLocalizations.of(context).translate('extendTimer'),
+                    style: const TextStyle(
+                      color: _primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _primary,
                     side: const BorderSide(color: _primary),
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 ),
               ),
@@ -714,9 +915,10 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
     );
   }
 
-
   Widget _buildTimerVisual({required bool warning}) {
-    final Color progressColor = warning ? _error : (_isRunning ? _successColor : _primary);
+    final Color progressColor = warning
+        ? _error
+        : (_isRunning ? _successColor : _primary);
     final Color timerTextColor = warning ? _error : _primary;
 
     return Center(
@@ -743,7 +945,9 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
               width: 210,
               height: 210,
               child: CircularProgressIndicator(
-                value: _isRunning ? _progress : (_selectedMinutes > 0 ? 1.0 : 0),
+                value: _isRunning
+                    ? _progress
+                    : (_selectedMinutes > 0 ? 1.0 : 0),
                 strokeWidth: 7,
                 backgroundColor: _outlineVariant.withOpacity(0.3),
                 valueColor: AlwaysStoppedAnimation<Color>(progressColor),
@@ -797,7 +1001,11 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
       children: [
         Text(
           AppLocalizations.of(context).translate('selectDuration'),
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _primary),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: _primary,
+          ),
         ),
         const SizedBox(height: 12),
         Row(
@@ -851,11 +1059,28 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
       child: ElevatedButton.icon(
         onPressed: _processing ? null : _handleStart,
         icon: _processing
-            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-            : const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 26),
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2.5,
+                ),
+              )
+            : const Icon(
+                Icons.play_arrow_rounded,
+                color: Colors.white,
+                size: 26,
+              ),
         label: Text(
-          _processing ? AppLocalizations.of(context).translate('startingTimer') : AppLocalizations.of(context).translate('startTimerButton'),
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
+          _processing
+              ? AppLocalizations.of(context).translate('startingTimer')
+              : AppLocalizations.of(context).translate('startTimerButton'),
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: _primary,
@@ -864,7 +1089,9 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
           disabledForegroundColor: Colors.white,
           elevation: 6,
           shadowColor: _primary.withOpacity(0.35),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       ),
     );
@@ -872,7 +1099,11 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
 
   void _showCustomTimerDialog() async {
     final controller = TextEditingController(
-      text: (_selectedMinutes != 5 && _selectedMinutes != 15 && _selectedMinutes != 30 && _selectedMinutes != 60)
+      text:
+          (_selectedMinutes != 5 &&
+              _selectedMinutes != 15 &&
+              _selectedMinutes != 30 &&
+              _selectedMinutes != 60)
           ? '$_selectedMinutes'
           : '',
     );
@@ -898,7 +1129,11 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
             const SizedBox(width: 12),
             Text(
               AppLocalizations.of(context).translate('customDuration'),
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _primary),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: _primary,
+              ),
             ),
           ],
         ),
@@ -908,7 +1143,11 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
           children: [
             Text(
               AppLocalizations.of(context).enterTimerDurationHint,
-              style: const TextStyle(fontSize: 13, color: _onSurfaceVariant, height: 1.4),
+              style: const TextStyle(
+                fontSize: 13,
+                color: _onSurfaceVariant,
+                height: 1.4,
+              ),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -927,7 +1166,10 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
               ),
               decoration: InputDecoration(
                 hintText: 'e.g. 45',
-                hintStyle: TextStyle(color: _onSurfaceVariant.withOpacity(0.5), fontSize: 16),
+                hintStyle: TextStyle(
+                  color: _onSurfaceVariant.withOpacity(0.5),
+                  fontSize: 16,
+                ),
                 suffixText: 'MIN',
                 suffixStyle: const TextStyle(
                   color: _primary,
@@ -936,7 +1178,10 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
                 ),
                 filled: true,
                 fillColor: _surface,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: const BorderSide(color: _outlineVariant),
@@ -954,7 +1199,11 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
             const SizedBox(height: 12),
             Text(
               AppLocalizations.of(context).translate('quickPresetsLabel'),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _onSurfaceVariant),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: _onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -970,7 +1219,10 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
                   },
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: _surface,
                       borderRadius: BorderRadius.circular(8),
@@ -994,14 +1246,19 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(),
             style: TextButton.styleFrom(foregroundColor: _onSurfaceVariant),
-            child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
           ElevatedButton(
             key: const Key('custom_timer_set_button'),
             style: ElevatedButton.styleFrom(
               backgroundColor: _primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
             ),
             onPressed: () {
@@ -1013,13 +1270,19 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
                   _customMode = false;
                 });
                 Navigator.of(dialogCtx).pop();
-                _showSnack(AppLocalizations.of(context).customDurationSetToMinutes(val), _primary);
+                _showSnack(
+                  AppLocalizations.of(context).customDurationSetToMinutes(val),
+                  _primary,
+                );
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
                       AppLocalizations.of(context).validMinutesRangeError,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     backgroundColor: _error,
                     behavior: SnackBarBehavior.floating,
@@ -1027,7 +1290,13 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
                 );
               }
             },
-            child: Text(AppLocalizations.of(context).translate('setDurationButton'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+            child: Text(
+              AppLocalizations.of(context).translate('setDurationButton'),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
           ),
         ],
       ),
@@ -1044,11 +1313,26 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
           child: ElevatedButton.icon(
             onPressed: _processing ? null : _handleCheckIn,
             icon: _processing
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-                : const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 24),
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2.5,
+                    ),
+                  )
+                : const Icon(
+                    Icons.check_circle_outline_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
             label: Text(
               _processing ? 'Processing…' : 'I\'m Safe — Check In',
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white),
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: _successColor,
@@ -1057,7 +1341,9 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
               disabledForegroundColor: Colors.white,
               elevation: 6,
               shadowColor: _successColor.withOpacity(0.35),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
           ),
         ),
@@ -1068,13 +1354,26 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: _processing ? null : _showExtendSheet,
-                icon: const Icon(Icons.timer_outlined, color: _primary, size: 20),
-                label: Text(AppLocalizations.of(context).extendAction, style: const TextStyle(color: _primary, fontWeight: FontWeight.w700, fontSize: 15)),
+                icon: const Icon(
+                  Icons.timer_outlined,
+                  color: _primary,
+                  size: 20,
+                ),
+                label: Text(
+                  AppLocalizations.of(context).extendAction,
+                  style: const TextStyle(
+                    color: _primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _primary,
                   backgroundColor: _cardBg,
                   side: const BorderSide(color: _primary, width: 1.5),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
               ),
@@ -1083,13 +1382,26 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: _processing ? null : _handleCancel,
-                icon: const Icon(Icons.cancel_outlined, color: _error, size: 20),
-                label: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: _error, fontWeight: FontWeight.w700, fontSize: 15)),
+                icon: const Icon(
+                  Icons.cancel_outlined,
+                  color: _error,
+                  size: 20,
+                ),
+                label: Text(
+                  AppLocalizations.of(context).cancel,
+                  style: const TextStyle(
+                    color: _error,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _error,
                   backgroundColor: _cardBg,
                   side: const BorderSide(color: _error, width: 1.5),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
               ),
@@ -1109,7 +1421,8 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
     final expiry = _activeTimer!.expiresAt.toLocal();
     final expiryStr =
         '${expiry.hour.toString().padLeft(2, '0')}:${expiry.minute.toString().padLeft(2, '0')}';
-    final hasLocation = _activeTimer!.latitude != null && _activeTimer!.longitude != null;
+    final hasLocation =
+        _activeTimer!.latitude != null && _activeTimer!.longitude != null;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -1118,7 +1431,11 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: _primary.withOpacity(0.15)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 2)),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -1128,18 +1445,37 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
             children: [
               Container(
                 padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(color: _primary.withOpacity(0.1), shape: BoxShape.circle),
-                child: const Icon(Icons.timer_rounded, color: _primary, size: 18),
+                decoration: BoxDecoration(
+                  color: _primary.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.timer_rounded,
+                  color: _primary,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 10),
-              Text(
-                AppLocalizations.of(context).timerActive,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: _primary),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context).timerActive,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: _primary,
+                  ),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: _loadActiveTimer,
-                child: Icon(Icons.refresh_rounded, color: _primary.withOpacity(0.6), size: 20),
+                child: Icon(
+                  Icons.refresh_rounded,
+                  color: _primary.withOpacity(0.6),
+                  size: 20,
+                ),
               ),
             ],
           ),
@@ -1163,11 +1499,22 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
       children: [
         Icon(icon, color: _onSurfaceVariant, size: 16),
         const SizedBox(width: 8),
-        Text('$label: ', style: const TextStyle(fontSize: 13, color: _onSurfaceVariant, fontWeight: FontWeight.w500)),
+        Text(
+          '$label: ',
+          style: const TextStyle(
+            fontSize: 13,
+            color: _onSurfaceVariant,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
         Expanded(
           child: Text(
             value,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _onSurface),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: _onSurface,
+            ),
             overflow: TextOverflow.ellipsis,
           ),
         ),

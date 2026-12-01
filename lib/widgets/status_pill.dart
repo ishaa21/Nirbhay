@@ -8,7 +8,8 @@ class StatusPill extends StatefulWidget {
   State<StatusPill> createState() => _StatusPillState();
 }
 
-class _StatusPillState extends State<StatusPill> with SingleTickerProviderStateMixin {
+class _StatusPillState extends State<StatusPill>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _pulseAnimation;
   late Animation<double> _opacityAnimation;
@@ -21,13 +22,15 @@ class _StatusPillState extends State<StatusPill> with SingleTickerProviderStateM
       vsync: this,
     )..repeat();
 
-    _pulseAnimation = Tween<double>(begin: 1.0, end: 3.5).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    _pulseAnimation = Tween<double>(
+      begin: 1.0,
+      end: 3.5,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
-    _opacityAnimation = Tween<double>(begin: 0.8, end: 0.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    _opacityAnimation = Tween<double>(
+      begin: 0.8,
+      end: 0.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
   }
 
   @override

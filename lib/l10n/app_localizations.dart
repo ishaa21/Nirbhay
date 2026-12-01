@@ -58,8 +58,10 @@ class AppLocalizations {
   String get accountAndSecurity => translate('accountAndSecurity');
   String get acquiringLocation => translate('acquiringLocation');
   String get activateRealSosDesc => translate('activateRealSosDesc');
-  String get activateRealSosDialogDesc => translate('activateRealSosDialogDesc');
-  String get activateRealSosDialogTitle => translate('activateRealSosDialogTitle');
+  String get activateRealSosDialogDesc =>
+      translate('activateRealSosDialogDesc');
+  String get activateRealSosDialogTitle =>
+      translate('activateRealSosDialogTitle');
   String get activateRealSosTitle => translate('activateRealSosTitle');
   String get activeSafetyTimer => translate('activeSafetyTimer');
   String get activeSafetyTimerBanner => translate('activeSafetyTimerBanner');
@@ -70,10 +72,12 @@ class AppLocalizations {
   String get addEmergencyContact => translate('addEmergencyContact');
   String get addFirstContact => translate('addFirstContact');
   String get addNew => translate('addNew');
-  String get additionalDetailsOptional => translate('additionalDetailsOptional');
+  String get additionalDetailsOptional =>
+      translate('additionalDetailsOptional');
   String get agreeTermsPrefix => translate('agreeTermsPrefix');
   String get agreeTermsValidation => translate('agreeTermsValidation');
-  String get alertContactDuringEmergencies => translate('alertContactDuringEmergencies');
+  String get alertContactDuringEmergencies =>
+      translate('alertContactDuringEmergencies');
   String get allServices => translate('allServices');
   String get allServicesTab => translate('allServicesTab');
   String get alreadyHaveAccount => translate('alreadyHaveAccount');
@@ -150,7 +154,8 @@ class AppLocalizations {
   String get checkInSafe => translate('checkInSafe');
   String get checkInSafeDialogBody => translate('checkInSafeDialogBody');
   String get checkInSafeDialogTitle => translate('checkInSafeDialogTitle');
-  String get checkedInSafeSuccessSnack => translate('checkedInSafeSuccessSnack');
+  String get checkedInSafeSuccessSnack =>
+      translate('checkedInSafeSuccessSnack');
   String get checkedInSuccess => translate('checkedInSuccess');
   String get child1098 => translate('child1098');
   String get child1098Sub => translate('child1098Sub');
@@ -160,14 +165,16 @@ class AppLocalizations {
   String get close => translate('close');
   String get comments => translate('comments');
   String get communityAlerts => translate('communityAlerts');
-  String get communityDiscussionHeading => translate('communityDiscussionHeading');
+  String get communityDiscussionHeading =>
+      translate('communityDiscussionHeading');
   String get communityFeed => translate('communityFeed');
   String get communityHubHeading => translate('communityHubHeading');
   String get communitySubtitle => translate('communitySubtitle');
   String get configuredBadge => translate('configuredBadge');
   String get confirmLogout => translate('confirmLogout');
   String get confirmLogoutBody => translate('confirmLogoutBody');
-  String get connectionErrorPullToRefresh => translate('connectionErrorPullToRefresh');
+  String get connectionErrorPullToRefresh =>
+      translate('connectionErrorPullToRefresh');
   String get contactAdded => translate('contactAdded');
   String get contactDeleted => translate('contactDeleted');
   String get contactDeletedSuccess => translate('contactDeletedSuccess');
@@ -182,7 +189,8 @@ class AppLocalizations {
   String get copyDial => translate('copyDial');
   String get couldNotObtainLocation => translate('couldNotObtainLocation');
   String get couldNotUpdateVote => translate('couldNotUpdateVote');
-  String get countdownEndedVerifyStatus => translate('countdownEndedVerifyStatus');
+  String get countdownEndedVerifyStatus =>
+      translate('countdownEndedVerifyStatus');
   String get createAccount => translate('createAccount');
   String get createReport => translate('createReport');
   String get createStrongPasswordHint => translate('createStrongPasswordHint');
@@ -205,8 +213,10 @@ class AppLocalizations {
   String get deleteContactTitle => translate('deleteContactTitle');
   String get deleteReportAction => translate('deleteReportAction');
   String get deleteSafetyReportDesc => translate('deleteSafetyReportDesc');
-  String get deleteSafetyReportDialogDesc => translate('deleteSafetyReportDialogDesc');
-  String get deleteSafetyReportDialogTitle => translate('deleteSafetyReportDialogTitle');
+  String get deleteSafetyReportDialogDesc =>
+      translate('deleteSafetyReportDialogDesc');
+  String get deleteSafetyReportDialogTitle =>
+      translate('deleteSafetyReportDialogTitle');
   String get deleteSafetyReportTitle => translate('deleteSafetyReportTitle');
   String get delhiPcrSub => translate('delhiPcrSub');
   String get delhiPcrTitle => translate('delhiPcrTitle');
@@ -232,17 +242,21 @@ class AppLocalizations {
   String get editReportAction => translate('editReportAction');
   String get email => translate('email');
   String get emailAddress => translate('emailAddress');
-  String get emailAddressRequiredValidation => translate('emailAddressRequiredValidation');
+  String get emailAddressRequiredValidation =>
+      translate('emailAddressRequiredValidation');
   String get emailLabel => translate('emailLabel');
   String get emailRequiredValidation => translate('emailRequiredValidation');
   String get emergencyContacts => translate('emergencyContacts');
-  String get emergencyContactsNotified => translate('emergencyContactsNotified');
+  String get emergencyContactsNotified =>
+      translate('emergencyContactsNotified');
   String get emergencyContactsTitle => translate('emergencyContactsTitle');
   String get emergencyServiceFallback => translate('emergencyServiceFallback');
   String get emergencyShieldActive => translate('emergencyShieldActive');
   String get empowermentPrecautions => translate('empowermentPrecautions');
-  String get empowermentPrecautionsSub => translate('empowermentPrecautionsSub');
-  String get enableLocationNearbyAlerts => translate('enableLocationNearbyAlerts');
+  String get empowermentPrecautionsSub =>
+      translate('empowermentPrecautionsSub');
+  String get enableLocationNearbyAlerts =>
+      translate('enableLocationNearbyAlerts');
   String get enabled => translate('enabled');
   String get endCall => translate('endCall');
   String get endJourneyButton => translate('endJourneyButton');
@@ -253,12 +267,14 @@ class AppLocalizations {
   String get enterMinutesHint => translate('enterMinutesHint');
   String get enterMinutesRangePrompt => translate('enterMinutesRangePrompt');
   String get enterPasswordHint => translate('enterPasswordHint');
-  String get enterValidEmailValidation => translate('enterValidEmailValidation');
+  String get enterValidEmailValidation =>
+      translate('enterValidEmailValidation');
   String get error => translate('error');
   String get errorFetchingContacts => translate('errorFetchingContacts');
   String get etaUnder15s => translate('etaUnder15s');
   String get expiringSoonBadge => translate('expiringSoonBadge');
-  String get expiringSoonCheckInNowHeading => translate('expiringSoonCheckInNowHeading');
+  String get expiringSoonCheckInNowHeading =>
+      translate('expiringSoonCheckInNowHeading');
   String get expiringSoonDesc => translate('expiringSoonDesc');
   String get extendAction => translate('extendAction');
   String get extendFailedSnack => translate('extendFailedSnack');
@@ -279,7 +295,8 @@ class AppLocalizations {
   String get failedToTriggerSosAlert => translate('failedToTriggerSosAlert');
   String get failedToUpdateAlertPref => translate('failedToUpdateAlertPref');
   String get failedToUpdateReport => translate('failedToUpdateReport');
-  String get failedToUpdateShakeService => translate('failedToUpdateShakeService');
+  String get failedToUpdateShakeService =>
+      translate('failedToUpdateShakeService');
   String get fakeCall => translate('fakeCall');
   String get fakeCallDisclaimer => translate('fakeCallDisclaimer');
   String get fakeCallHeading => translate('fakeCallHeading');
@@ -298,7 +315,8 @@ class AppLocalizations {
   String get fullNameAsterisk => translate('fullNameAsterisk');
   String get fullNameHint => translate('fullNameHint');
   String get fullNameLabel => translate('fullNameLabel');
-  String get fullNameRequiredValidation => translate('fullNameRequiredValidation');
+  String get fullNameRequiredValidation =>
+      translate('fullNameRequiredValidation');
   String get goBackBtn => translate('goBackBtn');
   String get goodAfternoon => translate('goodAfternoon');
   String get goodEvening => translate('goodEvening');
@@ -349,7 +367,8 @@ class AppLocalizations {
   String get language => translate('language');
   String get languageChangedConfirm => translate('languageChangedConfirm');
   String get languageChangedNotice => translate('languageChangedNotice');
-  String get languageSelectionSubtitle => translate('languageSelectionSubtitle');
+  String get languageSelectionSubtitle =>
+      translate('languageSelectionSubtitle');
   String get languageSelectionTitle => translate('languageSelectionTitle');
   String get languages22Indian => translate('languages22Indian');
   String get lastKnownPrefix => translate('lastKnownPrefix');
@@ -365,7 +384,8 @@ class AppLocalizations {
   String get loading => translate('loading');
   String get locationDetailsHint => translate('locationDetailsHint');
   String get locationDetailsLabel => translate('locationDetailsLabel');
-  String get locationPermProximitySort => translate('locationPermProximitySort');
+  String get locationPermProximitySort =>
+      translate('locationPermProximitySort');
   String get locationPermSubtitle => translate('locationPermSubtitle');
   String get locationPermissionDenied => translate('locationPermissionDenied');
   String get locationPermissionNeeded => translate('locationPermissionNeeded');
@@ -423,8 +443,10 @@ class AppLocalizations {
   String get noReportsYet => translate('noReportsYet');
   String get notifications => translate('notifications');
   String get notificationsDesc => translate('notificationsDesc');
-  String get notificationsSettingsSubtitle => translate('notificationsSettingsSubtitle');
-  String get notificationsSettingsTitle => translate('notificationsSettingsTitle');
+  String get notificationsSettingsSubtitle =>
+      translate('notificationsSettingsSubtitle');
+  String get notificationsSettingsTitle =>
+      translate('notificationsSettingsTitle');
   String get offlineAvailableNotice => translate('offlineAvailableNotice');
   String get offlineLanguageNotice => translate('offlineLanguageNotice');
   String get ok => translate('ok');
@@ -438,8 +460,10 @@ class AppLocalizations {
   String get password => translate('password');
   String get passwordLabel => translate('passwordLabel');
   String get passwordLength => translate('passwordLength');
-  String get passwordMin6CharsValidation => translate('passwordMin6CharsValidation');
-  String get passwordRequiredValidation => translate('passwordRequiredValidation');
+  String get passwordMin6CharsValidation =>
+      translate('passwordMin6CharsValidation');
+  String get passwordRequiredValidation =>
+      translate('passwordRequiredValidation');
   String get passwordsDoNotMatch => translate('passwordsDoNotMatch');
   String get permissionRequired => translate('permissionRequired');
   String get personalInfo => translate('personalInfo');
@@ -455,11 +479,13 @@ class AppLocalizations {
   String get phoneNumber => translate('phoneNumber');
   String get phoneNumberAsterisk => translate('phoneNumberAsterisk');
   String get phoneNumberHint => translate('phoneNumberHint');
-  String get phoneNumberRequiredValidation => translate('phoneNumberRequiredValidation');
+  String get phoneNumberRequiredValidation =>
+      translate('phoneNumberRequiredValidation');
   String get phoneUnavailable => translate('phoneUnavailable');
   String get pleaseEnterContactName => translate('pleaseEnterContactName');
   String get pleaseEnterPhoneNumber => translate('pleaseEnterPhoneNumber');
-  String get pleaseEnterValidPhoneNumber => translate('pleaseEnterValidPhoneNumber');
+  String get pleaseEnterValidPhoneNumber =>
+      translate('pleaseEnterValidPhoneNumber');
   String get police => translate('police');
   String get police100 => translate('police100');
   String get police100Sub => translate('police100Sub');
@@ -492,7 +518,8 @@ class AppLocalizations {
   String get railwaySecurityTitle => translate('railwaySecurityTitle');
   String get rapidAssistanceCards => translate('rapidAssistanceCards');
   String get realEmergencyOnly => translate('realEmergencyOnly');
-  String get realSosAlertTriggeredNotif => translate('realSosAlertTriggeredNotif');
+  String get realSosAlertTriggeredNotif =>
+      translate('realSosAlertTriggeredNotif');
   String get realSosBadge => translate('realSosBadge');
   String get realSosWarningText => translate('realSosWarningText');
   String get reasonDangerous => translate('reasonDangerous');
@@ -501,17 +528,22 @@ class AppLocalizations {
   String get reasonInaccurate => translate('reasonInaccurate');
   String get reasonSpam => translate('reasonSpam');
   String get refreshTooltip => translate('refreshTooltip');
-  String get registrationFailedDefault => translate('registrationFailedDefault');
+  String get registrationFailedDefault =>
+      translate('registrationFailedDefault');
   String get relationship => translate('relationship');
   String get relationshipHint => translate('relationshipHint');
   String get relationshipOptional => translate('relationshipOptional');
   String get reportDeletedSuccess => translate('reportDeletedSuccess');
   String get reportDescLabel => translate('reportDescLabel');
   String get reportInappropriate => translate('reportInappropriate');
-  String get reportInappropriateAction => translate('reportInappropriateAction');
-  String get reportInappropriateContent => translate('reportInappropriateContent');
-  String get reportInappropriateDialogDesc => translate('reportInappropriateDialogDesc');
-  String get reportInappropriateDialogTitle => translate('reportInappropriateDialogTitle');
+  String get reportInappropriateAction =>
+      translate('reportInappropriateAction');
+  String get reportInappropriateContent =>
+      translate('reportInappropriateContent');
+  String get reportInappropriateDialogDesc =>
+      translate('reportInappropriateDialogDesc');
+  String get reportInappropriateDialogTitle =>
+      translate('reportInappropriateDialogTitle');
   String get reportReceivedNotice => translate('reportReceivedNotice');
   String get reportSafetyConcern => translate('reportSafetyConcern');
   String get reportSafetyConcernSub => translate('reportSafetyConcernSub');
@@ -525,11 +557,13 @@ class AppLocalizations {
   String get returnToNirbhayTooltip => translate('returnToNirbhayTooltip');
   String get ringPhoneImmediately => translate('ringPhoneImmediately');
   String get ringtoneAndAudio => translate('ringtoneAndAudio');
-  String get ringtoneChannelExplanation => translate('ringtoneChannelExplanation');
+  String get ringtoneChannelExplanation =>
+      translate('ringtoneChannelExplanation');
   String get routeDeviationAlarm => translate('routeDeviationAlarm');
   String get runningTimerStatus => translate('runningTimerStatus');
   String get safeZoneType => translate('safeZoneType');
-  String get safetyAlertPublishedSuccess => translate('safetyAlertPublishedSuccess');
+  String get safetyAlertPublishedSuccess =>
+      translate('safetyAlertPublishedSuccess');
   String get safetyScore => translate('safetyScore');
   String get safetyScoreDesc => translate('safetyScoreDesc');
   String get safetyScoreExplanation => translate('safetyScoreExplanation');
@@ -539,9 +573,11 @@ class AppLocalizations {
   String get safetySettingsSub => translate('safetySettingsSub');
   String get safetySettingsTitle => translate('safetySettingsTitle');
   String get safetyTimer => translate('safetyTimer');
-  String get safetyTimerCancelledSnack => translate('safetyTimerCancelledSnack');
+  String get safetyTimerCancelledSnack =>
+      translate('safetyTimerCancelledSnack');
   String get safetyTimerExpiringSoon => translate('safetyTimerExpiringSoon');
-  String get safetyTimerExpiringSoonBanner => translate('safetyTimerExpiringSoonBanner');
+  String get safetyTimerExpiringSoonBanner =>
+      translate('safetyTimerExpiringSoonBanner');
   String get safetyTimerHeading => translate('safetyTimerHeading');
   String get safetyTimerSub => translate('safetyTimerSub');
   String get safetyTimerSubtitle => translate('safetyTimerSubtitle');
@@ -555,7 +591,8 @@ class AppLocalizations {
   String get saveChangesBtn => translate('saveChangesBtn');
   String get saveContact => translate('saveContact');
   String get scheduleFakeCall => translate('scheduleFakeCall');
-  String get scheduledFakeCallCancelled => translate('scheduledFakeCallCancelled');
+  String get scheduledFakeCallCancelled =>
+      translate('scheduledFakeCallCancelled');
   String get search => translate('search');
   String get searchHelplineHint => translate('searchHelplineHint');
   String get sec10 => translate('sec10');
@@ -567,7 +604,8 @@ class AppLocalizations {
   String get selectDurationBelow => translate('selectDurationBelow');
   String get selectLanguage => translate('selectLanguage');
   String get sessionExpiredDialogBody => translate('sessionExpiredDialogBody');
-  String get sessionExpiredDialogTitle => translate('sessionExpiredDialogTitle');
+  String get sessionExpiredDialogTitle =>
+      translate('sessionExpiredDialogTitle');
   String get sessionExpiredSubtitle => translate('sessionExpiredSubtitle');
   String get setCustomDurationPrompt => translate('setCustomDurationPrompt');
   String get setDurationButton => translate('setDurationButton');
@@ -582,7 +620,8 @@ class AppLocalizations {
   String get shakeSensitivityTitle => translate('shakeSensitivityTitle');
   String get shakeSosBgDisabled => translate('shakeSosBgDisabled');
   String get shakeSosBgEnabled => translate('shakeSosBgEnabled');
-  String get shakeSosCancelledNoAlerts => translate('shakeSosCancelledNoAlerts');
+  String get shakeSosCancelledNoAlerts =>
+      translate('shakeSosCancelledNoAlerts');
   String get shakeSosDescription => translate('shakeSosDescription');
   String get shakeSosDetectionTitle => translate('shakeSosDetectionTitle');
   String get shakeToTriggerSos => translate('shakeToTriggerSos');
@@ -592,7 +631,8 @@ class AppLocalizations {
   String get shareLiveLink => translate('shareLiveLink');
   String get shareLiveLinkGuardians => translate('shareLiveLinkGuardians');
   String get shareLiveLocation => translate('shareLiveLocation');
-  String get shareLiveTrackingLinkGuardians => translate('shareLiveTrackingLinkGuardians');
+  String get shareLiveTrackingLinkGuardians =>
+      translate('shareLiveTrackingLinkGuardians');
   String get shareModalSubtitle => translate('shareModalSubtitle');
   String get shareModalTitle => translate('shareModalTitle');
   String get shareSms => translate('shareSms');
@@ -610,12 +650,14 @@ class AppLocalizations {
   String get signUpWelcomeSubtitle => translate('signUpWelcomeSubtitle');
   String get simulateFakeCall => translate('simulateFakeCall');
   String get simulateFakeCallSub => translate('simulateFakeCallSub');
-  String get simulatedCallNirbhayBadge => translate('simulatedCallNirbhayBadge');
+  String get simulatedCallNirbhayBadge =>
+      translate('simulatedCallNirbhayBadge');
   String get smsAlertPrefix => translate('smsAlertPrefix');
   String get smsAlertSuffix => translate('smsAlertSuffix');
   String get smsJourneyEndedPrefix => translate('smsJourneyEndedPrefix');
   String get smsJourneyStartedPrefix => translate('smsJourneyStartedPrefix');
-  String get smsLastKnownLocationPrefix => translate('smsLastKnownLocationPrefix');
+  String get smsLastKnownLocationPrefix =>
+      translate('smsLastKnownLocationPrefix');
   String get smsLiveTrackingPrefix => translate('smsLiveTrackingPrefix');
   String get smsLocationPrefix => translate('smsLocationPrefix');
   String get smsResolvedBody => translate('smsResolvedBody');
@@ -623,10 +665,13 @@ class AppLocalizations {
   String get sosActivatingIn => translate('sosActivatingIn');
   String get sosAlertDispatched => translate('sosAlertDispatched');
   String get sosDispatchedAt => translate('sosDispatchedAt');
-  String get sosDispatchedLiveLocNotif => translate('sosDispatchedLiveLocNotif');
+  String get sosDispatchedLiveLocNotif =>
+      translate('sosDispatchedLiveLocNotif');
   String get sosEmergencyActivated => translate('sosEmergencyActivated');
-  String get sosEmergencyActivatedTitle => translate('sosEmergencyActivatedTitle');
-  String get sosEmergencyRecordedNetwork => translate('sosEmergencyRecordedNetwork');
+  String get sosEmergencyActivatedTitle =>
+      translate('sosEmergencyActivatedTitle');
+  String get sosEmergencyRecordedNetwork =>
+      translate('sosEmergencyRecordedNetwork');
   String get sosHolding => translate('sosHolding');
   String get sosIncidentCancelled => translate('sosIncidentCancelled');
   String get sosLocationPending => translate('sosLocationPending');
@@ -659,7 +704,8 @@ class AppLocalizations {
   String get timeRemainingClock => translate('timeRemainingClock');
   String get timeRemainingLabel => translate('timeRemainingLabel');
   String get timerAlreadyActive => translate('timerAlreadyActive');
-  String get timerAlreadyActiveRefreshing => translate('timerAlreadyActiveRefreshing');
+  String get timerAlreadyActiveRefreshing =>
+      translate('timerAlreadyActiveRefreshing');
   String get timerCancelledSuccess => translate('timerCancelledSuccess');
   String get timerExtendedSuccess => translate('timerExtendedSuccess');
   String get timerStatusActive => translate('timerStatusActive');
@@ -702,7 +748,8 @@ class AppLocalizations {
   String get viewDetails => translate('viewDetails');
   String get volumeButtonSosDesc => translate('volumeButtonSosDesc');
   String get volumeButtonSosRapidDial => translate('volumeButtonSosRapidDial');
-  String get volumeButtonTriggerEnabled => translate('volumeButtonTriggerEnabled');
+  String get volumeButtonTriggerEnabled =>
+      translate('volumeButtonTriggerEnabled');
   String get welcomeBack => translate('welcomeBack');
   String get whatsAppSos => translate('whatsAppSos');
   String get women1091 => translate('women1091');
@@ -722,14 +769,17 @@ class AppLocalizations {
   String get liveGps => translate('liveGps');
   String get openAppSettings => translate('openAppSettings');
   String get enableAndRetry => translate('enableAndRetry');
-  String get locationRequiredNearbyServices => translate('locationRequiredNearbyServices');
-  String get locationPermissionNeededTitle => translate('locationPermissionNeededTitle');
+  String get locationRequiredNearbyServices =>
+      translate('locationRequiredNearbyServices');
+  String get locationPermissionNeededTitle =>
+      translate('locationPermissionNeededTitle');
   String get deviceGpsTurnedOffTitle => translate('deviceGpsTurnedOffTitle');
   String get myLocation => translate('myLocation');
   String get showAllPlaces => translate('showAllPlaces');
   String get refreshLocationAndPlaces => translate('refreshLocationAndPlaces');
   String get deleteSafetyReportPrompt => translate('deleteSafetyReportPrompt');
-  String get deleteSafetyReportConfirm => translate('deleteSafetyReportConfirm');
+  String get deleteSafetyReportConfirm =>
+      translate('deleteSafetyReportConfirm');
   String get deleteReport => translate('deleteReport');
   String get postSafetyReport => translate('postSafetyReport');
   String get shareLiveJourneyTracking => translate('shareLiveJourneyTracking');
@@ -743,7 +793,8 @@ class AppLocalizations {
   String get noJourney => translate('noJourney');
   String get recenterLiveLocation => translate('recenterLiveLocation');
   String get refresh => translate('refresh');
-  String get connectionErrorPullRefresh => translate('connectionErrorPullRefresh');
+  String get connectionErrorPullRefresh =>
+      translate('connectionErrorPullRefresh');
 
   // ──────────────────────────────────────────────────────────────────────────
   // Parameterized Helpers
@@ -751,8 +802,10 @@ class AppLocalizations {
 
   String liveJourneySharingSmsVal(String url) {
     final lang = locale.languageCode.toLowerCase();
-    if (lang == 'hi') return 'मैं यात्रा कर रही हूँ और सुरक्षा के लिए Nirbhay के माध्यम से आपके साथ अपनी लाइव यात्रा साझा कर रही हूँ:\n$url';
-    if (lang == 'gu') return 'હું મુસાફરી કરી રહી છું અને સુરક્ષા માટે Nirbhay દ્વારા તમારી સાથે મારી લાઇવ મુસાફરી શેર કરી રહી છું:\n$url';
+    if (lang == 'hi')
+      return 'मैं यात्रा कर रही हूँ और सुरक्षा के लिए Nirbhay के माध्यम से आपके साथ अपनी लाइव यात्रा साझा कर रही हूँ:\n$url';
+    if (lang == 'gu')
+      return 'હું મુસાફરી કરી રહી છું અને સુરક્ષા માટે Nirbhay દ્વારા તમારી સાથે મારી લાઇવ મુસાફરી શેર કરી રહી છું:\n$url';
     return 'I am traveling and sharing my live journey with you for safety via Nirbhay:\n$url';
   }
 
@@ -789,15 +842,19 @@ class AppLocalizations {
 
   String sosActivePromptVal(String time) {
     final lang = locale.languageCode.toLowerCase();
-    if (lang == 'hi') return '$time पर सक्रिय हुआ आपातकालीन SOS अलर्ट वर्तमान में सक्रिय है।';
-    if (lang == 'gu') return '$time વાગ્યે સક્રિય થયેલ કટોકટી SOS ચેતવણી હાલમાં સક્રિય છે.';
+    if (lang == 'hi')
+      return '$time पर सक्रिय हुआ आपातकालीन SOS अलर्ट वर्तमान में सक्रिय है।';
+    if (lang == 'gu')
+      return '$time વાગ્યે સક્રિય થયેલ કટોકટી SOS ચેતવણી હાલમાં સક્રિય છે.';
     return 'An emergency SOS alert triggered at $time is currently active.';
   }
 
   String deleteContactConfirmVal(String name) {
     final lang = locale.languageCode.toLowerCase();
-    if (lang == 'hi') return 'क्या आप वाकई "$name" को अपने आपातकालीन संपर्कों से हटाना चाहते हैं?';
-    if (lang == 'gu') return 'શું તમે ખરેખર "$name" ને તમારા કટોકટી સંપર્કોમાંથી દૂર કરવા માંગો છો?';
+    if (lang == 'hi')
+      return 'क्या आप वाकई "$name" को अपने आपातकालीन संपर्कों से हटाना चाहते हैं?';
+    if (lang == 'gu')
+      return 'શું તમે ખરેખર "$name" ને તમારા કટોકટી સંપર્કોમાંથી દૂર કરવા માંગો છો?';
     return 'Are you sure you want to remove "$name" from your emergency contacts?';
   }
 
@@ -850,8 +907,10 @@ class AppLocalizations {
 
   String fakeCallArmedVal(int seconds) {
     final lang = locale.languageCode.toLowerCase();
-    if (lang == 'hi') return 'फेक कॉल तैयार! $seconds सेकंड में इनकमिंग कॉल आएगी।';
-    if (lang == 'gu') return 'ફેક કોલ સેટ! $seconds સેકન્ડમાં ઇનકમિંગ કોલ આવશે.';
+    if (lang == 'hi')
+      return 'फेक कॉल तैयार! $seconds सेकंड में इनकमिंग कॉल आएगी।';
+    if (lang == 'gu')
+      return 'ફેક કોલ સેટ! $seconds સેકન્ડમાં ઇનકમિંગ કોલ આવશે.';
     return 'Fake call armed! Incoming call in $seconds seconds.';
   }
 
@@ -909,8 +968,10 @@ class AppLocalizations {
     final h = expiresAt.toLocal().hour.toString().padLeft(2, '0');
     final m = expiresAt.toLocal().minute.toString().padLeft(2, '0');
     final lang = locale.languageCode.toLowerCase();
-    if (lang == 'hi') return 'यदि $h:$m तक चेक-इन नहीं किया तो संपर्कों को स्वतः अलर्ट करेगा';
-    if (lang == 'gu') return 'જો $h:$m સુધીમાં ચેક-ઇન ન થાય તો સંપર્કોને આપમેળે ચેતવણી આપશે';
+    if (lang == 'hi')
+      return 'यदि $h:$m तक चेक-इन नहीं किया तो संपर्कों को स्वतः अलर्ट करेगा';
+    if (lang == 'gu')
+      return 'જો $h:$m સુધીમાં ચેક-ઇન ન થાય તો સંપર્કોને આપમેળે ચેતવણી આપશે';
     return 'Auto-alerts contacts if not checked in by $h:$m';
   }
 
@@ -923,8 +984,10 @@ class AppLocalizations {
 
   String welcomeUserAccount(String name) {
     final lang = locale.languageCode.toLowerCase();
-    if (lang == 'hi') return 'खाता सफलतापूर्वक बनाया गया! निर्भय में आपका स्वागत है, $name।';
-    if (lang == 'gu') return 'ખાતું સફળતાપૂર્વક બનાવવામાં આવ્યું! નિર્ભયમાં સ્વાગત છે, $name.';
+    if (lang == 'hi')
+      return 'खाता सफलतापूर्वक बनाया गया! निर्भय में आपका स्वागत है, $name।';
+    if (lang == 'gu')
+      return 'ખાતું સફળતાપૂર્વક બનાવવામાં આવ્યું! નિર્ભયમાં સ્વાગત છે, $name.';
     return 'Account created successfully! Welcome to Nirbhay, $name.';
   }
 
@@ -1006,7 +1069,8 @@ class AppLocalizations {
   String get nearbySafetyHelp => translate('nearbySafetyHelp');
   String get cached => translate('cached');
   String get immediateDangerCall112 => translate('immediateDangerCall112');
-  String get allIndiaHelplinePoliceMedical => translate('allIndiaHelplinePoliceMedical');
+  String get allIndiaHelplinePoliceMedical =>
+      translate('allIndiaHelplinePoliceMedical');
   String get centeredOnLivePosition => translate('centeredOnLivePosition');
   String get acquiringGpsFix => translate('acquiringGpsFix');
   String get googleMaps => translate('googleMaps');
@@ -1022,9 +1086,11 @@ class AppLocalizations {
   String get open => translate('open');
   String get resolveJourneyDesc => translate('resolveJourneyDesc');
   String get activatingSosAlert => translate('activatingSosAlert');
-  String get activeSosAlreadyInProgress => translate('activeSosAlreadyInProgress');
+  String get activeSosAlreadyInProgress =>
+      translate('activeSosAlreadyInProgress');
   String get category => translate('category');
-  String get accidentalShakeCancelHint => translate('accidentalShakeCancelHint');
+  String get accidentalShakeCancelHint =>
+      translate('accidentalShakeCancelHint');
   String get imSafeCheckIn => translate('imSafeCheckIn');
   String get delhiNcrActiveDispatch => translate('delhiNcrActiveDispatch');
   String get sensitivityLow => translate('sensitivityLow');
@@ -1087,8 +1153,9 @@ class AppLocalizations {
   String noRecordsFoundWithinRadius(int km) =>
       translate('noRecordsFoundWithinRadius').replaceAll('{km}', km.toString());
 
-  String journeyActiveSinceDuration(String duration) =>
-      translate('journeyActiveSinceDuration').replaceAll('{duration}', duration);
+  String journeyActiveSinceDuration(String duration) => translate(
+    'journeyActiveSinceDuration',
+  ).replaceAll('{duration}', duration);
 
   String sosDispatchedNetworkMessage(String id) =>
       translate('sosDispatchedNetworkMessage').replaceAll('{id}', id);
@@ -1114,37 +1181,49 @@ class AppLocalizations {
     final lang = locale.languageCode.toLowerCase();
 
     // If string already contains non-Latin characters (Hindi or Gujarati script), return it as is!
-    final hasIndic = s.runes.any((r) => (r >= 0x0900 && r <= 0x097F) || (r >= 0x0A80 && r <= 0x0AFF));
+    final hasIndic = s.runes.any(
+      (r) => (r >= 0x0900 && r <= 0x097F) || (r >= 0x0A80 && r <= 0x0AFF),
+    );
     if (hasIndic) {
       return s;
     }
 
     // Check specific known patterns
-    if (lower.contains('not authenticated') || lower.contains('please log in') || lower.contains('please sign in')) {
+    if (lower.contains('not authenticated') ||
+        lower.contains('please log in') ||
+        lower.contains('please sign in')) {
       if (lang == 'hi') return 'प्रमाणीकृत नहीं। कृपया लॉग इन करें।';
       if (lang == 'gu') return 'પ્રમાણિત નથી. કૃપા કરીને લોગ ઇન કરો.';
       return 'Not authenticated. Please log in.';
     }
 
-    if (lower.contains('session expired') || lower.contains('session has expired')) {
-      if (lang == 'hi') return 'सत्र समाप्त हो गया है। कृपया पुनः साइन इन करें।';
-      if (lang == 'gu') return 'સત્ર સમાપ્ત થઈ ગયું છે. કૃપા કરીને ફરીથી સાઇન ઇન કરો.';
+    if (lower.contains('session expired') ||
+        lower.contains('session has expired')) {
+      if (lang == 'hi')
+        return 'सत्र समाप्त हो गया है। कृपया पुनः साइन इन करें।';
+      if (lang == 'gu')
+        return 'સત્ર સમાપ્ત થઈ ગયું છે. કૃપા કરીને ફરીથી સાઇન ઇન કરો.';
       return 'Your session has expired. Please sign in again.';
     }
 
     if (lower.contains('timed out') || lower.contains('timeout')) {
       if (lang == 'hi') return 'अनुरोध समय समाप्त। कृपया पुनः प्रयास करें।';
-      if (lang == 'gu') return 'વિનંતીનો સમય સમાપ્ત થયો. કૃપા કરીને ફરી પ્રયાસ કરો.';
+      if (lang == 'gu')
+        return 'વિનંતીનો સમય સમાપ્ત થયો. કૃપા કરીને ફરી પ્રયાસ કરો.';
       return 'Request timed out. Please try again.';
     }
 
-    if (lower.contains('no internet') || lower.contains('device is currently offline') || lower.contains('offline: unable')) {
+    if (lower.contains('no internet') ||
+        lower.contains('device is currently offline') ||
+        lower.contains('offline: unable')) {
       if (lang == 'hi') return 'कोई इंटरनेट कनेक्शन नहीं है।';
       if (lang == 'gu') return 'કોઈ ઇન્ટરનેટ કનેક્શન નથી.';
       return 'No internet connection.';
     }
 
-    if (lower.contains('connection error') || lower.contains('network error') || lower.contains('unable to reach backend')) {
+    if (lower.contains('connection error') ||
+        lower.contains('network error') ||
+        lower.contains('unable to reach backend')) {
       if (lang == 'hi') return 'कनेक्शन त्रुटि। कृपया अपना इंटरनेट जांचें।';
       if (lang == 'gu') return 'કનેક્શન ભૂલ. કૃપા કરીને તમારું ઇન્ટરનેટ તપાસો.';
       return 'Connection error. Please check your network.';
@@ -1159,32 +1238,38 @@ class AppLocalizations {
     if (lower.contains('contact deleted successfully')) {
       return contactDeletedSuccess;
     }
-    if (lower.contains('failed to add contact') || lower.contains('failed to save contact')) {
+    if (lower.contains('failed to add contact') ||
+        lower.contains('failed to save contact')) {
       return failedToSaveContact;
     }
     if (lower.contains('failed to delete contact')) {
       return failedToDeleteContact;
     }
-    if (lower.contains('failed to load contacts') || lower.contains('failed to load emergency contacts')) {
+    if (lower.contains('failed to load contacts') ||
+        lower.contains('failed to load emergency contacts')) {
       return unableToLoadContacts;
     }
     if (lower.contains('failed to update alert preference')) {
       return failedToUpdateAlertPref;
     }
 
-    if (lower.contains('already in progress') || lower.contains('active sos incident is already')) {
+    if (lower.contains('already in progress') ||
+        lower.contains('active sos incident is already')) {
       if (lang == 'hi') return 'एक सक्रिय SOS घटना पहले से जारी है।';
       if (lang == 'gu') return 'સક્રિય SOS ઘટના પહેલેથી જ ચાલુ છે.';
       return 'An active SOS incident is already in progress.';
     }
 
     if (lower.contains('sos alert activated offline')) {
-      if (lang == 'hi') return 'SOS अलर्ट ऑफ़लाइन सक्रिय हुआ। संपर्कों को आपातकालीन एसएमएस भेजा गया।';
-      if (lang == 'gu') return 'SOS ચેતવણી ઑફલાઇન સક્રિય થઈ. સંપર્કોને કટોકટી SMS મોકલવામાં આવ્યો.';
+      if (lang == 'hi')
+        return 'SOS अलर्ट ऑफ़लाइन सक्रिय हुआ। संपर्कों को आपातकालीन एसएमएस भेजा गया।';
+      if (lang == 'gu')
+        return 'SOS ચેતવણી ઑફલાઇન સક્રિય થઈ. સંપર્કોને કટોકટી SMS મોકલવામાં આવ્યો.';
       return 'SOS alert activated offline. Emergency SMS sent to contacts.';
     }
 
-    if (lower.contains('sos incident activated') || lower.contains('sos alert dispatched')) {
+    if (lower.contains('sos incident activated') ||
+        lower.contains('sos alert dispatched')) {
       return sosAlertDispatched;
     }
 
@@ -1192,7 +1277,8 @@ class AppLocalizations {
       return sosResolvedSafe;
     }
 
-    if (lower.contains('sos incident cancelled') || lower.contains('sos cancelled')) {
+    if (lower.contains('sos incident cancelled') ||
+        lower.contains('sos cancelled')) {
       return sosIncidentCancelled;
     }
 
@@ -1272,13 +1358,17 @@ class AppLocalizations {
       return failedToDeleteComment;
     }
 
-    if (lower.contains('invalid credentials') || lower.contains('invalid email or password')) {
-      if (lang == 'hi') return 'अमान्य ईमेल या पासवर्ड। कृपया पुनः प्रयास करें।';
-      if (lang == 'gu') return 'અમાન્ય ઇમેઇલ અથવા પાસવર્ડ. કૃપા કરીને ફરી પ્રયાસ કરો.';
+    if (lower.contains('invalid credentials') ||
+        lower.contains('invalid email or password')) {
+      if (lang == 'hi')
+        return 'अमान्य ईमेल या पासवर्ड। कृपया पुनः प्रयास करें।';
+      if (lang == 'gu')
+        return 'અમાન્ય ઇમેઇલ અથવા પાસવર્ડ. કૃપા કરીને ફરી પ્રયાસ કરો.';
       return 'Invalid email or password. Please try again.';
     }
 
-    if (lower.contains('user already exists') || lower.contains('email already in use')) {
+    if (lower.contains('user already exists') ||
+        lower.contains('email already in use')) {
       if (lang == 'hi') return 'यह ईमेल पहले से पंजीकृत है।';
       if (lang == 'gu') return 'આ ઇમેઇલ પહેલેથી જ નોંધાયેલ છે.';
       return 'Email is already registered.';
@@ -1292,7 +1382,8 @@ class AppLocalizations {
       return registrationFailedDefault;
     }
 
-    if (lower.contains('could not obtain location') || lower.contains('unable to acquire gps')) {
+    if (lower.contains('could not obtain location') ||
+        lower.contains('unable to acquire gps')) {
       return unableToAcquireGps;
     }
 
@@ -1300,7 +1391,8 @@ class AppLocalizations {
       return locationPermissionDenied;
     }
 
-    if (lower.contains('gps is turned off') || lower.contains('gps is disabled')) {
+    if (lower.contains('gps is turned off') ||
+        lower.contains('gps is disabled')) {
       return gpsDisabled;
     }
 
@@ -1323,10 +1415,12 @@ class AppLocalizations {
   String get delay60s => translate('delay60s');
   String get delay5min => translate('delay5min');
   String get osmCooldownNotice => translate('osmCooldownNotice');
-  String get allIndiaEmergencyHelplineShort => translate('allIndiaEmergencyHelplineShort');
+  String get allIndiaEmergencyHelplineShort =>
+      translate('allIndiaEmergencyHelplineShort');
   String get publicRateLimitReached => translate('publicRateLimitReached');
   String get unableToLoadServices => translate('unableToLoadServices');
-  String get networkErrorVerifyConnection => translate('networkErrorVerifyConnection');
+  String get networkErrorVerifyConnection =>
+      translate('networkErrorVerifyConnection');
   String get retryNow => translate('retryNow');
   String get tryAgain => translate('tryAgain');
   String get refreshUpper => translate('refreshUpper');
@@ -1339,15 +1433,18 @@ class AppLocalizations {
   String get noDestinationSet => translate('noDestinationSet');
   String get liveStreamActive => translate('liveStreamActive');
   String get locationStale => translate('locationStale');
-  String get noActiveJourneyOrEmergency => translate('noActiveJourneyOrEmergency');
+  String get noActiveJourneyOrEmergency =>
+      translate('noActiveJourneyOrEmergency');
   String get locating => translate('locating');
   String get standby => translate('standby');
   String get noPerm => translate('noPerm');
   String get noGps => translate('noGps');
   String get enterTitleAtLeast3Chars => translate('enterTitleAtLeast3Chars');
-  String get describeConcernAtLeast10Chars => translate('describeConcernAtLeast10Chars');
+  String get describeConcernAtLeast10Chars =>
+      translate('describeConcernAtLeast10Chars');
   String get locationDetailsOptional => translate('locationDetailsOptional');
-  String get locationDetailsPlaceholder => translate('locationDetailsPlaceholder');
+  String get locationDetailsPlaceholder =>
+      translate('locationDetailsPlaceholder');
   String get titlePlaceholder => translate('titlePlaceholder');
   String get descriptionPlaceholder => translate('descriptionPlaceholder');
   String get attachGpsCoordinates => translate('attachGpsCoordinates');
@@ -1356,7 +1453,9 @@ class AppLocalizations {
   String get shakeCountdownMessage => translate('shakeCountdownMessage');
   String get seconds => translate('seconds');
   String get to => translate('to');
-  String customDurationSetToMinutes(int val) => translate('customDurationSetToMinutes').replaceAll('{val}', val.toString());
+  String customDurationSetToMinutes(int val) => translate(
+    'customDurationSetToMinutes',
+  ).replaceAll('{val}', val.toString());
 
   String get title => translate('title');
   String get description => translate('description');
@@ -1374,9 +1473,12 @@ class AppLocalizations {
   String get hotspotCommunityReported => translate('hotspotCommunityReported');
   String get hotspotDisputed => translate('hotspotDisputed');
   String get hotspotDisclaimer => translate('hotspotDisclaimer');
-  String hotspotReportsCount(int count) => translate('hotspotReportsCount').replaceAll('{count}', count.toString());
-  String hotspotAuthorsCount(int count) => translate('hotspotAuthorsCount').replaceAll('{count}', count.toString());
-  String hotspotLatestReport(String time) => translate('hotspotLatestReport').replaceAll('{time}', time);
+  String hotspotReportsCount(int count) =>
+      translate('hotspotReportsCount').replaceAll('{count}', count.toString());
+  String hotspotAuthorsCount(int count) =>
+      translate('hotspotAuthorsCount').replaceAll('{count}', count.toString());
+  String hotspotLatestReport(String time) =>
+      translate('hotspotLatestReport').replaceAll('{time}', time);
   String get hotspotFeedbackTitle => translate('hotspotFeedbackTitle');
   String get stillPresent => translate('stillPresent');
   String get markResolved => translate('markResolved');
@@ -1386,8 +1488,11 @@ class AppLocalizations {
   String get filterSafetyReports => translate('filterSafetyReports');
   String get allSafetyCategories => translate('allSafetyCategories');
   String get proactiveRouteAlertTitle => translate('proactiveRouteAlertTitle');
-  String proactiveRouteAlertApproaching(int dist) => translate('proactiveRouteAlertApproaching').replaceAll('{dist}', dist.toString());
-  String get proactiveRouteAlertInside => translate('proactiveRouteAlertInside');
+  String proactiveRouteAlertApproaching(int dist) => translate(
+    'proactiveRouteAlertApproaching',
+  ).replaceAll('{dist}', dist.toString());
+  String get proactiveRouteAlertInside =>
+      translate('proactiveRouteAlertInside');
   String get safetyAlertSettings => translate('safetyAlertSettings');
   String get enableRouteAlerts => translate('enableRouteAlerts');
   String get enableRouteAlertsDesc => translate('enableRouteAlertsDesc');
@@ -1396,9 +1501,10 @@ class AppLocalizations {
   String get alertSound => translate('alertSound');
   String get viewOriginalReport => translate('viewOriginalReport');
   String get dismiss => translate('dismiss');
-  String safetyTimerStartedForMinutes(int minutes) => translate('safetyTimerStartedForMinutes').replaceAll('{mins}', minutes.toString());
+  String safetyTimerStartedForMinutes(int minutes) => translate(
+    'safetyTimerStartedForMinutes',
+  ).replaceAll('{mins}', minutes.toString());
 }
-
 
 class _AppLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {

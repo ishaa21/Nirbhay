@@ -41,12 +41,15 @@ class AIService {
     final normalized = transcript.toLowerCase();
     final newTasks = <TaskItem>[];
 
-    if (normalized.contains('bug') || normalized.contains('fix') || normalized.contains('issue')) {
+    if (normalized.contains('bug') ||
+        normalized.contains('fix') ||
+        normalized.contains('issue')) {
       newTasks.add(
         TaskItem(
           id: '${DateTime.now().millisecondsSinceEpoch}_1',
           title: 'Resolve critical layout overflow bug',
-          description: 'Fix bento grid container height issues on mobile resolutions.',
+          description:
+              'Fix bento grid container height issues on mobile resolutions.',
           priority: TaskPriority.high,
           dueDate: _getFutureDateShort(2),
           assignees: ['JD'],
@@ -54,7 +57,9 @@ class AIService {
       );
     }
 
-    if (normalized.contains('test') || normalized.contains('verify') || normalized.contains('check')) {
+    if (normalized.contains('test') ||
+        normalized.contains('verify') ||
+        normalized.contains('check')) {
       newTasks.add(
         TaskItem(
           id: '${DateTime.now().millisecondsSinceEpoch}_2',
@@ -67,12 +72,15 @@ class AIService {
       );
     }
 
-    if (normalized.contains('deploy') || normalized.contains('release') || normalized.contains('push')) {
+    if (normalized.contains('deploy') ||
+        normalized.contains('release') ||
+        normalized.contains('push')) {
       newTasks.add(
         TaskItem(
           id: '${DateTime.now().millisecondsSinceEpoch}_3',
           title: 'Prepare staging environment deployment',
-          description: 'Merge feature branches and verify action-gen workflow nodes.',
+          description:
+              'Merge feature branches and verify action-gen workflow nodes.',
           priority: TaskPriority.high,
           dueDate: _getFutureDateShort(1),
           assignees: ['JD', 'AA'],
@@ -91,8 +99,12 @@ class AIService {
         TaskItem(
           id: '${DateTime.now().millisecondsSinceEpoch}',
           title: title,
-          description: transcript.length > 40 ? transcript : 'Extracted from user meeting notes/transcript brief.',
-          priority: Random().nextBool() ? TaskPriority.medium : TaskPriority.low,
+          description: transcript.length > 40
+              ? transcript
+              : 'Extracted from user meeting notes/transcript brief.',
+          priority: Random().nextBool()
+              ? TaskPriority.medium
+              : TaskPriority.low,
           dueDate: _getFutureDateShort(3),
           assignees: ['SK'],
         ),
@@ -106,7 +118,20 @@ class AIService {
 
   String _getFutureDateShort(int daysAhead) {
     final date = DateTime.now().add(Duration(days: daysAhead));
-    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return '${months[date.month - 1]} ${date.day}';
   }
 }

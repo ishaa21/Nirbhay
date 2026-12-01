@@ -15,8 +15,9 @@ class LanguageService {
   String _currentLanguageCode = 'en';
 
   /// ValueNotifier to trigger instant reactive UI rebuilds across the whole app
-  final ValueNotifier<Locale> localeNotifier =
-      ValueNotifier<Locale>(const Locale('en', ''));
+  final ValueNotifier<Locale> localeNotifier = ValueNotifier<Locale>(
+    const Locale('en', ''),
+  );
 
   String get currentLanguageCode => _currentLanguageCode;
   Locale get currentLocale => Locale(_currentLanguageCode, '');
@@ -33,8 +34,9 @@ class LanguageService {
           localeNotifier.value = Locale(code, '');
           debugPrint('[LanguageService] Loaded persisted language: $code');
           try {
-            const MethodChannel('com.ishaa21.nirbhay/shake_sos')
-                .invokeMethod('setLanguage', {'languageCode': code});
+            const MethodChannel(
+              'com.ishaa21.nirbhay/shake_sos',
+            ).invokeMethod('setLanguage', {'languageCode': code});
           } catch (_) {}
           return;
         }
@@ -63,8 +65,9 @@ class LanguageService {
 
     // Sync to Android native layer for notifications & background services
     try {
-      const MethodChannel('com.ishaa21.nirbhay/shake_sos')
-          .invokeMethod('setLanguage', {'languageCode': code});
+      const MethodChannel(
+        'com.ishaa21.nirbhay/shake_sos',
+      ).invokeMethod('setLanguage', {'languageCode': code});
     } catch (_) {}
 
     // Sync to backend if authenticated
@@ -86,86 +89,49 @@ class LanguageService {
     bool isLastKnown = false,
     DateTime? locationTimestamp,
     String? trackingUrl,
+    String? address,
     String? targetLanguageCode,
   }) {
-    final lang = (targetLanguageCode ?? _currentLanguageCode).toLowerCase();
-    final timeStr = activatedAt.toLocal().toString().split('.')[0];
+    final hasCoords = latitude != null && longitude != null;
+    final mapsUrl = hasCoords
+        ? 'https://maps.google.com/?q=$latitude,$longitude'
+        : null;
 
-    String locationStr;
-    if (latitude != null && longitude != null) {
-      final latStr = latitude.toStringAsFixed(4);
-      final lngStr = longitude.toStringAsFixed(4);
-      final mapsUrl = 'https://maps.google.com/?q=$latitude,$longitude';
-
-      if (lang == 'hi') {
-        if (isLastKnown) {
-          final locTime = locationTimestamp?.toLocal().toString().split('.')[0] ?? '';
-          final timeSuffix = locTime.isNotEmpty ? ' समय: $locTime' : '';
-          locationStr = 'स्थान: $mapsUrl ($latStr, $lngStr) [अंतिम ज्ञात स्थान$timeSuffix]';
-        } else {
-          locationStr = 'स्थान: $mapsUrl ($latStr, $lngStr)';
-        }
-      } else if (lang == 'gu') {
-        if (isLastKnown) {
-          final locTime = locationTimestamp?.toLocal().toString().split('.')[0] ?? '';
-          final timeSuffix = locTime.isNotEmpty ? ' સમય: $locTime' : '';
-          locationStr = 'સ્થાન: $mapsUrl ($latStr, $lngStr) [છેલ્લું જાણીતું સ્થાન$timeSuffix]';
-        } else {
-          locationStr = 'સ્થાન: $mapsUrl ($latStr, $lngStr)';
-        }
-      } else {
-        if (isLastKnown) {
-          final locTime = locationTimestamp?.toLocal().toString().split('.')[0] ?? '';
-          final timeSuffix = locTime.isNotEmpty ? ' as of $locTime' : '';
-          locationStr = 'Location: $mapsUrl ($latStr, $lngStr) [LAST KNOWN LOCATION$timeSuffix]';
-        } else {
-          locationStr = 'Location: $mapsUrl ($latStr, $lngStr)';
-        }
-      }
+    String currentLocation;
+    if (address != null && address.trim().isNotEmpty) {
+      currentLocation = address.trim();
+    } else if (mapsUrl != null) {
+      currentLocation = mapsUrl;
     } else {
-      if (lang == 'hi') {
-        locationStr = 'स्थान: अनुपलब्ध';
-      } else if (lang == 'gu') {
-        locationStr = 'સ્થાન: ઉપલબ્ધ નથી';
-      } else {
-        locationStr = 'Location: Unavailable';
-      }
+      currentLocation = 'Location unavailable';
     }
 
-    String trackingStr = '';
-    if (trackingUrl != null && trackingUrl.isNotEmpty) {
-      if (lang == 'hi') {
-        trackingStr = ' लाइव ट्रैकिंग: $trackingUrl';
-      } else if (lang == 'gu') {
-        trackingStr = ' લાઇવ ટ્રેકિંગ: $trackingUrl';
-      } else {
-        trackingStr = ' Live Tracking: $trackingUrl';
-      }
+    String liveLocation;
+    if (trackingUrl != null && trackingUrl.trim().isNotEmpty) {
+      liveLocation = trackingUrl.trim();
+    } else if (mapsUrl != null) {
+      liveLocation = mapsUrl;
+    } else {
+      liveLocation = 'Location unavailable';
     }
 
-    switch (lang) {
-      case 'hi':
-        return 'आपातकालीन अलर्ट: Nirbhay SOS $timeStr पर सक्रिय हुआ। $locationStr.$trackingStr कृपया तुरंत सहायता करें।';
-      case 'gu':
-        return 'ઇમરજન્સી એલર્ટ: Nirbhay SOS $timeStr વાગ્યે સક્રિય થયું. $locationStr.$trackingStr કૃપા કરીને તરત જ તપાસ કરો.';
-      case 'en':
-      default:
-        return 'EMERGENCY ALERT: Nirbhay SOS activated at $timeStr. $locationStr.$trackingStr Please check immediately.';
-    }
+    return '''Hey, I need your help. I've triggered an SOS alert through NIRBHAY. I might be in an unsafe situation.
+
+Please check on me as soon as you can.
+
+📍 My current location: $currentLocation
+🗺️ Track my live location: $liveLocation
+
+Please don't ignore this message. I may need you. ❤️''';
   }
 
   /// Build localized SOS Resolved SMS message
   String buildLocalizedSosResolvedMessage({String? targetLanguageCode}) {
-    final lang = (targetLanguageCode ?? _currentLanguageCode).toLowerCase();
-    switch (lang) {
-      case 'hi':
-        return 'स्थिति अपडेट: Nirbhay SOS आपातकालीन अलर्ट समाप्त हो गया है। उपयोगकर्ता अब सुरक्षित है। आगे किसी कार्रवाई की आवश्यकता नहीं है।';
-      case 'gu':
-        return 'સ્થિતિ અપડેટ: Nirbhay SOS ઇમરજન્સી એલર્ટ પૂર્ણ થયું છે. વપરાશકર્તા હવે સુરક્ષિત છે. હવે કોઈ પગલાં લેવાની જરૂર નથી.';
-      case 'en':
-      default:
-        return 'STATUS UPDATE: Nirbhay SOS emergency alert has been RESOLVED. User is SAFE now. No further action is required.';
-    }
+    return '''Hey! Just letting you know that I'm safe now. The SOS alert I sent earlier has been resolved.
+
+Thank you for being there for me. I really appreciate you checking in. ❤️
+
+Take care!''';
   }
 
   /// Build localized Safety Timer Expired SMS message
@@ -198,7 +164,9 @@ class LanguageService {
     String? targetLanguageCode,
   }) {
     final lang = (targetLanguageCode ?? _currentLanguageCode).toLowerCase();
-    final trackStr = (trackingUrl != null && trackingUrl.isNotEmpty) ? ' $trackingUrl' : '';
+    final trackStr = (trackingUrl != null && trackingUrl.isNotEmpty)
+        ? ' $trackingUrl'
+        : '';
 
     switch (lang) {
       case 'hi':

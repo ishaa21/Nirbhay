@@ -68,8 +68,13 @@ class _SignInScreenState extends State<SignInScreen> {
         SnackBar(
           backgroundColor: const Color(0xFF301427),
           content: Text(
-            AppLocalizations.of(context).signedInSuccessfullyWelcome(result['user']?.fullName ?? ''),
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            AppLocalizations.of(
+              context,
+            ).signedInSuccessfullyWelcome(result['user']?.fullName ?? ''),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       );
@@ -77,7 +82,8 @@ class _SignInScreenState extends State<SignInScreen> {
       // Navigate to the DashboardScreen
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) => const DashboardScreen(),
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              const DashboardScreen(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return FadeTransition(opacity: animation, child: child);
           },
@@ -86,7 +92,10 @@ class _SignInScreenState extends State<SignInScreen> {
       );
     } else {
       setState(() {
-        _errorMessage = AppLocalizations.of(context).localizeBackendMessage(result['message'], fallback: AppLocalizations.of(context).signInFailedDefault);
+        _errorMessage = AppLocalizations.of(context).localizeBackendMessage(
+          result['message'],
+          fallback: AppLocalizations.of(context).signInFailedDefault,
+        );
       });
     }
   }
@@ -134,7 +143,10 @@ class _SignInScreenState extends State<SignInScreen> {
         ),
         prefixIconColor: const Color(0xFF807479),
         suffixIconColor: const Color(0xFF4E4449),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 10,
+        ),
       ),
     );
 
@@ -154,7 +166,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      const Color(0xFFF2D9E4).withOpacity(0.3), // secondary-container
+                      const Color(
+                        0xFFF2D9E4,
+                      ).withOpacity(0.3), // secondary-container
                       Colors.transparent,
                     ],
                   ),
@@ -171,7 +185,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      const Color(0xFFCCE5FF).withOpacity(0.3), // tertiary-fixed
+                      const Color(
+                        0xFFCCE5FF,
+                      ).withOpacity(0.3), // tertiary-fixed
                       Colors.transparent,
                     ],
                   ),
@@ -188,7 +204,10 @@ class _SignInScreenState extends State<SignInScreen> {
                   style: TextButton.styleFrom(
                     foregroundColor: const Color(0xFF301427),
                     backgroundColor: Colors.white.withOpacity(0.9),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                       side: const BorderSide(color: Color(0x33301427)),
@@ -198,7 +217,10 @@ class _SignInScreenState extends State<SignInScreen> {
                   icon: const Icon(Icons.language_rounded, size: 18),
                   label: Text(
                     LanguageService().currentLanguage.nativeName,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ),
@@ -208,7 +230,10 @@ class _SignInScreenState extends State<SignInScreen> {
             SafeArea(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
                   child: Container(
                     constraints: const BoxConstraints(maxWidth: 440),
                     child: Column(
@@ -260,18 +285,15 @@ class _SignInScreenState extends State<SignInScreen> {
                 color: Colors.black.withOpacity(0.02),
                 blurRadius: 8,
                 offset: const Offset(0, 3),
-              )
+              ),
             ],
           ),
           padding: const EdgeInsets.all(6),
           child: Image.asset(
             'assets/images/app_logo.png',
             fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => const Icon(
-              Icons.shield,
-              size: 32,
-              color: Color(0xFF301427),
-            ),
+            errorBuilder: (context, error, stackTrace) =>
+                const Icon(Icons.shield, size: 32, color: Color(0xFF301427)),
           ),
         ),
         const SizedBox(height: 10),
@@ -309,7 +331,7 @@ class _SignInScreenState extends State<SignInScreen> {
             color: Colors.black.withOpacity(0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
-          )
+          ),
         ],
       ),
       padding: const EdgeInsets.all(16),
@@ -336,7 +358,9 @@ class _SignInScreenState extends State<SignInScreen> {
                 keyboardType: TextInputType.emailAddress,
                 style: const TextStyle(color: Color(0xFF1B1B1C), fontSize: 14),
                 decoration: InputDecoration(
-                  hintText: AppLocalizations.of(context).emailAddressPlaceholder,
+                  hintText: AppLocalizations.of(
+                    context,
+                  ).emailAddressPlaceholder,
                   prefixIcon: const Icon(Icons.mail_outline, size: 20),
                 ),
                 validator: (value) {
@@ -371,7 +395,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   prefixIcon: const Icon(Icons.lock_outline, size: 20),
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                      _obscurePassword
+                          ? Icons.visibility
+                          : Icons.visibility_off,
                       size: 20,
                     ),
                     onPressed: () {
@@ -383,7 +409,9 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return AppLocalizations.of(context).passwordRequiredValidation;
+                    return AppLocalizations.of(
+                      context,
+                    ).passwordRequiredValidation;
                   }
                   return null;
                 },
@@ -438,16 +466,15 @@ class _SignInScreenState extends State<SignInScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFFFDAD6),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFBA1A1A).withOpacity(0.5), width: 1),
+        border: Border.all(
+          color: const Color(0xFFBA1A1A).withOpacity(0.5),
+          width: 1,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.error_outline,
-            color: Color(0xFFBA1A1A),
-            size: 18,
-          ),
+          const Icon(Icons.error_outline, color: Color(0xFFBA1A1A), size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -466,11 +493,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 _errorMessage = null;
               });
             },
-            child: const Icon(
-              Icons.close,
-              color: Color(0xFFBA1A1A),
-              size: 16,
-            ),
+            child: const Icon(Icons.close, color: Color(0xFFBA1A1A), size: 16),
           ),
         ],
       ),
@@ -483,9 +506,7 @@ class _SignInScreenState extends State<SignInScreen> {
         // "Or continue with" divider
         Row(
           children: [
-            const Expanded(
-              child: Divider(color: Color(0xFFD1C3C9)),
-            ),
+            const Expanded(child: Divider(color: Color(0xFFD1C3C9))),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
@@ -498,9 +519,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
               ),
             ),
-            const Expanded(
-              child: Divider(color: Color(0xFFD1C3C9)),
-            ),
+            const Expanded(child: Divider(color: Color(0xFFD1C3C9))),
           ],
         ),
         const SizedBox(height: 12),
@@ -548,26 +567,24 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
-
   Widget _buildFooter() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           '${AppLocalizations.of(context).donNotHaveAccount} ',
-          style: const TextStyle(
-            fontSize: 13.5,
-            color: Color(0xFF4E4449),
-          ),
+          style: const TextStyle(fontSize: 13.5, color: Color(0xFF4E4449)),
         ),
         GestureDetector(
           onTap: () {
             Navigator.of(context).pushReplacement(
               PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) => const SignUpScreen(),
-                transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                  return FadeTransition(opacity: animation, child: child);
-                },
+                pageBuilder: (context, animation, secondaryAnimation) =>
+                    const SignUpScreen(),
+                transitionsBuilder:
+                    (context, animation, secondaryAnimation, child) {
+                      return FadeTransition(opacity: animation, child: child);
+                    },
                 transitionDuration: const Duration(milliseconds: 500),
               ),
             );

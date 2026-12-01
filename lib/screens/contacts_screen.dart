@@ -50,13 +50,19 @@ class _ContactsScreenState extends State<ContactsScreen> {
       });
     } else {
       setState(() {
-        _errorMessage = AppLocalizations.of(context).localizeBackendMessage(res['message'] as String?, fallback: AppLocalizations.of(context).unableToLoadContacts);
+        _errorMessage = AppLocalizations.of(context).localizeBackendMessage(
+          res['message'] as String?,
+          fallback: AppLocalizations.of(context).unableToLoadContacts,
+        );
         _isLoading = false;
       });
     }
   }
 
-  Future<void> _toggleAutoAlert(EmergencyContactModel contact, bool newValue) async {
+  Future<void> _toggleAutoAlert(
+    EmergencyContactModel contact,
+    bool newValue,
+  ) async {
     final index = _contacts.indexWhere((c) => c.id == contact.id);
     if (index == -1) return;
 
@@ -66,7 +72,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
       _contacts[index] = contact.copyWith(autoAlert: newValue);
     });
 
-    final res = await _contactService.updateContact(contact.id, autoAlert: newValue);
+    final res = await _contactService.updateContact(
+      contact.id,
+      autoAlert: newValue,
+    );
 
     if (!mounted) return;
 
@@ -78,7 +87,12 @@ class _ContactsScreenState extends State<ContactsScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).failedToUpdateAlertPref)),
+          content: Text(
+            AppLocalizations.of(context).localizeBackendMessage(
+              res['message'],
+              fallback: AppLocalizations.of(context).failedToUpdateAlertPref,
+            ),
+          ),
           backgroundColor: Colors.red[800],
         ),
       );
@@ -91,7 +105,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(AppLocalizations.of(context).deleteContactTitle, style: const TextStyle(color: Color(0xFF1B1B1C))),
+        title: Text(
+          AppLocalizations.of(context).deleteContactTitle,
+          style: const TextStyle(color: Color(0xFF1B1B1C)),
+        ),
         content: Text(
           AppLocalizations.of(context).deleteContactConfirmVal(contact.name),
           style: const TextStyle(color: _onSurfaceVariant),
@@ -99,7 +116,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(AppLocalizations.of(context).cancel, style: const TextStyle(color: _onSurfaceVariant)),
+            child: Text(
+              AppLocalizations.of(context).cancel,
+              style: const TextStyle(color: _onSurfaceVariant),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -125,14 +145,24 @@ class _ContactsScreenState extends State<ContactsScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).contactDeletedSuccess)),
+          content: Text(
+            AppLocalizations.of(context).localizeBackendMessage(
+              res['message'],
+              fallback: AppLocalizations.of(context).contactDeletedSuccess,
+            ),
+          ),
           backgroundColor: _primary,
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).failedToDeleteContact)),
+          content: Text(
+            AppLocalizations.of(context).localizeBackendMessage(
+              res['message'],
+              fallback: AppLocalizations.of(context).failedToDeleteContact,
+            ),
+          ),
           backgroundColor: Colors.red[800],
         ),
       );
@@ -165,7 +195,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
                 _buildEmptyState(context)
               else
                 _buildContactsList(),
-
             ],
           ),
         ),
@@ -251,11 +280,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
   Widget _buildLoadingState() {
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 48),
-      child: Center(
-        child: CircularProgressIndicator(
-          color: _primary,
-        ),
-      ),
+      child: Center(child: CircularProgressIndicator(color: _primary)),
     );
   }
 
@@ -273,7 +298,11 @@ class _ContactsScreenState extends State<ContactsScreen> {
       ),
       child: Column(
         children: [
-          const Icon(Icons.error_outline_rounded, size: 36, color: Color(0xFF9B1C1C)),
+          const Icon(
+            Icons.error_outline_rounded,
+            size: 36,
+            color: Color(0xFF9B1C1C),
+          ),
           const SizedBox(height: 10),
           Text(
             AppLocalizations.of(context).unableToLoadContacts,
@@ -297,7 +326,9 @@ class _ContactsScreenState extends State<ContactsScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: _primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           ),
         ],
@@ -360,7 +391,9 @@ class _ContactsScreenState extends State<ContactsScreen> {
               backgroundColor: _primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           ),
         ],
@@ -389,19 +422,19 @@ class _ContactsScreenState extends State<ContactsScreen> {
     );
   }
 
-
   // ─────────────────────────────────────────────────────────────────
   //  Add/Edit Contact Bottom Sheet
   // ─────────────────────────────────────────────────────────────────
-  void _showAddEditContactSheet(BuildContext context, {EmergencyContactModel? contact}) {
+  void _showAddEditContactSheet(
+    BuildContext context, {
+    EmergencyContactModel? contact,
+  }) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => _AddEditContactSheet(
-        contact: contact,
-        onSaved: _loadContacts,
-      ),
+      builder: (ctx) =>
+          _AddEditContactSheet(contact: contact, onSaved: _loadContacts),
     );
   }
 }
@@ -494,18 +527,25 @@ class _ContactCardState extends State<_ContactCard> {
                       ),
                       if (widget.contact.relationship.isNotEmpty) ...[
                         const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: _secondaryContainer.withOpacity(0.8),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            widget.contact.relationship,
-                            style: const TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
-                              color: _primary,
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _secondaryContainer.withOpacity(0.8),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              widget.contact.relationship,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: _primary,
+                              ),
                             ),
                           ),
                         ),
@@ -527,8 +567,14 @@ class _ContactCardState extends State<_ContactCard> {
 
             // ── Quick Actions (Edit / Delete) ───────────────────
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert, size: 20, color: _onSurfaceVariant),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              icon: const Icon(
+                Icons.more_vert,
+                size: 20,
+                color: _onSurfaceVariant,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               onSelected: (val) {
                 if (val == 'edit') widget.onEdit();
                 if (val == 'delete') widget.onDelete();
@@ -538,9 +584,16 @@ class _ContactCardState extends State<_ContactCard> {
                   value: 'edit',
                   child: Row(
                     children: [
-                      const Icon(Icons.edit_outlined, size: 18, color: _primary),
+                      const Icon(
+                        Icons.edit_outlined,
+                        size: 18,
+                        color: _primary,
+                      ),
                       const SizedBox(width: 8),
-                      Text(AppLocalizations.of(context).editContact, style: const TextStyle(fontSize: 13.5)),
+                      Text(
+                        AppLocalizations.of(context).editContact,
+                        style: const TextStyle(fontSize: 13.5),
+                      ),
                     ],
                   ),
                 ),
@@ -548,9 +601,19 @@ class _ContactCardState extends State<_ContactCard> {
                   value: 'delete',
                   child: Row(
                     children: [
-                      const Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                      const Icon(
+                        Icons.delete_outline,
+                        size: 18,
+                        color: Colors.red,
+                      ),
                       const SizedBox(width: 8),
-                      Text(AppLocalizations.of(context).delete, style: const TextStyle(fontSize: 13.5, color: Colors.red)),
+                      Text(
+                        AppLocalizations.of(context).delete,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          color: Colors.red,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -682,10 +745,7 @@ class _AddEditContactSheet extends StatefulWidget {
   final EmergencyContactModel? contact;
   final VoidCallback onSaved;
 
-  const _AddEditContactSheet({
-    this.contact,
-    required this.onSaved,
-  });
+  const _AddEditContactSheet({this.contact, required this.onSaved});
 
   @override
   State<_AddEditContactSheet> createState() => _AddEditContactSheetState();
@@ -715,7 +775,9 @@ class _AddEditContactSheetState extends State<_AddEditContactSheet> {
     super.initState();
     _nameController = TextEditingController(text: widget.contact?.name ?? '');
     _phoneController = TextEditingController(text: widget.contact?.phone ?? '');
-    _relationshipController = TextEditingController(text: widget.contact?.relationship ?? '');
+    _relationshipController = TextEditingController(
+      text: widget.contact?.relationship ?? '',
+    );
     _autoAlert = widget.contact?.autoAlert ?? true;
   }
 
@@ -762,14 +824,22 @@ class _AddEditContactSheetState extends State<_AddEditContactSheet> {
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).contactSavedSuccess)),
+          content: Text(
+            AppLocalizations.of(context).localizeBackendMessage(
+              res['message'],
+              fallback: AppLocalizations.of(context).contactSavedSuccess,
+            ),
+          ),
           backgroundColor: _primary,
         ),
       );
     } else {
       setState(() {
         _isSaving = false;
-        _sheetError = AppLocalizations.of(context).localizeBackendMessage(res['message'] as String?, fallback: AppLocalizations.of(context).failedToSaveContact);
+        _sheetError = AppLocalizations.of(context).localizeBackendMessage(
+          res['message'] as String?,
+          fallback: AppLocalizations.of(context).failedToSaveContact,
+        );
       });
     }
   }
@@ -782,161 +852,191 @@ class _AddEditContactSheetState extends State<_AddEditContactSheet> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(
-        20, 16, 20, MediaQuery.of(context).viewInsets.bottom + 24,
+        20,
+        16,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Handle
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: _outlineVariant,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            Text(
-              _isEditing ? AppLocalizations.of(context).editEmergencyContact : AppLocalizations.of(context).addEmergencyContact,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: _primary,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            if (_sheetError != null) ...[
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFDF2F2),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFF8B4B4)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.error_outline, color: Color(0xFF9B1C1C), size: 18),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _sheetError!,
-                        style: const TextStyle(fontSize: 13, color: Color(0xFF9B1C1C)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-            ],
-
-            _sheetField(
-              controller: _nameController,
-              label: AppLocalizations.of(context).fullNameAsterisk,
-              hint: AppLocalizations.of(context).fullNameHint,
-              validator: (val) {
-                if (val == null || val.trim().isEmpty) {
-                  return AppLocalizations.of(context).pleaseEnterContactName;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 14),
-
-            _sheetField(
-              controller: _phoneController,
-              label: AppLocalizations.of(context).phoneNumberAsterisk,
-              hint: AppLocalizations.of(context).phoneNumberHint,
-              keyboardType: TextInputType.phone,
-              validator: (val) {
-                if (val == null || val.trim().isEmpty) {
-                  return AppLocalizations.of(context).pleaseEnterPhoneNumber;
-                }
-                if (val.trim().length < 7) {
-                  return AppLocalizations.of(context).pleaseEnterValidPhoneNumber;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 14),
-
-            _sheetField(
-              controller: _relationshipController,
-              label: AppLocalizations.of(context).relationshipOptional,
-              hint: AppLocalizations.of(context).relationshipHint,
-            ),
-            const SizedBox(height: 16),
-
-            // Auto alert setting row
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context).automaticSosAlert,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF1B1B1C),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      AppLocalizations.of(context).alertContactDuringEmergencies,
-                      style: const TextStyle(fontSize: 12, color: _onSurfaceVariant),
-                    ),
-                  ],
-                ),
-                _NirbhayToggle(
-                  value: _autoAlert,
-                  activeColor: _toggleActive,
-                  inactiveColor: _toggleInactive,
-                  onChanged: (val) => setState(() => _autoAlert = val),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 24),
-
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: _isSaving ? null : _submitForm,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Handle
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: _outlineVariant,
+                    borderRadius: BorderRadius.circular(2),
                   ),
-                  elevation: 0,
                 ),
-                child: _isSaving
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
-                      )
-                    : Text(
-                        _isEditing ? AppLocalizations.of(context).updateContact : AppLocalizations.of(context).saveContact,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.2,
+              ),
+              const SizedBox(height: 20),
+
+              Text(
+                _isEditing
+                    ? AppLocalizations.of(context).editEmergencyContact
+                    : AppLocalizations.of(context).addEmergencyContact,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: _primary,
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              if (_sheetError != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFDF2F2),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFF8B4B4)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        color: Color(0xFF9B1C1C),
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _sheetError!,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Color(0xFF9B1C1C),
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
+
+              _sheetField(
+                controller: _nameController,
+                label: AppLocalizations.of(context).fullNameAsterisk,
+                hint: AppLocalizations.of(context).fullNameHint,
+                validator: (val) {
+                  if (val == null || val.trim().isEmpty) {
+                    return AppLocalizations.of(context).pleaseEnterContactName;
+                  }
+                  return null;
+                },
               ),
-            ),
-          ],
+              const SizedBox(height: 14),
+
+              _sheetField(
+                controller: _phoneController,
+                label: AppLocalizations.of(context).phoneNumberAsterisk,
+                hint: AppLocalizations.of(context).phoneNumberHint,
+                keyboardType: TextInputType.phone,
+                validator: (val) {
+                  if (val == null || val.trim().isEmpty) {
+                    return AppLocalizations.of(context).pleaseEnterPhoneNumber;
+                  }
+                  if (val.trim().length < 7) {
+                    return AppLocalizations.of(
+                      context,
+                    ).pleaseEnterValidPhoneNumber;
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 14),
+
+              _sheetField(
+                controller: _relationshipController,
+                label: AppLocalizations.of(context).relationshipOptional,
+                hint: AppLocalizations.of(context).relationshipHint,
+              ),
+              const SizedBox(height: 16),
+
+              // Auto alert setting row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppLocalizations.of(context).automaticSosAlert,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1B1B1C),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          ).alertContactDuringEmergencies,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: _onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _NirbhayToggle(
+                    value: _autoAlert,
+                    activeColor: _toggleActive,
+                    inactiveColor: _toggleInactive,
+                    onChanged: (val) => setState(() => _autoAlert = val),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 24),
+
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: _isSaving ? null : _submitForm,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _primary,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: _isSaving
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2.5,
+                          ),
+                        )
+                      : Text(
+                          _isEditing
+                              ? AppLocalizations.of(context).updateContact
+                              : AppLocalizations.of(context).saveContact,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -970,7 +1070,10 @@ class _AddEditContactSheetState extends State<_AddEditContactSheet> {
             hintStyle: const TextStyle(color: _onSurfaceVariant, fontSize: 14),
             filled: true,
             fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide(color: _outlineVariant),

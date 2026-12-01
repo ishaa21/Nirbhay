@@ -1,7 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Internet permission required for backend API calls -->
+    <!-- Internet permission required for HTTPS backend API calls and map tiles -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
 
     <!-- Location permissions required for GPS and cell-tower location fixes -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -16,7 +15,7 @@
     <!-- Haptic vibration for simulated fake call and alerts -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!-- Send SOS SMS directly from the user's SIM (Google Play: declare emergency use case) -->
+    <!-- Send SOS and journey SMS directly from the user's SIM -->
     <uses-permission android:name="android.permission.SEND_SMS" />
 
     <!-- Foreground service special use for Android 14+ background sensor monitoring -->
@@ -25,21 +24,20 @@
     <!-- Android 13+ runtime notification permission -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Show 15-second SOS countdown over lockscreen on shake detection -->
+    <!-- Show incoming fake call / SOS countdown over lockscreen -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
-    <!-- Optional permission for displaying emergency countdown dialog over other apps -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-
-    <!-- Resume shake detection after reboot if user has enabled it -->
+    <!-- Resume shake detection and daily safety tips after reboot / exact scheduling -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:label="nirbhay"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -70,6 +68,16 @@
             android:name=".ShakeCountdownActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:launchMode="singleInstance"
+            android:excludeFromRecents="true" />
+
+        <!-- Native incoming Fake Call activity shown over lock screen and all other apps -->
+        <activity
+            android:name=".FakeCallActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
             android:launchMode="singleInstance"
@@ -127,6 +135,18 @@
                 <action android:name="com.ishaa21.nirbhay.ACTION_TRIGGER_FAKE_CALL" />
                 <action android:name="com.ishaa21.nirbhay.ACTION_DISMISS_FAKE_CALL" />
                 <action android:name="com.ishaa21.nirbhay.ACTION_ACCEPT_FAKE_CALL" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Daily Safety Tips receiver (also handles timezone/time changes) -->
+        <receiver
+            android:name=".DailyTipReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.ishaa21.nirbhay.ACTION_SHOW_DAILY_TIP" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
             </intent-filter>
         </receiver>
     </application>

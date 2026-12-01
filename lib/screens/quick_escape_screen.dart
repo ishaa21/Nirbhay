@@ -55,25 +55,50 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
           children: [
             const Icon(Icons.warning_rounded, color: _error, size: 26),
             const SizedBox(width: 8),
-            Text(AppLocalizations.of(context).activateRealSosDialogTitle, style: const TextStyle(color: _error, fontWeight: FontWeight.bold, fontSize: 18)),
+            Text(
+              AppLocalizations.of(context).activateRealSosDialogTitle,
+              style: const TextStyle(
+                color: _error,
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
+            ),
           ],
         ),
         content: Text(
           AppLocalizations.of(context).activateRealSosDialogDesc,
-          style: const TextStyle(fontSize: 13.5, color: _onSurfaceVariant, height: 1.4),
+          style: const TextStyle(
+            fontSize: 13.5,
+            color: _onSurfaceVariant,
+            height: 1.4,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(context).cancel.toUpperCase(), style: const TextStyle(color: _onSurfaceVariant, fontWeight: FontWeight.bold)),
+            child: Text(
+              AppLocalizations.of(context).cancel.toUpperCase(),
+              style: const TextStyle(
+                color: _onSurfaceVariant,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: _error,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).dispatchSosBtn, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: Text(
+              AppLocalizations.of(context).dispatchSosBtn,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -103,7 +128,12 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).failedToTriggerSosAlert)),
+          content: Text(
+            AppLocalizations.of(context).localizeBackendMessage(
+              res['message'],
+              fallback: AppLocalizations.of(context).failedToTriggerSosAlert,
+            ),
+          ),
           backgroundColor: _error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -160,7 +190,9 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
                 buttonColor: _primary,
                 onTap: () {
                   Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SafetyTimerScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const SafetyTimerScreen(),
+                    ),
                   );
                 },
               ),
@@ -178,7 +210,9 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
                 buttonColor: _primary,
                 onTap: () {
                   Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const LiveTrackingScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const LiveTrackingScreen(),
+                    ),
                   );
                 },
               ),
@@ -205,13 +239,27 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
           children: [
             GestureDetector(
               onTap: () => Navigator.of(context).pop(),
-              child: const Icon(Icons.arrow_back_ios_new_rounded, color: _primary, size: 20),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: _primary,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: _primaryFixed, borderRadius: BorderRadius.circular(6)),
-              child: const Text('05', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _primaryContainer)),
+              decoration: BoxDecoration(
+                color: _primaryFixed,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text(
+                '05',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: _primaryContainer,
+                ),
+              ),
             ),
             const SizedBox(width: 8),
             const Icon(Icons.exit_to_app_rounded, color: _primary, size: 20),
@@ -220,7 +268,12 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
         const SizedBox(height: 10),
         Text(
           AppLocalizations.of(context).quickEscape,
-          style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: _primary, height: 1.2),
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
+            color: _primary,
+            height: 1.2,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
@@ -249,7 +302,11 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _outlineVariant.withOpacity(0.5)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8, offset: const Offset(0, 2)),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -260,7 +317,10 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
               Container(
                 width: 42,
                 height: 42,
-                decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: Icon(icon, color: _primary, size: 22),
               ),
               const SizedBox(width: 12),
@@ -269,25 +329,47 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: badgeColor.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         badge,
-                        style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: badgeColor, letterSpacing: 0.5),
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.bold,
+                          color: badgeColor,
+                          letterSpacing: 0.5,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _onSurface)),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: _onSurface,
+                      ),
+                    ),
                   ],
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          Text(subtitle, style: const TextStyle(fontSize: 12.5, color: _onSurfaceVariant, height: 1.35)),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: _onSurfaceVariant,
+              height: 1.35,
+            ),
+          ),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
@@ -296,10 +378,19 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
               onPressed: onTap,
               style: ElevatedButton.styleFrom(
                 backgroundColor: buttonColor,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 elevation: 0,
               ),
-              child: Text(buttonLabel, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5)),
+              child: Text(
+                buttonLabel,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13.5,
+                ),
+              ),
             ),
           ),
         ],
@@ -322,15 +413,25 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
             children: [
               const Icon(Icons.warning_amber_rounded, color: _error, size: 22),
               const SizedBox(width: 8),
-              Text(AppLocalizations.of(context).translate('realEmergencyOnly'),
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _error, letterSpacing: 0.5),
+              Text(
+                AppLocalizations.of(context).translate('realEmergencyOnly'),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: _error,
+                  letterSpacing: 0.5,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             AppLocalizations.of(context).translate('realSosWarningText'),
-            style: const TextStyle(fontSize: 12, color: Color(0xFF4A148C), height: 1.35),
+            style: const TextStyle(
+              fontSize: 12,
+              color: Color(0xFF4A148C),
+              height: 1.35,
+            ),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -339,15 +440,36 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
             child: ElevatedButton.icon(
               onPressed: _isActivatingSos ? null : _handleEmergencySos,
               icon: _isActivatingSos
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                  : const Icon(Icons.sos_rounded, color: Colors.white, size: 24),
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Icon(
+                      Icons.sos_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
               label: Text(
-                _isActivatingSos ? AppLocalizations.of(context).translate('dispatchingText') : AppLocalizations.of(context).translate('triggerRealEmergencySos'),
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                _isActivatingSos
+                    ? AppLocalizations.of(context).translate('dispatchingText')
+                    : AppLocalizations.of(
+                        context,
+                      ).translate('triggerRealEmergencySos'),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _error,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ),
@@ -360,8 +482,15 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
     return Center(
       child: TextButton.icon(
         onPressed: () => setState(() => _showDecoyView = true),
-        icon: const Icon(Icons.visibility_off_outlined, size: 18, color: _onSurfaceVariant),
-        label: Text(AppLocalizations.of(context).translate('openDecoyDisguise'), style: TextStyle(fontSize: 12.5, color: _onSurfaceVariant)),
+        icon: const Icon(
+          Icons.visibility_off_outlined,
+          size: 18,
+          color: _onSurfaceVariant,
+        ),
+        label: Text(
+          AppLocalizations.of(context).translate('openDecoyDisguise'),
+          style: TextStyle(fontSize: 12.5, color: _onSurfaceVariant),
+        ),
       ),
     );
   }
@@ -373,7 +502,14 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0.5,
-        title: Text(AppLocalizations.of(context).quickNotesTitle, style: const TextStyle(color: Colors.black87, fontSize: 17, fontWeight: FontWeight.w600)),
+        title: Text(
+          AppLocalizations.of(context).quickNotesTitle,
+          style: const TextStyle(
+            color: Colors.black87,
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.lock_open_rounded, color: Colors.black54),
@@ -396,9 +532,18 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(AppLocalizations.of(context).groceryListTitle, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  Text(
+                    AppLocalizations.of(context).groceryListTitle,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
                   const SizedBox(height: 6),
-                  Text(AppLocalizations.of(context).groceryListItems, style: const TextStyle(fontSize: 13, height: 1.4)),
+                  Text(
+                    AppLocalizations.of(context).groceryListItems,
+                    style: const TextStyle(fontSize: 13, height: 1.4),
+                  ),
                 ],
               ),
             ),
@@ -412,9 +557,18 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(AppLocalizations.of(context).meetingAgendaTitle, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  Text(
+                    AppLocalizations.of(context).meetingAgendaTitle,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
                   const SizedBox(height: 6),
-                  Text(AppLocalizations.of(context).meetingAgendaItems, style: const TextStyle(fontSize: 13, height: 1.4)),
+                  Text(
+                    AppLocalizations.of(context).meetingAgendaItems,
+                    style: const TextStyle(fontSize: 13, height: 1.4),
+                  ),
                 ],
               ),
             ),

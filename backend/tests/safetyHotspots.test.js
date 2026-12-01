@@ -4,6 +4,13 @@ const assert = require('node:assert/strict');
 const jwt = require('jsonwebtoken');
 const db = require('../src/config/db');
 const {
+  CONFIRMATION_WEIGHT,
+  MAX_REPORT_SCORE,
+  DENSITY_RADIUS_METERS,
+  DENSITY_THRESHOLDS,
+  computeReportScore,
+  computePointDensity,
+  getDensityLevel,
   CATEGORY_WEIGHTS,
   haversineDistanceMeters,
   getRecencyDecay,
@@ -17,6 +24,8 @@ const {
   getHotspotById,
   submitHotspotFeedback,
   checkRouteHotspots,
+  upvotePost,
+  removeUpvote,
 } = require('../src/controllers/communityController');
 
 describe('Safety Hotspots & Proactive Route Warning Tests', () => {
@@ -160,7 +169,7 @@ describe('Safety Hotspots & Proactive Route Warning Tests', () => {
         latitude: 28.6139,
         longitude: 77.2090,
         upvotes_count: 4,
-        confirmations_count: 2,
+        confirmations_count: 4,
         disputes_count: 0,
         created_at: now.toISOString(),
       },
@@ -171,7 +180,7 @@ describe('Safety Hotspots & Proactive Route Warning Tests', () => {
         latitude: 28.6142,
         longitude: 77.2093,
         upvotes_count: 3,
-        confirmations_count: 1,
+        confirmations_count: 4,
         disputes_count: 0,
         created_at: now.toISOString(),
       },
@@ -182,7 +191,7 @@ describe('Safety Hotspots & Proactive Route Warning Tests', () => {
         latitude: 28.6140,
         longitude: 77.2091,
         upvotes_count: 2,
-        confirmations_count: 1,
+        confirmations_count: 4,
         disputes_count: 0,
         created_at: now.toISOString(),
       },
@@ -193,7 +202,7 @@ describe('Safety Hotspots & Proactive Route Warning Tests', () => {
         latitude: 28.6143,
         longitude: 77.2094,
         upvotes_count: 1,
-        confirmations_count: 1,
+        confirmations_count: 4,
         disputes_count: 0,
         created_at: now.toISOString(),
       },
@@ -319,11 +328,34 @@ describe('Safety Hotspots & Proactive Route Warning Tests', () => {
     assert.ok(responseData.success);
     assert.ok(responseData.hotspots.length >= 1);
 
-    const match = responseData.hotspots.find((h) => h.reportCount >= 2);
+    const match = responseData.hotspots.find(
+      (h) => h.reports && h.reports.some((r) => createdPostIds.includes(r.id))
+    );
     assert.ok(match, 'Expected cluster containing the 2 seeded reports');
     assert.equal(match.independentAuthorCount, 2);
     assert.ok(match.riskScore >= 1.5);
     assert.ok(responseData.disclaimer.includes('Safety information is based on community reports'));
+
+    // With individual=true, the two nearby reports must remain separate
+    let indData = null;
+    let indStatus = null;
+    await getSafetyHotspots(
+      { query: { latitude: '28.6250', longitude: '77.2150', radiusKm: '5', individual: 'true' } },
+      {
+        status: (code) => {
+          indStatus = code;
+          return { json: (data) => { indData = data; } };
+        },
+      }
+    );
+    assert.equal(indStatus, 200);
+    assert.ok(indData.success);
+    const ind1 = indData.hotspots.find((h) => h.reports.some((r) => r.id === createdPostIds[0]));
+    const ind2 = indData.hotspots.find((h) => h.reports.some((r) => r.id === createdPostIds[1]));
+    assert.ok(ind1 && ind2, 'Expected both seeded nearby reports to appear separately');
+    assert.notEqual(ind1, ind2);
+    assert.equal(ind1.reportCount, 1);
+    assert.equal(ind2.reportCount, 1);
   });
 
   test('Integration: Submit verification feedback and prevent duplicate submissions', async () => {
@@ -410,5 +442,189 @@ describe('Safety Hotspots & Proactive Route Warning Tests', () => {
     const alert = responseData.upcomingHotspots[0];
     assert.ok(alert.distanceMeters <= 600);
     assert.ok(['EARLY', 'APPROACHING', 'INSIDE'].includes(alert.tier));
+  });
+
+  // ── Phase 2 Pass Condition Unit Tests ─────────────────────────────────────
+
+  test('Phase 2 Pass Condition 1: Report score with 0, 1, 4, and 100 confirmations', () => {
+    // Formula: 1 + 0.25 x confirmations, with a maximum of 2.
+    assert.equal(computeReportScore(0), 1.0);
+    assert.equal(computeReportScore(1), 1.25);
+    assert.equal(computeReportScore(4), 2.0);
+    assert.equal(computeReportScore(100), 2.0); // Capped at MAX_REPORT_SCORE = 2.0
+  });
+
+  test('Phase 2 Pass Condition 2: Point density and fixed levels for 0, 1, 2, 3, 4, 6, 7 reports with no confirmations', () => {
+    const centerLat = 22.5460;
+    const centerLng = 72.9230;
+
+    const makeReports = (count) => {
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        list.push({
+          id: `rep_${i}`,
+          latitude: centerLat,
+          longitude: centerLng,
+          confirmations_count: 0,
+        });
+      }
+      return list;
+    };
+
+    // 0 reports
+    const d0 = computePointDensity(centerLat, centerLng, makeReports(0), 250);
+    assert.equal(d0, 0);
+
+    // 1 report: score 1.0 -> Green (< 2)
+    const d1 = computePointDensity(centerLat, centerLng, makeReports(1), 250);
+    assert.equal(d1, 1.0);
+    assert.equal(getDensityLevel(d1), 'GREEN');
+
+    // 2 reports: score 2.0 -> Yellow (2 to < 4)
+    const d2 = computePointDensity(centerLat, centerLng, makeReports(2), 250);
+    assert.equal(d2, 2.0);
+    assert.equal(getDensityLevel(d2), 'YELLOW');
+
+    // 3 reports: score 3.0 -> Yellow (2 to < 4)
+    const d3 = computePointDensity(centerLat, centerLng, makeReports(3), 250);
+    assert.equal(d3, 3.0);
+    assert.equal(getDensityLevel(d3), 'YELLOW');
+
+    // 4 reports: score 4.0 -> Orange (4 to < 7)
+    const d4 = computePointDensity(centerLat, centerLng, makeReports(4), 250);
+    assert.equal(d4, 4.0);
+    assert.equal(getDensityLevel(d4), 'ORANGE');
+
+    // 6 reports: score 6.0 -> Orange (4 to < 7)
+    const d6 = computePointDensity(centerLat, centerLng, makeReports(6), 250);
+    assert.equal(d6, 6.0);
+    assert.equal(getDensityLevel(d6), 'ORANGE');
+
+    // 7 reports: score 7.0 -> Red (>= 7)
+    const d7 = computePointDensity(centerLat, centerLng, makeReports(7), 250);
+    assert.equal(d7, 7.0);
+    assert.equal(getDensityLevel(d7), 'RED');
+  });
+
+  test('Phase 2 Pass Condition 3: Points just inside and just outside radius R = 250m', () => {
+    const centerLat = 22.5460000;
+    const centerLng = 72.9230000;
+
+    // 1 deg latitude is ~111,139 m
+    // Point A: ~200m away (just inside R = 250m)
+    // 200 / 111139 = ~0.001799 deg
+    const insideLat = centerLat + (200 / 111139);
+    const distInside = haversineDistanceMeters(centerLat, centerLng, insideLat, centerLng);
+    assert.ok(distInside <= 250, `Expected <= 250m, got ${distInside}`);
+
+    // Point B: ~300m south (just outside R = 250m from center, and ~500m from Point A)
+    const outsideLat = centerLat - (300 / 111139);
+    const distOutside = haversineDistanceMeters(centerLat, centerLng, outsideLat, centerLng);
+    assert.ok(distOutside > 250, `Expected > 250m, got ${distOutside}`);
+
+    const reports = [
+      { id: 'center', latitude: centerLat, longitude: centerLng, confirmations_count: 0 },
+      { id: 'inside', latitude: insideLat, longitude: centerLng, confirmations_count: 0 },
+      { id: 'outside', latitude: outsideLat, longitude: centerLng, confirmations_count: 0 },
+    ];
+
+    // Density at center must include center (1.0) + inside (1.0) = 2.0, excluding outside
+    const densityCenter = computePointDensity(centerLat, centerLng, reports, 250);
+    assert.equal(densityCenter, 2.0);
+
+    // Density at outside point must only include itself (1.0)
+    const densityOutside = computePointDensity(outsideLat, centerLng, reports, 250);
+    assert.equal(densityOutside, 1.0);
+  });
+
+  test('Phase 2 Pass Condition 4: Widely spread points stay separate with individual low density', () => {
+    // 3 points widely spread (> 5km apart)
+    const spreadReports = [
+      { id: 's1', latitude: 22.5000, longitude: 72.9000, confirmations_count: 0 },
+      { id: 's2', latitude: 22.6000, longitude: 73.0000, confirmations_count: 0 },
+      { id: 's3', latitude: 22.7000, longitude: 73.1000, confirmations_count: 0 },
+    ];
+
+    for (const r of spreadReports) {
+      const d = computePointDensity(r.latitude, r.longitude, spreadReports, 250);
+      assert.equal(d, 1.0);
+      assert.equal(getDensityLevel(d), 'GREEN');
+    }
+  });
+
+  test('Phase 2 Pass Condition 5: Identical coordinates sum up correctly without moving points', () => {
+    const identicalReports = [
+      { id: 'id1', latitude: 22.5460, longitude: 72.9230, confirmations_count: 0 },
+      { id: 'id2', latitude: 22.5460, longitude: 72.9230, confirmations_count: 0 },
+      { id: 'id3', latitude: 22.5460, longitude: 72.9230, confirmations_count: 0 },
+    ];
+
+    const d = computePointDensity(22.5460, 72.9230, identicalReports, 250);
+    assert.equal(d, 3.0);
+    assert.equal(getDensityLevel(d), 'YELLOW');
+  });
+
+  test('Phase 2 Pass Condition 6: Reject own-report confirmation, allow and remove other-user confirmation', async () => {
+    // Create post by user1
+    const postRes = await db.query(
+      `INSERT INTO community_posts (user_id, category, title, description, latitude, longitude)
+       VALUES ($1, 'HARASSMENT', 'Self confirmation test post', 'Testing own-report rejection.', 22.5460, 72.9230)
+       RETURNING id`,
+      [testUserId1]
+    );
+    const testPostId = postRes.rows[0].id;
+    createdPostIds.push(testPostId);
+
+    const mockResponse = () => {
+      let code = 200;
+      let data = null;
+      return {
+        status(c) { code = c; return this; },
+        json(d) { data = d; return this; },
+        getStatusCode: () => code,
+        getData: () => data,
+      };
+    };
+
+    // 1. Author (user1) attempts to confirm own post -> MUST BE REJECTED with 403
+    const resSelf = mockResponse();
+    await upvotePost({ userId: testUserId1, params: { id: testPostId } }, resSelf);
+    assert.equal(resSelf.getStatusCode(), 403);
+    assert.equal(resSelf.getData().success, false);
+    assert.ok(resSelf.getData().message.includes('cannot confirm or upvote your own report'));
+
+    // 2. Different user (user2) confirms post -> SUCCESS 200, confirmations_count = 1
+    const resUser2 = mockResponse();
+    await upvotePost({ userId: testUserId2, params: { id: testPostId } }, resUser2);
+    assert.equal(resUser2.getStatusCode(), 200);
+    assert.equal(resUser2.getData().success, true);
+    assert.equal(resUser2.getData().confirmed, true);
+    assert.equal(resUser2.getData().confirmationsCount, 1);
+
+    // 3. User2 confirms again -> TOGGLES OFF (removable!) with confirmations_count = 0
+    const resUser2Toggle = mockResponse();
+    await upvotePost({ userId: testUserId2, params: { id: testPostId } }, resUser2Toggle);
+    assert.equal(resUser2Toggle.getStatusCode(), 200);
+    assert.equal(resUser2Toggle.getData().success, true);
+    assert.equal(resUser2Toggle.getData().confirmed, false);
+    assert.equal(resUser2Toggle.getData().confirmationsCount, 0);
+  });
+
+  test('Phase 2 Pass Condition 7: Category filters isolate points before density computation', () => {
+    const mixedReports = [
+      { id: 'm1', category: 'HARASSMENT', latitude: 22.5460, longitude: 72.9230, confirmations_count: 0 },
+      { id: 'm2', category: 'HARASSMENT', latitude: 22.5461, longitude: 72.9231, confirmations_count: 0 },
+      { id: 'm3', category: 'UNSAFE_AREA', latitude: 22.5462, longitude: 72.9232, confirmations_count: 0 },
+    ];
+
+    // Filtered by HARASSMENT: only m1 and m2 included
+    const harassmentOnly = mixedReports.filter((r) => r.category === 'HARASSMENT');
+    const dHarassment = computePointDensity(22.5460, 72.9230, harassmentOnly, 250);
+    assert.equal(dHarassment, 2.0); // 2 reports
+
+    // Filtered by UNSAFE_AREA: only m3 included
+    const unsafeOnly = mixedReports.filter((r) => r.category === 'UNSAFE_AREA');
+    const dUnsafe = computePointDensity(22.5460, 72.9230, unsafeOnly, 250);
+    assert.equal(dUnsafe, 1.0); // 1 report
   });
 });

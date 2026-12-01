@@ -8,16 +8,17 @@ import 'package:geolocator/geolocator.dart';
 import '../services/sos_service.dart';
 import '../services/location_update_service.dart';
 import '../services/journey_service.dart';
+import '../services/contact_service.dart';
 import '../services/api_config.dart';
 import '../models/sos_model.dart';
 import '../models/journey_model.dart';
+import '../models/emergency_contact_model.dart';
 import '../l10n/app_localizations.dart';
 import '../services/proactive_route_alert_service.dart';
 import '../models/safety_hotspot_model.dart';
 import '../widgets/hotspot_details_sheet.dart';
 
 class LiveTrackingScreen extends StatefulWidget {
-
   const LiveTrackingScreen({super.key});
 
   @override
@@ -34,6 +35,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   Position? _devicePosition;
   Timer? _tickerTimer;
   Timer? _sosHoldTimer;
+  final TextEditingController _destinationController = TextEditingController();
 
   @override
   void initState() {
@@ -41,7 +43,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     _initDeviceLocation();
     _fetchActiveIncident();
     _fetchActiveJourney();
-    LocationUpdateService().statusNotifier.addListener(_onTrackingStatusChanged);
+    LocationUpdateService().statusNotifier.addListener(
+      _onTrackingStatusChanged,
+    );
     ProactiveRouteAlertService().init();
     _tickerTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (mounted) setState(() {});
@@ -56,7 +60,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       if (perm == LocationPermission.denied) {
         perm = await Geolocator.requestPermission();
       }
-      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+      if (perm == LocationPermission.denied ||
+          perm == LocationPermission.deniedForever) {
         return;
       }
 
@@ -89,25 +94,32 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   void dispose() {
     _tickerTimer?.cancel();
     _sosHoldTimer?.cancel();
-    LocationUpdateService().statusNotifier.removeListener(_onTrackingStatusChanged);
+    _destinationController.dispose();
+    LocationUpdateService().statusNotifier.removeListener(
+      _onTrackingStatusChanged,
+    );
     super.dispose();
   }
 
   double? get _displayLatitude {
     final pos = LocationUpdateService().lastPosition;
     if (pos != null) return pos.latitude;
-    if (_activeJourney?.lastKnownLatitude != null) return _activeJourney!.lastKnownLatitude;
+    if (_activeJourney?.lastKnownLatitude != null)
+      return _activeJourney!.lastKnownLatitude;
     if (_activeIncident?.latitude != null) return _activeIncident!.latitude;
-    if (_activeJourney?.startLatitude != null) return _activeJourney!.startLatitude;
+    if (_activeJourney?.startLatitude != null)
+      return _activeJourney!.startLatitude;
     return _devicePosition?.latitude;
   }
 
   double? get _displayLongitude {
     final pos = LocationUpdateService().lastPosition;
     if (pos != null) return pos.longitude;
-    if (_activeJourney?.lastKnownLongitude != null) return _activeJourney!.lastKnownLongitude;
+    if (_activeJourney?.lastKnownLongitude != null)
+      return _activeJourney!.lastKnownLongitude;
     if (_activeIncident?.longitude != null) return _activeIncident!.longitude;
-    if (_activeJourney?.startLongitude != null) return _activeJourney!.startLongitude;
+    if (_activeJourney?.startLongitude != null)
+      return _activeJourney!.startLongitude;
     return _devicePosition?.longitude;
   }
 
@@ -276,7 +288,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
     String title = hasActiveIncident
         ? l10n.emergencyShieldActive
-        : (hasActiveJourney ? l10n.journeyShieldActive : l10n.journeyShieldStandby);
+        : (hasActiveJourney
+              ? l10n.journeyShieldActive
+              : l10n.journeyShieldStandby);
     String subtitle;
     if (state == TrackingState.gpsDisabled) {
       subtitle = l10n.gpsDisabledSubtitle;
@@ -285,9 +299,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     } else if (state == TrackingState.authExpired) {
       subtitle = l10n.sessionExpiredSubtitle;
     } else if (isStale && (hasActiveIncident || hasActiveJourney)) {
-      subtitle = '⚠️ ${l10n.locationStale} — ${_formatRelativeTime(lastUpload)}';
+      subtitle =
+          '⚠️ ${l10n.locationStale} — ${_formatRelativeTime(lastUpload)}';
     } else if ((hasActiveIncident || hasActiveJourney) && pos != null) {
-      subtitle = '${l10n.liveStreamActive} • ${_formatRelativeTime(lastUpload)}';
+      subtitle =
+          '${l10n.liveStreamActive} • ${_formatRelativeTime(lastUpload)}';
     } else if (hasActiveIncident || hasActiveJourney) {
       subtitle = l10n.acquiringGpsFix;
     } else {
@@ -309,10 +325,13 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       decoration: BoxDecoration(
         color: _cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: isStale ? Border.all(color: const Color(0xFFD32F2F), width: 1.5) : null,
+        border: isStale
+            ? Border.all(color: const Color(0xFFD32F2F), width: 1.5)
+            : null,
         boxShadow: [
           BoxShadow(
-            color: (isStale ? const Color(0xFFD32F2F) : Colors.black).withOpacity(0.04),
+            color: (isStale ? const Color(0xFFD32F2F) : Colors.black)
+                .withOpacity(0.04),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -357,8 +376,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                             subtitle,
                             style: TextStyle(
                               fontSize: 12,
-                              color: isStale ? const Color(0xFFBA1A1A) : _onSurfaceVariant,
-                              fontWeight: isStale ? FontWeight.bold : FontWeight.normal,
+                              color: isStale
+                                  ? const Color(0xFFBA1A1A)
+                                  : _onSurfaceVariant,
+                              fontWeight: isStale
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -372,9 +395,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               const SizedBox(width: 8),
               // Battery & GPS Status Pill
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: isStale ? const Color(0xFFFFCDD2) : _secondaryContainer,
+                  color: isStale
+                      ? const Color(0xFFFFCDD2)
+                      : _secondaryContainer,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
@@ -382,7 +410,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     Icon(
                       isStale ? Icons.warning_amber_rounded : Icons.gps_fixed,
                       size: 13,
-                      color: isStale ? const Color(0xFFBA1A1A) : _onSecondaryContainer,
+                      color: isStale
+                          ? const Color(0xFFBA1A1A)
+                          : _onSecondaryContainer,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -390,7 +420,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: isStale ? const Color(0xFFBA1A1A) : _onSecondaryContainer,
+                        color: isStale
+                            ? const Color(0xFFBA1A1A)
+                            : _onSecondaryContainer,
                       ),
                     ),
                   ],
@@ -409,7 +441,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 const SizedBox(width: 8),
                 _buildGuardianPill('Sister Priya', Icons.person_3, _primary),
                 const SizedBox(width: 8),
-                _buildGuardianPill('112 Dispatch', Icons.local_police, _onTertiaryFixed, isPolice: true),
+                _buildGuardianPill(
+                  '112 Dispatch',
+                  Icons.local_police,
+                  _onTertiaryFixed,
+                  isPolice: true,
+                ),
               ],
             ),
           ),
@@ -418,7 +455,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
-  Widget _buildGuardianPill(String name, IconData icon, Color activeColor, {bool isPolice = false}) {
+  Widget _buildGuardianPill(
+    String name,
+    IconData icon,
+    Color activeColor, {
+    bool isPolice = false,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -464,14 +506,18 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
     final String coordText = lat != null && lng != null
         ? '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}'
-        : ((hasActiveIncident || hasActiveJourney) ? 'Acquiring GPS Fix...' : 'Standby - No Fix');
+        : ((hasActiveIncident || hasActiveJourney)
+              ? 'Acquiring GPS Fix...'
+              : 'Standby - No Fix');
 
     return Container(
       height: 320,
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: isStale ? Border.all(color: const Color(0xFFD32F2F), width: 1.5) : null,
+        border: isStale
+            ? Border.all(color: const Color(0xFFD32F2F), width: 1.5)
+            : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.06),
@@ -501,18 +547,35 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   maxZoom: 19,
                 ),
                 if (lat != null && lng != null) ...[
-                  if (ProactiveRouteAlertService().activeAlertNotifier.value != null)
+                  if (ProactiveRouteAlertService().activeAlertNotifier.value !=
+                      null)
                     CircleLayer(
                       circles: [
                         CircleMarker(
                           point: LatLng(
-                            ProactiveRouteAlertService().activeAlertNotifier.value!.latitude,
-                            ProactiveRouteAlertService().activeAlertNotifier.value!.longitude,
+                            ProactiveRouteAlertService()
+                                .activeAlertNotifier
+                                .value!
+                                .latitude,
+                            ProactiveRouteAlertService()
+                                .activeAlertNotifier
+                                .value!
+                                .longitude,
                           ),
-                          radius: ProactiveRouteAlertService().activeAlertNotifier.value!.radiusMeters,
+                          radius: ProactiveRouteAlertService()
+                              .activeAlertNotifier
+                              .value!
+                              .radiusMeters,
                           useRadiusInMeter: true,
-                          color: ProactiveRouteAlertService().activeAlertNotifier.value!.color.withOpacity(0.28),
-                          borderColor: ProactiveRouteAlertService().activeAlertNotifier.value!.borderColor,
+                          color: ProactiveRouteAlertService()
+                              .activeAlertNotifier
+                              .value!
+                              .color
+                              .withOpacity(0.28),
+                          borderColor: ProactiveRouteAlertService()
+                              .activeAlertNotifier
+                              .value!
+                              .borderColor,
                           borderStrokeWidth: 2.0,
                         ),
                       ],
@@ -521,10 +584,15 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     circles: [
                       CircleMarker(
                         point: LatLng(lat, lng),
-                        radius: (pos != null && pos.accuracy > 0) ? pos.accuracy : 25,
+                        radius: (pos != null && pos.accuracy > 0)
+                            ? pos.accuracy
+                            : 25,
                         useRadiusInMeter: true,
-                        color: (isStale ? const Color(0xFFD32F2F) : _primary).withOpacity(0.12),
-                        borderColor: isStale ? const Color(0xFFD32F2F) : _primary,
+                        color: (isStale ? const Color(0xFFD32F2F) : _primary)
+                            .withOpacity(0.12),
+                        borderColor: isStale
+                            ? const Color(0xFFD32F2F)
+                            : _primary,
                         borderStrokeWidth: 1.5,
                       ),
                     ],
@@ -540,17 +608,30 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isStale ? const Color(0xFFD32F2F) : _primary,
-                              border: Border.all(color: Colors.white, width: 2.5),
+                              color: isStale
+                                  ? const Color(0xFFD32F2F)
+                                  : _primary,
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 2.5,
+                              ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: (isStale ? const Color(0xFFD32F2F) : _primary).withOpacity(0.4),
+                                  color:
+                                      (isStale
+                                              ? const Color(0xFFD32F2F)
+                                              : _primary)
+                                          .withOpacity(0.4),
                                   blurRadius: 10,
                                   spreadRadius: 2,
                                 ),
                               ],
                             ),
-                            child: const Icon(Icons.navigation, color: Colors.white, size: 20),
+                            child: const Icon(
+                              Icons.navigation,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                           ),
                         ),
                       ),
@@ -568,10 +649,16 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: isStale ? const Color(0xFFFFEBEE) : Colors.white.withOpacity(0.92),
+                color: isStale
+                    ? const Color(0xFFFFEBEE)
+                    : Colors.white.withOpacity(0.92),
                 borderRadius: BorderRadius.circular(12),
-                border: isStale ? Border.all(color: const Color(0xFFD32F2F)) : null,
-                boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
+                border: isStale
+                    ? Border.all(color: const Color(0xFFD32F2F))
+                    : null,
+                boxShadow: const [
+                  BoxShadow(color: Colors.black12, blurRadius: 4),
+                ],
               ),
               child: Row(
                 children: [
@@ -584,7 +671,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     child: Icon(
                       isStale ? Icons.warning_amber_rounded : Icons.gps_fixed,
                       size: 16,
-                      color: isStale ? const Color(0xFFD32F2F) : _onTertiaryFixed,
+                      color: isStale
+                          ? const Color(0xFFD32F2F)
+                          : _onTertiaryFixed,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -592,7 +681,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isStale ? 'Location Stale' : (pos != null ? 'Live GPS Stream' : 'Awaiting GPS Fix'),
+                        isStale
+                            ? 'Location Stale'
+                            : (pos != null
+                                  ? 'Live GPS Stream'
+                                  : 'Awaiting GPS Fix'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -603,7 +696,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         _formatRelativeTime(lastUpload),
                         style: TextStyle(
                           fontSize: 10,
-                          color: isStale ? const Color(0xFFBA1A1A) : _onSurfaceVariant,
+                          color: isStale
+                              ? const Color(0xFFBA1A1A)
+                              : _onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -628,12 +723,22 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                       _mapController.move(LatLng(lat, lng), 16.0);
                     } catch (_) {}
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(AppLocalizations.of(context).translate('centeredOnLivePosition'))),
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(
+                            context,
+                          ).translate('centeredOnLivePosition'),
+                        ),
+                      ),
                     );
                   } else {
                     _initDeviceLocation();
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(AppLocalizations.of(context).acquiringGpsFix)),
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(context).acquiringGpsFix,
+                        ),
+                      ),
                     );
                   }
                   if (_activeIncident != null || _activeJourney != null) {
@@ -651,11 +756,16 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             child: GestureDetector(
               onTap: _openGoogleMaps,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.95),
                   borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black12, blurRadius: 4),
+                  ],
                 ),
                 child: Row(
                   children: const [
@@ -663,7 +773,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     SizedBox(width: 6),
                     Text(
                       'Google Maps',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _primary),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: _primary,
+                      ),
                     ),
                   ],
                 ),
@@ -677,7 +791,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             builder: (context, activeAlert, _) {
               if (activeAlert == null) return const SizedBox.shrink();
               final l10n = AppLocalizations.of(context);
-              final dist = (_displayLatitude != null && _displayLongitude != null)
+              final dist =
+                  (_displayLatitude != null && _displayLongitude != null)
                   ? Geolocator.distanceBetween(
                       _displayLatitude!,
                       _displayLongitude!,
@@ -691,11 +806,17 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 left: 12,
                 right: 12,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF3E0),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFFF9800), width: 1.5),
+                    border: Border.all(
+                      color: const Color(0xFFFF9800),
+                      width: 1.5,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.18),
@@ -710,7 +831,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.warning_amber_rounded, color: Color(0xFFE65100), size: 20),
+                          const Icon(
+                            Icons.warning_amber_rounded,
+                            color: Color(0xFFE65100),
+                            size: 20,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -725,8 +850,13 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                             ),
                           ),
                           GestureDetector(
-                            onTap: () => ProactiveRouteAlertService().dismissActiveAlert(),
-                            child: const Icon(Icons.close_rounded, size: 18, color: Color(0xFF8D6E63)),
+                            onTap: () => ProactiveRouteAlertService()
+                                .dismissActiveAlert(),
+                            child: const Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: Color(0xFF8D6E63),
+                            ),
                           ),
                         ],
                       ),
@@ -749,15 +879,24 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                           TextButton(
                             style: TextButton.styleFrom(
                               visualDensity: VisualDensity.compact,
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
                               foregroundColor: const Color(0xFFE65100),
                             ),
                             onPressed: () {
-                              HotspotDetailsSheet.show(context, hotspot: activeAlert);
+                              HotspotDetailsSheet.show(
+                                context,
+                                hotspot: activeAlert,
+                              );
                             },
                             child: Text(
                               l10n.viewDetails,
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -778,8 +917,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.95),
                 borderRadius: BorderRadius.circular(12),
-                border: isStale ? Border.all(color: const Color(0xFFD32F2F)) : null,
-                boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
+                border: isStale
+                    ? Border.all(color: const Color(0xFFD32F2F))
+                    : null,
+                boxShadow: const [
+                  BoxShadow(color: Colors.black12, blurRadius: 4),
+                ],
               ),
               child: Text(
                 coordText,
@@ -836,14 +979,21 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 ),
                 const SizedBox(height: 3),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withOpacity(0.7),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     AppLocalizations.of(context).translate('hold2s'),
-                    style: const TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 9,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -866,7 +1016,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     final String paceText = (pos != null && pos.speed >= 0)
         ? '${(pos.speed * 3.6).toStringAsFixed(1)} km/h'
         : '0.0 km/h';
-    final String accuracyText = pos != null ? '±${pos.accuracy.toStringAsFixed(0)}m' : '--';
+    final String accuracyText = pos != null
+        ? '±${pos.accuracy.toStringAsFixed(0)}m'
+        : '--';
     final String statusText = isStale
         ? 'STALE'
         : (pos != null ? 'LIVE' : 'WAITING');
@@ -920,15 +1072,23 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                       pos != null
                           ? 'Accuracy: ±${pos.accuracy.toStringAsFixed(1)}m • Fix: ${_formatRelativeTime(lastUpload)}'
                           : AppLocalizations.of(context).ensureGpsClearSky,
-                      style: const TextStyle(fontSize: 12, color: _onSurfaceVariant),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: _onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  color: isStale ? const Color(0xFFFFCDD2) : _secondaryContainer.withOpacity(0.6),
+                  color: isStale
+                      ? const Color(0xFFFFCDD2)
+                      : _secondaryContainer.withOpacity(0.6),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
@@ -945,7 +1105,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                       _formatRelativeTime(lastUpload),
                       style: TextStyle(
                         fontSize: 10,
-                        color: isStale ? const Color(0xFFBA1A1A) : _onSecondaryContainer,
+                        color: isStale
+                            ? const Color(0xFFBA1A1A)
+                            : _onSecondaryContainer,
                       ),
                     ),
                   ],
@@ -998,7 +1160,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 CircleAvatar(
                   radius: 16,
                   backgroundColor: _secondaryContainer,
-                  child: const Icon(Icons.wrong_location, size: 18, color: _onSecondaryContainer),
+                  child: const Icon(
+                    Icons.wrong_location,
+                    size: 18,
+                    color: _onSecondaryContainer,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1006,12 +1172,23 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context).translate('routeDeviationAlarm'),
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _onSurface),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('routeDeviationAlarm'),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: _onSurface,
+                        ),
                       ),
                       Text(
-                        AppLocalizations.of(context).translate('alertGuardiansDrift'),
-                        style: const TextStyle(fontSize: 11, color: _onSurfaceVariant),
+                        AppLocalizations.of(
+                          context,
+                        ).translate('alertGuardiansDrift'),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: _onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -1092,12 +1269,20 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   backgroundColor: _primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   elevation: 0,
                 ),
                 onPressed: _shareTrackingLink,
                 icon: const Icon(Icons.share, size: 18),
-                label: Text(AppLocalizations.of(context).translate('shareLiveLink'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                label: Text(
+                  AppLocalizations.of(context).translate('shareLiveLink'),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -1107,10 +1292,16 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: hasActiveSos
                       ? const Color(0xFF2E7D32)
-                      : (hasActiveJourney ? const Color(0xFFBA1A1A) : _secondaryContainer),
-                  foregroundColor: (hasActiveSos || hasActiveJourney) ? Colors.white : _onSecondaryContainer,
+                      : (hasActiveJourney
+                            ? const Color(0xFFBA1A1A)
+                            : _secondaryContainer),
+                  foregroundColor: (hasActiveSos || hasActiveJourney)
+                      ? Colors.white
+                      : _onSecondaryContainer,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   elevation: 0,
                 ),
                 onPressed: hasActiveSos
@@ -1119,62 +1310,194 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 icon: Icon(
                   hasActiveSos
                       ? Icons.check_circle_outline
-                      : (hasActiveJourney ? Icons.stop_circle_outlined : Icons.lock_reset),
+                      : (hasActiveJourney
+                            ? Icons.stop_circle_outlined
+                            : Icons.lock_reset),
                   size: 18,
                 ),
                 label: Text(
-                  hasActiveSos ? AppLocalizations.of(context).translate('checkIn') : (hasActiveJourney ? AppLocalizations.of(context).translate('endJourneyButton') : AppLocalizations.of(context).noJourney),
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  hasActiveSos
+                      ? AppLocalizations.of(context).translate('checkIn')
+                      : (hasActiveJourney
+                            ? AppLocalizations.of(
+                                context,
+                              ).translate('endJourneyButton')
+                            : AppLocalizations.of(context).noJourney),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
           ],
         ),
         const SizedBox(height: 10),
-        // Start Journey button (only when no journey or SOS active)
-        if (!hasActiveSos && !hasActiveJourney)
-          SizedBox(
+        // Share Journey options (only when no journey or SOS active)
+        if (!hasActiveSos && !hasActiveJourney) ...[
+          Container(
             width: double.infinity,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _secondaryContainer,
-                foregroundColor: _primary,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                elevation: 0,
-              ),
-              onPressed: _isStartingJourney ? null : _startJourney,
-              icon: _isStartingJourney
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: _primary),
-                    )
-                  : const Icon(Icons.play_circle_outline, size: 18),
-              label: Text(
-                _isStartingJourney ? AppLocalizations.of(context).translate('startingTimer') : AppLocalizations.of(context).translate('startJourneyButton'),
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-              ),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: _cardBg,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.grey.shade200),
             ),
-          ),
-        if (hasActiveJourney && !hasActiveSos)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.fiber_manual_record, color: Color(0xFF2E7D32), size: 10),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    '${AppLocalizations.of(context).journeyActiveSinceDuration(_formatJourneyDuration(_activeJourney!.startedAt))}  '  
-                    '${_activeJourney!.destination != null ? "${AppLocalizations.of(context).to}: ${_activeJourney!.destination}" : AppLocalizations.of(context).noDestinationSet}',
-                    style: const TextStyle(fontSize: 11, color: _onSurfaceVariant),
-                    overflow: TextOverflow.ellipsis,
+                const Text(
+                  'Share Journey',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: _primary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _destinationController,
+                  decoration: InputDecoration(
+                    hintText: 'Destination (optional)',
+                    prefixIcon: const Icon(Icons.place_outlined, size: 18),
+                    isDense: true,
+                    filled: true,
+                    fillColor: _surface,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
+                    ),
+                    onPressed: _isStartingJourney ? null : _startManualJourney,
+                    icon: _isStartingJourney
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.share_location, size: 18),
+                    label: Text(
+                      _isStartingJourney
+                          ? AppLocalizations.of(context).translate('startingTimer')
+                          : 'Start Journey (Share Manually)',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _secondaryContainer,
+                      foregroundColor: _primary,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
+                    ),
+                    onPressed: _isStartingJourney
+                        ? null
+                        : _startJourneyWithContacts,
+                    icon: const Icon(Icons.contact_phone_outlined, size: 18),
+                    label: const Text(
+                      'Start Journey & Share with Emergency Contacts',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+        ],
+        if (hasActiveJourney && !hasActiveSos) ...[
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: _cardBg,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.fiber_manual_record,
+                      color: Color(0xFF2E7D32),
+                      size: 10,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        '${AppLocalizations.of(context).journeyActiveSinceDuration(_formatJourneyDuration(_activeJourney!.startedAt))}  •  '
+                        '${_activeJourney!.shareMode == 'contacts' ? 'Shared with ${_activeJourney!.notifiedContactIds.length} contact(s)' : 'Manual Share'}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: _primary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                if (_activeJourney!.destination != null &&
+                    _activeJourney!.destination!.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    '${AppLocalizations.of(context).to}: ${_activeJourney!.destination}',
+                    style: const TextStyle(fontSize: 12, color: _onSurfaceVariant),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: _confirmRevokeLink,
+                    icon: const Icon(Icons.link_off, size: 16, color: _error),
+                    label: const Text(
+                      'Revoke Sharing Link',
+                      style: TextStyle(
+                        color: _error,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -1186,11 +1509,20 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     return 'just now';
   }
 
-  Future<void> _startJourney() async {
+  Future<void> _startManualJourney() async {
+    if (_activeJourney != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('A journey is already active.')),
+      );
+      return;
+    }
     setState(() => _isStartingJourney = true);
+    final dest = _destinationController.text.trim();
     final res = await JourneyService().startJourney(
+      destination: dest.isEmpty ? null : dest,
+      shareMode: 'manual',
       routeDeviationEnabled: _routeDeviationAlarm,
-      forceNew: true,
+      forceNew: false,
     );
     if (!mounted) return;
     setState(() => _isStartingJourney = false);
@@ -1205,23 +1537,332 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            AppLocalizations.of(context).journeyStartedLiveLink,
-          ),
+          content: Text(AppLocalizations.of(context).journeyStartedLiveLink),
           backgroundColor: const Color(0xFF2E7D32),
           behavior: SnackBarBehavior.floating,
         ),
       );
-
-      // Offer immediate sharing sheet to send to WhatsApp / SMS
       if (url.isNotEmpty) {
-        _showShareModal(url);
+        final shared = await JourneyService().shareLinkNatively(
+          url,
+          destination: journey.destination,
+        );
+        if (!shared && mounted) {
+          _showShareModal(url);
+        }
       }
     } else {
+      if (res['alreadyActive'] == true) {
+        await _fetchActiveJourney();
+      }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(res['message'] ?? 'Failed to start journey.')),
       );
     }
+  }
+
+  Future<void> _startJourneyWithContacts() async {
+    if (_activeJourney != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('A journey is already active.')),
+      );
+      return;
+    }
+
+    final contactsRes = await EmergencyContactService().fetchContacts();
+    if (!mounted) return;
+    final contacts =
+        (contactsRes['contacts'] as List<EmergencyContactModel>?) ?? [];
+    if (contacts.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No emergency contacts found. Please add emergency contacts first.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final selectedIds = await _showContactPickerSheet(contacts);
+    if (selectedIds == null || selectedIds.isEmpty || !mounted) return;
+
+    setState(() => _isStartingJourney = true);
+    final dest = _destinationController.text.trim();
+    final res = await JourneyService().startJourney(
+      destination: dest.isEmpty ? null : dest,
+      shareMode: 'contacts',
+      selectedContactIds: selectedIds,
+      routeDeviationEnabled: _routeDeviationAlarm,
+      forceNew: false,
+    );
+    if (!mounted) return;
+
+    if (res['success'] == true) {
+      final journey = res['journey'] as JourneyModel;
+      setState(() => _activeJourney = journey);
+      _syncLocationTracking();
+      final notifMap = res['notifications'] as Map<String, dynamic>?;
+      final deliveryResults = await JourneyService()
+          .dispatchContactSmsFromPayload(notifMap);
+      if (!mounted) return;
+      setState(() => _isStartingJourney = false);
+      _showDeliveryStatusDialog(
+        title: 'Journey Sharing Status',
+        results: deliveryResults,
+      );
+    } else {
+      setState(() => _isStartingJourney = false);
+      if (res['alreadyActive'] == true) {
+        await _fetchActiveJourney();
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(res['message'] ?? 'Failed to start journey.')),
+      );
+    }
+  }
+
+  Future<List<String>?> _showContactPickerSheet(
+    List<EmergencyContactModel> contacts,
+  ) async {
+    final selected = <String>{for (final c in contacts) c.id};
+    return showModalBottomSheet<List<String>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final allSelected = selected.length == contacts.length;
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Select Emergency Contacts',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: _primary,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setSheetState(() {
+                              if (allSelected) {
+                                selected.clear();
+                              } else {
+                                selected.addAll(contacts.map((c) => c.id));
+                              }
+                            });
+                          },
+                          child: Text(allSelected ? 'Deselect All' : 'Select All'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 280),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: contacts.length,
+                        itemBuilder: (_, idx) {
+                          final c = contacts[idx];
+                          final checked = selected.contains(c.id);
+                          return CheckboxListTile(
+                            value: checked,
+                            activeColor: _primary,
+                            title: Text(c.name),
+                            subtitle: Text(c.phone),
+                            onChanged: (v) {
+                              setSheetState(() {
+                                if (v == true) {
+                                  selected.add(c.id);
+                                } else {
+                                  selected.remove(c.id);
+                                }
+                              });
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _primary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: selected.isEmpty
+                            ? null
+                            : () => Navigator.of(ctx).pop(selected.toList()),
+                        child: Text(
+                          'Start & Send to ${selected.length} Contact(s)',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showDeliveryStatusDialog({
+    required String title,
+    required List<Map<String, dynamic>> results,
+  }) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: _primary,
+            fontWeight: FontWeight.bold,
+            fontSize: 17,
+          ),
+        ),
+        content: results.isEmpty
+            ? const Text('No contacts were notified.')
+            : SizedBox(
+                width: double.maxFinite,
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: results.length,
+                  separatorBuilder: (_, __) => const Divider(height: 12),
+                  itemBuilder: (_, idx) {
+                    final r = results[idx];
+                    final status = r['status']?.toString() ?? 'FAILED';
+                    final isSuccess = status == 'SENT' || status == 'PENDING';
+                    final name = r['contactName']?.toString() ?? 'Contact';
+                    final phone = r['contactPhone']?.toString() ?? '';
+                    final err = r['errorMessage']?.toString();
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          isSuccess ? Icons.check_circle : Icons.error_outline,
+                          color: isSuccess ? const Color(0xFF2E7D32) : _error,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '$name ($phone)',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                              Text(
+                                isSuccess
+                                    ? 'Sent ($status)'
+                                    : 'Failed: ${err ?? "Could not deliver"}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: isSuccess
+                                      ? const Color(0xFF2E7D32)
+                                      : _error,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmRevokeLink() {
+    final journey = _activeJourney;
+    if (journey == null) return;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Revoke Tracking Link?',
+          style: TextStyle(color: _primary, fontWeight: FontWeight.bold),
+        ),
+        content: const Text(
+          'This will immediately stop live location sharing and disable the public tracking link.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _error,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              final res = await JourneyService().revokeJourney(
+                journeyId: journey.id,
+              );
+              if (!mounted) return;
+              if (res['success'] == true) {
+                setState(() => _activeJourney = null);
+                LocationUpdateService().stopJourneyTracking();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Tracking link revoked and journey stopped.'),
+                    backgroundColor: Color(0xFF2E7D32),
+                  ),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(res['message'] ?? 'Failed to revoke link.'),
+                  ),
+                );
+              }
+            },
+            child: const Text('Revoke Link'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _openGoogleMaps() async {
@@ -1230,7 +1871,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
     if (lat == null || lng == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).translate('noGpsFixToOpenMap'))),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).translate('noGpsFixToOpenMap'),
+          ),
+        ),
       );
       return;
     }
@@ -1241,7 +1886,13 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         await launchUrl(url, mode: LaunchMode.externalApplication);
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).translate('couldNotLaunchGoogleMaps'))),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(
+                context,
+              ).translate('couldNotLaunchGoogleMaps'),
+            ),
+          ),
         );
       }
     } catch (e) {
@@ -1249,11 +1900,17 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     }
   }
 
-  void _shareTrackingLink() {
+  Future<void> _shareTrackingLink() async {
     // Prefer journey tracking URL; fall back to SOS tracking URL
     final url = _activeJourney?.trackingUrl ?? _activeIncident?.trackingUrl;
     if (url != null && url.isNotEmpty) {
-      _showShareModal(url);
+      final shared = await JourneyService().shareLinkNatively(
+        url,
+        destination: _activeJourney?.destination,
+      );
+      if (!shared && mounted) {
+        _showShareModal(url);
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -1267,179 +1924,272 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   void _showShareModal(String url) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(2),
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    const Icon(Icons.share_location, color: _primary, size: 24),
-                    const SizedBox(width: 10),
-                    Text(
-                      AppLocalizations.of(context).shareLiveJourneyTracking,
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: _primary),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  AppLocalizations.of(context).translate('shareModalSubtitle'),
-                  style: const TextStyle(fontSize: 13, color: _onSurfaceVariant),
-                ),
-                const SizedBox(height: 14),
-                // URL display & Copy box
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF6F3F4),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE8E0E3)),
-                  ),
-                  child: Row(
+                  const SizedBox(height: 16),
+                  Row(
                     children: [
+                      const Icon(
+                        Icons.share_location,
+                        color: _primary,
+                        size: 24,
+                      ),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          url,
+                          AppLocalizations.of(context).shareLiveJourneyTracking,
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
                             color: _primary,
-                            fontFamily: 'monospace',
-                            fontWeight: FontWeight.w600,
                           ),
-                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _primary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          elevation: 0,
-                        ),
-                        onPressed: () {
-                          Clipboard.setData(ClipboardData(text: url));
-                          Navigator.pop(ctx);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(AppLocalizations.of(context).liveTrackingLinkCopied),
-                              backgroundColor: const Color(0xFF2E7D32),
-                              behavior: SnackBarBehavior.floating,
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    AppLocalizations.of(
+                      context,
+                    ).translate('shareModalSubtitle'),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: _onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  // URL display & Copy box
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF6F3F4),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE8E0E3)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            url,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: _primary,
+                              fontFamily: 'monospace',
+                              fontWeight: FontWeight.w600,
                             ),
-                          );
-                        },
-                        icon: const Icon(Icons.copy, size: 15),
-                        label: Text(AppLocalizations.of(context).copy, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _primary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            elevation: 0,
+                          ),
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(text: url));
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  ).liveTrackingLinkCopied,
+                                ),
+                                backgroundColor: const Color(0xFF2E7D32),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.copy, size: 15),
+                          label: Text(
+                            AppLocalizations.of(context).copy,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  // Quick Share Action buttons
+                  Row(
+                    children: [
+                      // WhatsApp
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF25D366),
+                            side: const BorderSide(color: Color(0xFF25D366)),
+                            padding: const EdgeInsets.symmetric(vertical: 11),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: () async {
+                            Navigator.pop(ctx);
+                            final textBody = AppLocalizations.of(
+                              context,
+                            ).liveJourneySharingSmsVal(url);
+                            final msg = Uri.encodeComponent(textBody);
+                            final waUri = Uri.parse('https://wa.me/?text=$msg');
+                            try {
+                              await launchUrl(
+                                waUri,
+                                mode: LaunchMode.externalApplication,
+                              );
+                            } catch (_) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      ).translate('couldNotLaunchWhatsApp'),
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                          label: Text(
+                            AppLocalizations.of(context).shareWhatsApp,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      // SMS
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _primary,
+                            side: const BorderSide(color: _primary),
+                            padding: const EdgeInsets.symmetric(vertical: 11),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: () async {
+                            Navigator.pop(ctx);
+                            final textBody = AppLocalizations.of(
+                              context,
+                            ).liveJourneySharingSmsVal(url);
+                            final msg = Uri.encodeComponent(textBody);
+                            final smsUri = Uri.parse('sms:?body=$msg');
+                            try {
+                              await launchUrl(
+                                smsUri,
+                                mode: LaunchMode.externalApplication,
+                              );
+                            } catch (_) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      ).translate('couldNotLaunchSms'),
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.sms_outlined, size: 18),
+                          label: const Text(
+                            'SMS',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      // Browser preview
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _onSurfaceVariant,
+                            side: const BorderSide(color: Color(0xFFD0C5CA)),
+                            padding: const EdgeInsets.symmetric(vertical: 11),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: () async {
+                            Navigator.pop(ctx);
+                            try {
+                              await launchUrl(
+                                Uri.parse(url),
+                                mode: LaunchMode.externalApplication,
+                              );
+                            } catch (_) {}
+                          },
+                          icon: const Icon(Icons.open_in_browser, size: 18),
+                          label: Text(
+                            AppLocalizations.of(context).open,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 14),
-                // Quick Share Action buttons
-                Row(
-                  children: [
-                    // WhatsApp
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF25D366),
-                          side: const BorderSide(color: Color(0xFF25D366)),
-                          padding: const EdgeInsets.symmetric(vertical: 11),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        onPressed: () async {
-                          Navigator.pop(ctx);
-                          final textBody = AppLocalizations.of(context).liveJourneySharingSmsVal(url);
-                          final msg = Uri.encodeComponent(textBody);
-                          final waUri = Uri.parse('https://wa.me/?text=$msg');
-                          try {
-                            await launchUrl(waUri, mode: LaunchMode.externalApplication);
-                          } catch (_) {
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(AppLocalizations.of(context).translate('couldNotLaunchWhatsApp'))),
-                              );
-                            }
-                          }
-                        },
-                        icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                        label: Text(AppLocalizations.of(context).shareWhatsApp, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    // SMS
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: _primary,
-                          side: const BorderSide(color: _primary),
-                          padding: const EdgeInsets.symmetric(vertical: 11),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        onPressed: () async {
-                          Navigator.pop(ctx);
-                          final textBody = AppLocalizations.of(context).liveJourneySharingSmsVal(url);
-                          final msg = Uri.encodeComponent(textBody);
-                          final smsUri = Uri.parse('sms:?body=$msg');
-                          try {
-                            await launchUrl(smsUri, mode: LaunchMode.externalApplication);
-                          } catch (_) {
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(AppLocalizations.of(context).translate('couldNotLaunchSms'))),
-                              );
-                            }
-                          }
-                        },
-                        icon: const Icon(Icons.sms_outlined, size: 18),
-                        label: const Text('SMS', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    // Browser preview
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: _onSurfaceVariant,
-                          side: const BorderSide(color: Color(0xFFD0C5CA)),
-                          padding: const EdgeInsets.symmetric(vertical: 11),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        onPressed: () async {
-                          Navigator.pop(ctx);
-                          try {
-                            await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                          } catch (_) {}
-                        },
-                        icon: const Icon(Icons.open_in_browser, size: 18),
-                        label: Text(AppLocalizations.of(context).open, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-              ],
+                  const SizedBox(height: 8),
+                ],
+              ),
             ),
           ),
         );
@@ -1458,11 +2208,22 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           AppLocalizations.of(context).translate('resolveJourneyDesc'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2E7D32)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2E7D32),
+            ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).imSafeNow, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: Text(
+              AppLocalizations.of(context).imSafeNow,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -1507,7 +2268,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             Expanded(
               child: Text(
                 AppLocalizations.of(context).endJourneyTitle,
-                style: const TextStyle(color: _primary, fontWeight: FontWeight.bold, fontSize: 17),
+                style: const TextStyle(
+                  color: _primary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
+                ),
               ),
             ),
           ],
@@ -1519,20 +2284,31 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(AppLocalizations.of(context).keepTracking, style: const TextStyle(color: _onSurfaceVariant, fontWeight: FontWeight.w600)),
+            child: Text(
+              AppLocalizations.of(context).keepTracking,
+              style: const TextStyle(
+                color: _onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFBA1A1A),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
               elevation: 0,
             ),
             onPressed: () async {
               Navigator.of(ctx).pop();
               await _endActiveJourney();
             },
-            child: Text(AppLocalizations.of(context).endJourneyAction, style: const TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              AppLocalizations.of(context).endJourneyAction,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -1550,6 +2326,19 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     if (res['success'] == true) {
       setState(() => _activeJourney = null);
       LocationUpdateService().stopJourneyTracking();
+      final notifMap = res['notifications'] as Map<String, dynamic>?;
+      if (notifMap != null) {
+        final results = await JourneyService().dispatchContactSmsFromPayload(
+          notifMap,
+        );
+        if (mounted && results.isNotEmpty) {
+          _showDeliveryStatusDialog(
+            title: 'Journey Ended — Contact Notification',
+            results: results,
+          );
+        }
+      }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context).journeyEndedSafely),
@@ -1568,7 +2357,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
   Future<void> _triggerEmergencySOS() async {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).translate('activatingSosAlert'))),
+      SnackBar(
+        content: Text(
+          AppLocalizations.of(context).translate('activatingSosAlert'),
+        ),
+      ),
     );
 
     final res = await SosService().createSos();
@@ -1582,36 +2375,60 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Row(
             children: [
               const Icon(Icons.warning, color: _error),
               const SizedBox(width: 8),
-              Text(AppLocalizations.of(context).sosEmergencyActivated, style: const TextStyle(color: _error, fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(
+                AppLocalizations.of(context).sosEmergencyActivated,
+                style: const TextStyle(
+                  color: _error,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
             ],
           ),
           content: Text(
-            AppLocalizations.of(context).sosDispatchedNetworkMessage(incident.id.substring(0, 8)),
+            AppLocalizations.of(
+              context,
+            ).sosDispatchedNetworkMessage(incident.id.substring(0, 8)),
             style: const TextStyle(color: _onSurface),
           ),
           actions: [
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: _error),
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(AppLocalizations.of(context).ok, style: const TextStyle(color: Colors.white)),
+              child: Text(
+                AppLocalizations.of(context).ok,
+                style: const TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),
       );
     } else if (res['alreadyActive'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).activeSosAlreadyInProgress)),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).activeSosAlreadyInProgress,
+          ),
+        ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).localizeBackendMessage(res['message'], fallback: AppLocalizations.of(context).failedToTriggerSosAlert))),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).localizeBackendMessage(
+              res['message'],
+              fallback: AppLocalizations.of(context).failedToTriggerSosAlert,
+            ),
+          ),
+        ),
       );
     }
   }
 }
-

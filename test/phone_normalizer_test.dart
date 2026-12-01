@@ -31,9 +31,12 @@ void main() {
       expect(normalizePhoneNumber('+14155552671'), '+14155552671');
     });
 
-    test('preserves E.164 with + prefix (Indian number already normalised)', () {
-      expect(normalizePhoneNumber('+919876543210'), '+919876543210');
-    });
+    test(
+      'preserves E.164 with + prefix (Indian number already normalised)',
+      () {
+        expect(normalizePhoneNumber('+919876543210'), '+919876543210');
+      },
+    );
 
     test('converts 00-prefixed international to +', () {
       expect(normalizePhoneNumber('00919876543210'), '+919876543210');

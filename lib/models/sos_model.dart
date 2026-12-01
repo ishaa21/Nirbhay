@@ -10,6 +10,7 @@ class SosIncidentModel {
   final DateTime? resolvedAt;
   final DateTime? cancelledAt;
   final String notificationStatus;
+
   /// Secure token used to build the guardian tracking URL
   final String? trackingToken;
 
@@ -38,14 +39,25 @@ class SosIncidentModel {
       id: json['id'] ?? '',
       userId: json['user_id'] ?? json['userId'] ?? '',
       status: json['status'] ?? 'ACTIVE',
-      latitude: json['latitude'] != null ? double.tryParse(json['latitude'].toString()) : null,
-      longitude: json['longitude'] != null ? double.tryParse(json['longitude'].toString()) : null,
-      activatedAt: json['activated_at'] != null 
-          ? DateTime.parse(json['activated_at']) 
+      latitude: json['latitude'] != null
+          ? double.tryParse(json['latitude'].toString())
+          : null,
+      longitude: json['longitude'] != null
+          ? double.tryParse(json['longitude'].toString())
+          : null,
+      activatedAt: json['activated_at'] != null
+          ? DateTime.parse(json['activated_at'])
           : DateTime.now(),
-      resolvedAt: json['resolved_at'] != null ? DateTime.parse(json['resolved_at']) : null,
-      cancelledAt: json['cancelled_at'] != null ? DateTime.parse(json['cancelled_at']) : null,
-      notificationStatus: json['notification_status'] ?? json['notificationStatus'] ?? 'PENDING',
+      resolvedAt: json['resolved_at'] != null
+          ? DateTime.parse(json['resolved_at'])
+          : null,
+      cancelledAt: json['cancelled_at'] != null
+          ? DateTime.parse(json['cancelled_at'])
+          : null,
+      notificationStatus:
+          json['notification_status'] ??
+          json['notificationStatus'] ??
+          'PENDING',
       trackingToken: json['tracking_token'] ?? json['trackingToken'],
     );
   }
@@ -102,7 +114,8 @@ class SosNotificationModel {
       contactPhone: json['contact_phone'] ?? json['contactPhone'] ?? '',
       channel: json['channel'] ?? 'SMS',
       status: json['status'] ?? 'PENDING',
-      providerMessageId: json['provider_message_id'] ?? json['providerMessageId'],
+      providerMessageId:
+          json['provider_message_id'] ?? json['providerMessageId'],
       errorMessage: json['error_message'] ?? json['errorMessage'],
       sentAt: json['sent_at'] != null ? DateTime.parse(json['sent_at']) : null,
     );

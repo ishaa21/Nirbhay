@@ -49,6 +49,12 @@ router.post('/posts/:id/upvote', authenticateToken, communityController.upvotePo
 // Explicitly remove upvote
 router.delete('/posts/:id/upvote', authenticateToken, communityController.removeUpvote);
 
+// Confirm post ("This is true / I experienced this too") - add / toggle
+router.post('/posts/:id/confirm', authenticateToken, communityController.upvotePost);
+
+// Explicitly remove confirmation
+router.delete('/posts/:id/confirm', authenticateToken, communityController.removeUpvote);
+
 // Add comment to post
 router.post('/posts/:id/comments', authenticateToken, communityController.addComment);
 

@@ -54,7 +54,11 @@ class LanguageSelectionScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
                 child: Row(
                   children: [
-                    const Icon(Icons.language_rounded, color: _primary, size: 24),
+                    const Icon(
+                      Icons.language_rounded,
+                      color: _primary,
+                      size: 24,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -67,7 +71,10 @@ class LanguageSelectionScreen extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded, color: _onSurfaceVariant),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: _onSurfaceVariant,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -91,7 +98,12 @@ class LanguageSelectionScreen extends StatelessWidget {
               child: Column(
                 children: AppLanguage.supportedLanguages.map((language) {
                   final isSelected = language.code.toLowerCase() == currentCode;
-                  return _buildLanguageCard(context, language, isSelected, l10n);
+                  return _buildLanguageCard(
+                    context,
+                    language,
+                    isSelected,
+                    l10n,
+                  );
                 }).toList(),
               ),
             ),
@@ -107,7 +119,11 @@ class LanguageSelectionScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.offline_bolt_rounded, color: Colors.amber.shade800, size: 22),
+                    Icon(
+                      Icons.offline_bolt_rounded,
+                      color: Colors.amber.shade800,
+                      size: 22,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -153,7 +169,10 @@ class LanguageSelectionScreen extends StatelessWidget {
         backgroundColor: _primary,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -188,7 +207,9 @@ class LanguageSelectionScreen extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: isSelected ? _primary.withOpacity(0.08) : Colors.black.withOpacity(0.04),
+            color: isSelected
+                ? _primary.withOpacity(0.08)
+                : Colors.black.withOpacity(0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -248,7 +269,9 @@ class LanguageSelectionScreen extends StatelessWidget {
                             language.nativeName,
                             style: TextStyle(
                               fontSize: 17,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w600,
                               color: isSelected ? _primary : _onSurface,
                             ),
                           ),
@@ -278,7 +301,10 @@ class LanguageSelectionScreen extends StatelessWidget {
                 // Active Badge
                 if (isSelected)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: _primary,
                       borderRadius: BorderRadius.circular(12),
