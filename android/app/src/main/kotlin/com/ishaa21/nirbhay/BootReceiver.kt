@@ -40,33 +40,19 @@ class BootReceiver : BroadcastReceiver() {
                 Log.e(TAG, "Error restoring ShakeDetectionService: ${e.message}", e)
             }
 
-            // 2. Reschedule valid future Fake Call if one was pending before reboot
+            // 2. Clear any leftover fake call state on reboot (instant-only mode)
             try {
-                if (FakeCallPreferences.isArmed(context)) {
-                    val triggerAtMillis = FakeCallPreferences.getTriggerAtMillis(context)
-                    val now = System.currentTimeMillis()
-
-                    if (triggerAtMillis > now) {
-                        val callerName = FakeCallPreferences.getCallerName(context)
-                        val callerSubtitle = FakeCallPreferences.getCallerSubtitle(context)
-                        val avatarIndex = FakeCallPreferences.getAvatarIndex(context)
-                        val delaySeconds = ((triggerAtMillis - now) / 1000).toInt()
-
-                        Log.i(TAG, "Rescheduling valid future fake call for '$callerName' in ${delaySeconds}s")
-                        NirbhayFakeCallPlugin.rescheduleAlarm(
-                            context,
-                            triggerAtMillis,
-                            callerName,
-                            callerSubtitle,
-                            avatarIndex,
-                        )
-                    } else {
-                        Log.i(TAG, "Pending fake call expired while device was powered off; clearing without replay")
-                        FakeCallPreferences.clearScheduledCall(context)
-                    }
-                }
+                FakeCallPreferences.clearScheduledCall(context)
             } catch (e: Exception) {
-                Log.e(TAG, "Error checking/rescheduling fake call after reboot: ${e.message}", e)
+                Log.e(TAG, "Error clearing fake call prefs after reboot: ${e.message}", e)
+            }
+
+            // 3. Reschedule Daily Safety Tip notification after reboot
+            try {
+                DailyTipReceiver.scheduleNext(context)
+                Log.i(TAG, "Restored Daily Safety Tip schedule after reboot")
+            } catch (e: Exception) {
+                Log.e(TAG, "Error restoring Daily Safety Tip schedule: ${e.message}", e)
             }
         }
     }

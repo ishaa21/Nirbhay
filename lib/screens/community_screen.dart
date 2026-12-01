@@ -582,8 +582,16 @@ class _CommunityScreenState extends State<CommunityScreen>
     for (final hotspot in _hotspots) {
       if (hotspot.reports.isNotEmpty) {
         for (final r in hotspot.reports) {
-          final lat = r.latitude ?? hotspot.latitude;
-          final lng = r.longitude ?? hotspot.longitude;
+          // STRICT RULE: Require original report coordinates.
+          // Never substitute hotspot centroid coordinates for individual reports.
+          if (r.latitude == null || r.longitude == null) {
+            debugPrint(
+              '[CommunityScreen] Data error: Report ${r.id} missing original coordinates. Skipping.',
+            );
+            continue;
+          }
+          final lat = r.latitude!;
+          final lng = r.longitude!;
           final cat = r.category;
           final catExt = CommunityCategoryExtension.fromString(cat);
           reportMap[r.id] = _SafetyReportMarkerData(
@@ -604,23 +612,10 @@ class _CommunityScreenState extends State<CommunityScreen>
           );
         }
       } else {
-        final cat = hotspot.primaryCategory;
-        final catExt = CommunityCategoryExtension.fromString(cat);
-        reportMap[hotspot.id] = _SafetyReportMarkerData(
-          id: hotspot.id,
-          latitude: hotspot.latitude,
-          longitude: hotspot.longitude,
-          category: cat,
-          title: hotspot.summary,
-          description: hotspot.summary,
-          locationName: hotspot.locationName,
-          createdAt: hotspot.latestReportAt,
-          riskLevel: hotspot.riskLevel,
-          riskScore: hotspot.riskScore,
-          color: hotspot.color,
-          icon: catExt.icon,
-          confirmationsCount: hotspot.confirmationsCount,
-          hotspot: hotspot,
+        // Hotspot centroid without individual report decomposition:
+        // Do NOT create fake report pins from centroid coordinates.
+        debugPrint(
+          '[CommunityScreen] Hotspot ${hotspot.id} contains no individual report objects. Centroid coordinates will not be displayed as an individual incident marker.',
         );
       }
     }
@@ -1101,30 +1096,24 @@ class _CommunityScreenState extends State<CommunityScreen>
     // Safety report markers - unclustered individual report markers
     final allReports = _getAllSafetyReports();
 
-    // Group reports ONLY when their geographical coordinates are identical or sub-pixel close (< 0.00008 deg / ~8m)
-    // so co-located reports do not completely obscure each other without ability to tap
-    const double overlapThreshold = 0.00008;
-    final List<List<_SafetyReportMarkerData>> coLocatedGroups = [];
+    // Group reports ONLY when their geographical coordinates are 100% strictly identical
+    // (exact same double values). Do NOT snap or shift nearby markers.
+    // If coordinates are identical, a selection bottom sheet is provided on tap.
+    final Map<String, List<_SafetyReportMarkerData>> coLocatedGroupsMap = {};
 
     for (final report in allReports) {
-      bool foundGroup = false;
-      for (final group in coLocatedGroups) {
-        final ref = group.first;
-        if ((ref.latitude - report.latitude).abs() < overlapThreshold &&
-            (ref.longitude - report.longitude).abs() < overlapThreshold) {
-          group.add(report);
-          foundGroup = true;
-          break;
-        }
-      }
-      if (!foundGroup) {
-        coLocatedGroups.add([report]);
-      }
+      final key = '${report.latitude.toStringAsFixed(8)}_${report.longitude.toStringAsFixed(8)}';
+      coLocatedGroupsMap.putIfAbsent(key, () => []).add(report);
     }
 
-    for (final group in coLocatedGroups) {
+    for (final entry in coLocatedGroupsMap.entries) {
+      final group = entry.value;
       if (group.length == 1) {
         final report = group.first;
+        debugPrint(
+          '[REPORT_COORD_PIPELINE] FLUTTER_MARKER_RENDER: ReportID=${report.id}, '
+          'MarkerLat=${report.latitude.toStringAsFixed(7)}, MarkerLng=${report.longitude.toStringAsFixed(7)}',
+        );
         markers.add(
           _buildHeatmapPinMarker(
             point: LatLng(report.latitude, report.longitude),
@@ -1135,12 +1124,18 @@ class _CommunityScreenState extends State<CommunityScreen>
           ),
         );
       } else {
-        // Co-located overlapping reports at the exact same geographical coordinate
-        // Render a distinct stacked pin marker that opens the disambiguation selection sheet
-        final primaryReport = group.first;
+        // Co-located overlapping reports at the exact same geographical coordinate.
+        // Render a distinct stacked pin marker at their exact coordinate that opens
+        // the disambiguation selection bottom sheet.
+        final exactPoint = LatLng(group.first.latitude, group.first.longitude);
+        debugPrint(
+          '[REPORT_COORD_PIPELINE] FLUTTER_COLOCATED_STACK_RENDER: Count=${group.length}, '
+          'ReportIDs=${group.map((g) => g.id).toList()}, MarkerLat=${exactPoint.latitude.toStringAsFixed(7)}, '
+          'MarkerLng=${exactPoint.longitude.toStringAsFixed(7)}',
+        );
         markers.add(
           _buildCoLocatedHeatmapPinMarker(
-            point: LatLng(primaryReport.latitude, primaryReport.longitude),
+            point: exactPoint,
             reports: group,
           ),
         );

@@ -528,6 +528,56 @@ class _ProfileScreenState extends State<ProfileScreen>
   Widget _buildLogoutSection() {
     return Column(
       children: [
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.privacy_tip_outlined, size: 18, color: _primary),
+                  SizedBox(width: 8),
+                  Text(
+                    'Privacy & Data Controls',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: _primary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Nirbhay stores your profile, emergency contacts, and active SOS/journey data securely. Historical GPS breadcrumbs are automatically purged after 30 days. Uninstalling removes local app data.',
+                style: TextStyle(fontSize: 12, color: Colors.black54, height: 1.35),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: _confirmDeleteAccount,
+                  icon: const Icon(Icons.delete_forever_outlined, size: 18, color: Color(0xFFBA1A1A)),
+                  label: const Text(
+                    'Delete Account & Data',
+                    style: TextStyle(
+                      color: Color(0xFFBA1A1A),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
         SizedBox(
           width: double.infinity,
           height: 56,
@@ -1068,6 +1118,56 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
         );
       },
+    );
+  }
+
+  void _confirmDeleteAccount() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Delete Account & Data?',
+          style: TextStyle(
+            color: Color(0xFFBA1A1A),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: const Text(
+          'This will permanently delete your Nirbhay account, emergency contacts, journey history, and SOS records. This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFBA1A1A),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              final res = await AuthService().deleteAccount();
+              if (!mounted) return;
+              if (res['success'] == true) {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (_) => const SignInScreen()),
+                  (route) => false,
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(res['message'] ?? 'Could not delete account.'),
+                  ),
+                );
+              }
+            },
+            child: const Text('Delete Permanently'),
+          ),
+        ],
+      ),
     );
   }
 

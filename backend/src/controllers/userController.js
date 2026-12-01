@@ -133,7 +133,34 @@ const updateProfile = async (req, res) => {
   }
 };
 
+/**
+ * Delete authenticated user account and all cascaded personal data
+ * DELETE /api/users/me
+ */
+const deleteAccount = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const deleted = await db.query(
+      'DELETE FROM users WHERE id = $1 RETURNING id',
+      [userId]
+    );
+    if (deleted.rows.length === 0) {
+      return res.status(404).json({ message: 'User account not found.' });
+    }
+    return res.status(200).json({
+      success: true,
+      message: 'Account and associated personal data deleted permanently.',
+    });
+  } catch (error) {
+    console.error('Delete Account Error:', error.message);
+    return res.status(500).json({
+      message: 'Server error while deleting account. Please try again later.',
+    });
+  }
+};
+
 module.exports = {
   getProfile,
   updateProfile,
+  deleteAccount,
 };

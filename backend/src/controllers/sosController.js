@@ -467,23 +467,25 @@ const handleGatewayWebhook = async (req, res) => {
     const smsGateway = require('../services/smsGatewayService');
     const secret = process.env.SMS_GATEWAY_WEBHOOK_SECRET;
 
-    // Verify webhook signature if secret configured
-    if (secret) {
-      const signature = req.headers['x-signature'];
-      const timestamp = req.headers['x-timestamp'];
-      const rawBody = JSON.stringify(req.body);
+    if (!secret) {
+      console.warn('[SMS_GATEWAY_AUTH_FAILURE] Webhook secret not configured; rejecting unauthenticated webhook.');
+      return res.status(503).json({ message: 'SMS Gateway webhook is not configured.' });
+    }
 
-      const isValid = smsGateway.verifyWebhookSignature({
-        rawBody,
-        timestamp,
-        signature,
-        secret,
-      });
+    const signature = req.headers['x-signature'];
+    const timestamp = req.headers['x-timestamp'];
+    const rawBody = JSON.stringify(req.body);
 
-      if (!isValid) {
-        console.warn('[SMS_GATEWAY_AUTH_FAILURE] Rejected unauthorized webhook call with invalid HMAC signature.');
-        return res.status(401).json({ message: 'Invalid webhook signature.' });
-      }
+    const isValid = smsGateway.verifyWebhookSignature({
+      rawBody,
+      timestamp,
+      signature,
+      secret,
+    });
+
+    if (!isValid) {
+      console.warn('[SMS_GATEWAY_AUTH_FAILURE] Rejected unauthorized webhook call with invalid HMAC signature.');
+      return res.status(401).json({ message: 'Invalid webhook signature.' });
     }
 
     console.log('[SMS_GATEWAY_WEBHOOK] Received event from SMS Gateway:', req.body.event, 'Msg ID:', req.body.payload?.messageId);

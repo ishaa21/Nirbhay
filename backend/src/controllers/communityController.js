@@ -433,30 +433,36 @@ const createPost = async (req, res) => {
 
     const post = insertResult.rows[0];
 
+    console.log(`[REPORT_COORD_PIPELINE] DB_INSERT_CONFIRMED: PostID=${post.id}, StoredLat=${post.latitude}, StoredLng=${post.longitude}`);
+
     // Fetch user's name
     const userRes = await db.query('SELECT full_name FROM users WHERE id = $1', [userId]);
     const authorName = userRes.rows.length > 0 ? maskAuthorName(userRes.rows[0].full_name) : 'You';
 
+    const responsePost = {
+      id: post.id,
+      category: post.category,
+      title: post.title,
+      description: post.description,
+      locationName: post.location_name,
+      latitude: post.latitude ? parseFloat(post.latitude) : null,
+      longitude: post.longitude ? parseFloat(post.longitude) : null,
+      upvotesCount: 0,
+      commentsCount: 0,
+      authorName,
+      authorId: post.user_id,
+      createdAt: post.created_at,
+      updatedAt: post.updated_at,
+      hasUpvoted: false,
+      isOwner: true,
+    };
+
+    console.log(`[REPORT_COORD_PIPELINE] API_POST_RESPONSE: PostID=${responsePost.id}, ApiLat=${responsePost.latitude}, ApiLng=${responsePost.longitude}`);
+
     return res.status(201).json({
       success: true,
       message: 'Safety report posted successfully.',
-      post: {
-        id: post.id,
-        category: post.category,
-        title: post.title,
-        description: post.description,
-        locationName: post.location_name,
-        latitude: post.latitude ? parseFloat(post.latitude) : null,
-        longitude: post.longitude ? parseFloat(post.longitude) : null,
-        upvotesCount: 0,
-        commentsCount: 0,
-        authorName,
-        authorId: post.user_id,
-        createdAt: post.created_at,
-        updatedAt: post.updated_at,
-        hasUpvoted: false,
-        isOwner: true,
-      },
+      post: responsePost,
     });
   } catch (error) {
     console.error('[COMMUNITY] Error creating post:', error);

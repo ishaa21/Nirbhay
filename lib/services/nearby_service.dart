@@ -138,13 +138,22 @@ class NearbyService {
   final Map<String, _CachedReverseResult> _reverseCache = {};
   final Map<String, Future<Map<String, dynamic>>> _inflightReverse = {};
 
-  /// Safely obtains the user's current GPS location with fallbacks.
+  /// Safely obtains the user's current GPS location with strict fallbacks.
+  /// If [forceFresh] is true, never returns cached locations.
+  /// When cached fallback is permitted, validates that it is <= 2 minutes old
+  /// and has an accuracy <= 50 meters.
   Future<LocationFetchResult> getCurrentLocation({
     bool forceFresh = false,
   }) async {
+    final modeLabel = forceFresh ? 'FORCE_FRESH_GPS' : 'CACHED_ALLOWED';
+    debugPrint('[GPS_DIAGNOSTIC] Mode requested: $modeLabel');
+
     try {
       final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
+        debugPrint(
+          '[GPS_DIAGNOSTIC] Failure: Location services (GPS hardware) are disabled on the device.',
+        );
         return const LocationFetchResult(
           type: LocationResultType.serviceDisabled,
           errorMessage:
@@ -156,6 +165,9 @@ class NearbyService {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
+          debugPrint(
+            '[GPS_DIAGNOSTIC] Failure: User denied runtime location permission.',
+          );
           return const LocationFetchResult(
             type: LocationResultType.permissionDenied,
             errorMessage:
@@ -165,6 +177,9 @@ class NearbyService {
       }
 
       if (permission == LocationPermission.deniedForever) {
+        debugPrint(
+          '[GPS_DIAGNOSTIC] Failure: Location permission is permanently denied.',
+        );
         return const LocationFetchResult(
           type: LocationResultType.permissionDeniedForever,
           errorMessage:
@@ -172,27 +187,60 @@ class NearbyService {
         );
       }
 
-      // Fast cached fallback
+      // Fast cached fallback - only evaluated if forceFresh is false
       Position? fallback;
-      try {
-        fallback = await Geolocator.getLastKnownPosition();
-      } catch (_) {}
+      if (!forceFresh) {
+        try {
+          final lastKnown = await Geolocator.getLastKnownPosition();
+          if (lastKnown != null) {
+            final age = DateTime.now().difference(lastKnown.timestamp);
+            debugPrint(
+              '[GPS_DIAGNOSTIC] Evaluating cached fix: Lat=${lastKnown.latitude.toStringAsFixed(7)}, '
+              'Lng=${lastKnown.longitude.toStringAsFixed(7)}, Accuracy=${lastKnown.accuracy}m, '
+              'Age=${age.inSeconds}s, Timestamp=${lastKnown.timestamp.toIso8601String()}',
+            );
+            // Must be within 2 minutes and accuracy <= 50 meters
+            if (age <= const Duration(minutes: 2) && lastKnown.accuracy <= 50.0) {
+              fallback = lastKnown;
+              debugPrint('[GPS_DIAGNOSTIC] Cached fix is valid and eligible as fallback.');
+            } else {
+              debugPrint(
+                '[GPS_DIAGNOSTIC] Cached fix rejected: age (${age.inSeconds}s > 120s) or accuracy (${lastKnown.accuracy}m > 50m) out of bounds.',
+              );
+            }
+          }
+        } catch (e) {
+          debugPrint('[GPS_DIAGNOSTIC] Error querying last known position: $e');
+        }
+      }
 
-      // 1. Try fresh high-accuracy position with 6-second timeout
+      // 1. Try fresh high-accuracy position with ~12-second timeout
       try {
+        debugPrint('[GPS_DIAGNOSTIC] Requesting fresh high-accuracy fix (timeout 12s)...');
         final fresh = await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(
             accuracy: LocationAccuracy.high,
-            timeLimit: Duration(seconds: 6),
+            timeLimit: Duration(seconds: 12),
           ),
+        );
+        debugPrint(
+          '[GPS_DIAGNOSTIC] SUCCESS (Fresh GPS High): Lat=${fresh.latitude.toStringAsFixed(7)}, '
+          'Lng=${fresh.longitude.toStringAsFixed(7)}, Accuracy=${fresh.accuracy}m, '
+          'Timestamp=${fresh.timestamp.toIso8601String()}, Source=FRESH_GPS',
         );
         return LocationFetchResult(
           type: LocationResultType.success,
           position: fresh,
           isLastKnown: false,
         );
-      } catch (_) {
+      } catch (e) {
+        debugPrint('[GPS_DIAGNOSTIC] High-accuracy fix timed out or failed ($e).');
         if (!forceFresh && fallback != null) {
+          debugPrint(
+            '[GPS_DIAGNOSTIC] SUCCESS (Fallback Cache): Lat=${fallback.latitude.toStringAsFixed(7)}, '
+            'Lng=${fallback.longitude.toStringAsFixed(7)}, Accuracy=${fallback.accuracy}m, '
+            'Timestamp=${fallback.timestamp.toIso8601String()}, Source=CACHE',
+          );
           return LocationFetchResult(
             type: LocationResultType.success,
             position: fallback,
@@ -201,21 +249,33 @@ class NearbyService {
         }
       }
 
-      // 2. Fallback to medium accuracy with 4-second timeout
+      // 2. Fallback to balanced accuracy with 5-second timeout
       try {
-        final medium = await Geolocator.getCurrentPosition(
+        debugPrint('[GPS_DIAGNOSTIC] Retrying fresh balanced fix (timeout 5s)...');
+        final balanced = await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(
             accuracy: LocationAccuracy.medium,
-            timeLimit: Duration(seconds: 4),
+            timeLimit: Duration(seconds: 5),
           ),
+        );
+        debugPrint(
+          '[GPS_DIAGNOSTIC] SUCCESS (Fresh GPS Balanced): Lat=${balanced.latitude.toStringAsFixed(7)}, '
+          'Lng=${balanced.longitude.toStringAsFixed(7)}, Accuracy=${balanced.accuracy}m, '
+          'Timestamp=${balanced.timestamp.toIso8601String()}, Source=FRESH_GPS',
         );
         return LocationFetchResult(
           type: LocationResultType.success,
-          position: medium,
+          position: balanced,
           isLastKnown: false,
         );
-      } catch (_) {
-        if (fallback != null) {
+      } catch (e) {
+        debugPrint('[GPS_DIAGNOSTIC] Balanced fix timed out or failed ($e).');
+        if (!forceFresh && fallback != null) {
+          debugPrint(
+            '[GPS_DIAGNOSTIC] SUCCESS (Fallback Cache): Lat=${fallback.latitude.toStringAsFixed(7)}, '
+            'Lng=${fallback.longitude.toStringAsFixed(7)}, Accuracy=${fallback.accuracy}m, '
+            'Timestamp=${fallback.timestamp.toIso8601String()}, Source=CACHE',
+          );
           return LocationFetchResult(
             type: LocationResultType.success,
             position: fallback,
@@ -224,12 +284,16 @@ class NearbyService {
         }
       }
 
+      debugPrint(
+        '[GPS_DIAGNOSTIC] Failure: Unable to acquire a fresh GPS satellite lock and no valid cached position available.',
+      );
       return const LocationFetchResult(
         type: LocationResultType.error,
         errorMessage:
-            'Unable to acquire satellite GPS fix. Please ensure you have a clear view of the sky.',
+            'Unable to acquire a sufficiently accurate GPS fix. You can select your location manually on the map.',
       );
     } catch (e) {
+      debugPrint('[GPS_DIAGNOSTIC] Failure: Unexpected exception during location fetch: $e');
       return LocationFetchResult(
         type: LocationResultType.error,
         errorMessage: 'Unexpected location error: $e',

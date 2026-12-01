@@ -320,19 +320,24 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
     summary,
     confirmationsCount: totalConfirmations,
     disputesCount: totalDisputes,
-    reports: cluster.map((r) => ({
-      id: r.id,
-      category: r.category,
-      title: r.title,
-      description: r.description,
-      locationName: r.location_name,
-      latitude: parseFloat(r.latitude),
-      longitude: parseFloat(r.longitude),
-      createdAt: r.created_at,
-      upvotesCount: parseInt(r.upvotes_count || 0, 10),
-      confirmationsCount: parseInt(r.confirmations_count || 0, 10),
-      authorFullName: r.author_full_name || 'Nirbhay Member',
-    })),
+    reports: cluster.map((r) => {
+      const rawLat = parseFloat(r.latitude);
+      const rawLng = parseFloat(r.longitude);
+      console.log(`[REPORT_COORD_PIPELINE] HOTSPOT_CLUSTER_REPORT: ReportID=${r.id}, ClusterID=${id}, RawLat=${rawLat}, RawLng=${rawLng}, ClusterCenterLat=${centerLat}, ClusterCenterLng=${centerLng}`);
+      return {
+        id: r.id,
+        category: r.category,
+        title: r.title,
+        description: r.description,
+        locationName: r.location_name,
+        latitude: rawLat,
+        longitude: rawLng,
+        createdAt: r.created_at,
+        upvotesCount: parseInt(r.upvotes_count || 0, 10),
+        confirmationsCount: parseInt(r.confirmations_count || 0, 10),
+        authorFullName: r.author_full_name || 'Nirbhay Member',
+      };
+    }),
   };
 }
 

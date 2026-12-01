@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/splash_screen.dart';
 import 'services/fake_call_service.dart';
+import 'services/daily_safety_tips_service.dart';
 import 'services/language_service.dart';
 import 'services/proactive_route_alert_service.dart';
 import 'services/theme_service.dart';
@@ -13,6 +14,7 @@ void main() async {
   await LanguageService().init();
   await ThemeService().init();
   await ProactiveRouteAlertService().init();
+  await DailySafetyTipsService().init();
   runApp(const MyApp());
 }
 

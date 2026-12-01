@@ -12,4 +12,7 @@ router.get('/me', userController.getProfile);
 // PUT /api/users/me - Update logged-in user profile
 router.put('/me', userController.updateProfile);
 
+// DELETE /api/users/me - Permanently delete account and associated personal data
+router.delete('/me', userController.deleteAccount);
+
 module.exports = router;

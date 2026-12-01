@@ -166,6 +166,8 @@ const uploadLocation = async (req, res) => {
  * Guardians open this via the link in the SOS SMS.
  */
 const getTrackingData = async (req, res) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('Cache-Control', 'no-store');
   const { token } = req.params;
 
   if (!token || typeof token !== 'string' || token.trim().length < 10) {
@@ -257,7 +259,7 @@ const getTrackingData = async (req, res) => {
     console.error('[TRACKING] Error fetching tracking data:', error);
     return res.status(500).json({
       message: 'Failed to retrieve tracking data.',
-      error: error.message,
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
     });
   }
 };

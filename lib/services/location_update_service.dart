@@ -117,6 +117,9 @@ class LocationUpdateService {
       _heartbeatTimer?.cancel();
       _positionStreamSub?.cancel();
       _isRunning = false;
+      _lastPosition = null;
+      _lastSuccessfulUploadTime = null;
+      _lastUploadAttemptTime = null;
     }
 
     _activeSosId = sosId;
@@ -256,13 +259,32 @@ class LocationUpdateService {
   }
 
   Future<void> _performPeriodicFixAndUpload() async {
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      _notify(
+        TrackingState.gpsDisabled,
+        msg: 'Device location (GPS) is disabled.',
+      );
+      return;
+    }
+
+    final permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      _notify(
+        TrackingState.permissionDenied,
+        msg: 'Location permission was revoked.',
+      );
+      return;
+    }
+
     final now = DateTime.now();
     if (_lastUploadAttemptTime != null &&
         now.difference(_lastUploadAttemptTime!) < _minUploadInterval) {
       return;
     }
 
-    Position? pos = _lastPosition;
+    Position? pos;
     try {
       pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
@@ -276,6 +298,11 @@ class LocationUpdateService {
       _lastPosition = pos;
       SosService.cacheLocationFix(pos.latitude, pos.longitude, pos.timestamp);
       await _uploadPositionToBackend(pos);
+    } else if (isStale) {
+      _notify(
+        TrackingState.stale,
+        msg: 'Location updates delayed or unavailable.',
+      );
     }
   }
 

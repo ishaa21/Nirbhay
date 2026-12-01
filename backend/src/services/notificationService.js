@@ -725,6 +725,200 @@ async function buildPendingDeviceSmsPayload({ sosId, incident, customMessage }) 
   return { messageBody, recipients, isTestMode: false };
 }
 
+/**
+ * Send journey sharing/completion SMS to selected emergency contacts (or auto_alert contacts if omitted).
+ * Supports both DEVICE dispatch mode (returns deviceSms payload) and GATEWAY mode,
+ * and always returns per-contact delivery status.
+ */
+async function sendJourneyAlertsToContacts({ userId, contactIds = null, messageBody }) {
+  let contactsResult;
+  if (Array.isArray(contactIds) && contactIds.length > 0) {
+    contactsResult = await db.query(
+      `SELECT id, name, phone, auto_alert
+       FROM emergency_contacts
+       WHERE user_id = $1 AND id = ANY($2::uuid[])`,
+      [userId, contactIds]
+    );
+  } else {
+    contactsResult = await db.query(
+      `SELECT id, name, phone, auto_alert
+       FROM emergency_contacts
+       WHERE user_id = $1 AND auto_alert = true`,
+      [userId]
+    );
+  }
+
+  const contacts = contactsResult.rows;
+  if (contacts.length === 0) {
+    return {
+      status: 'NO_CONTACTS',
+      dispatchMode: isDeviceSmsMode() ? 'DEVICE' : 'GATEWAY',
+      sentCount: 0,
+      pendingCount: 0,
+      failedCount: 0,
+      recipients: [],
+      notifiedContactIds: [],
+    };
+  }
+
+  if (isDeviceSmsMode()) {
+    const recipients = contacts.map((c) => {
+      const dispatchPhone = smsGateway.normalizePhoneNumber(c.phone);
+      return {
+        notificationId: `journey_${c.id}_${Date.now()}`,
+        contactId: c.id,
+        contactName: c.name,
+        contactPhone: c.phone,
+        dispatchPhone,
+        simulateOnly: false,
+        status: dispatchPhone ? 'DEVICE_PENDING' : 'FAILED',
+        errorMessage: dispatchPhone ? null : 'Invalid or empty phone number.',
+      };
+    });
+
+    const validRecipients = recipients.filter((r) => r.status !== 'FAILED');
+    return {
+      status: validRecipients.length > 0 ? 'DEVICE_REQUIRED' : 'FAILED',
+      dispatchMode: 'DEVICE',
+      sentCount: 0,
+      pendingCount: validRecipients.length,
+      failedCount: recipients.length - validRecipients.length,
+      recipients,
+      notifiedContactIds: validRecipients.map((r) => r.contactId),
+      deviceSms: {
+        messageBody,
+        recipients: validRecipients,
+      },
+    };
+  }
+
+  const isGatewayConfigured = smsGateway.isGatewayConfigured();
+  const twilioAccountSid = process.env.TWILIO_ACCOUNT_SID;
+  const twilioAuthToken = process.env.TWILIO_AUTH_TOKEN;
+  const twilioFromNumber = process.env.TWILIO_PHONE_NUMBER;
+  const isTwilioConfigured = !!(twilioAccountSid && twilioAuthToken && twilioFromNumber);
+  const isProviderConfigured = isGatewayConfigured || isTwilioConfigured;
+
+  let sentCount = 0;
+  let pendingCount = 0;
+  let failedCount = 0;
+  const recipients = [];
+
+  for (const contact of contacts) {
+    const targetPhone = smsGateway.normalizePhoneNumber(contact.phone) || contact.phone;
+    if (!isProviderConfigured) {
+      failedCount++;
+      recipients.push({
+        contactId: contact.id,
+        contactName: contact.name,
+        contactPhone: contact.phone,
+        status: 'FAILED',
+        errorMessage: 'SMS provider is not configured on the server.',
+      });
+      continue;
+    }
+
+    if (isGatewayConfigured) {
+      try {
+        const gatewayResult = await smsGateway.sendSms({ to: targetPhone, message: messageBody });
+        if (gatewayResult.success) {
+          const mappedStatus = gatewayResult.state?.toUpperCase() === 'SENT' ? 'SENT' : 'PENDING';
+          if (mappedStatus === 'SENT') sentCount++;
+          else pendingCount++;
+          recipients.push({
+            contactId: contact.id,
+            contactName: contact.name,
+            contactPhone: contact.phone,
+            status: mappedStatus,
+            errorMessage: null,
+          });
+        } else {
+          failedCount++;
+          recipients.push({
+            contactId: contact.id,
+            contactName: contact.name,
+            contactPhone: contact.phone,
+            status: 'FAILED',
+            errorMessage: gatewayResult.error || 'SMS gateway rejected message.',
+          });
+        }
+      } catch (err) {
+        failedCount++;
+        recipients.push({
+          contactId: contact.id,
+          contactName: contact.name,
+          contactPhone: contact.phone,
+          status: 'FAILED',
+          errorMessage: err.message || 'SMS gateway error.',
+        });
+      }
+    } else if (isTwilioConfigured) {
+      try {
+        const authString = Buffer.from(`${twilioAccountSid}:${twilioAuthToken}`).toString('base64');
+        const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${twilioAccountSid}/Messages.json`;
+        const params = new URLSearchParams();
+        params.append('To', targetPhone);
+        params.append('From', twilioFromNumber);
+        params.append('Body', messageBody);
+        const response = await fetch(twilioUrl, {
+          method: 'POST',
+          headers: {
+            Authorization: `Basic ${authString}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: params.toString(),
+          signal: AbortSignal.timeout(10000),
+        });
+        const resData = await response.json();
+        if (response.ok && resData.sid) {
+          sentCount++;
+          recipients.push({
+            contactId: contact.id,
+            contactName: contact.name,
+            contactPhone: contact.phone,
+            status: 'SENT',
+            errorMessage: null,
+          });
+        } else {
+          failedCount++;
+          recipients.push({
+            contactId: contact.id,
+            contactName: contact.name,
+            contactPhone: contact.phone,
+            status: 'FAILED',
+            errorMessage: resData.message || 'Twilio rejected message.',
+          });
+        }
+      } catch (err) {
+        failedCount++;
+        recipients.push({
+          contactId: contact.id,
+          contactName: contact.name,
+          contactPhone: contact.phone,
+          status: 'FAILED',
+          errorMessage: err.message || 'Twilio request failed.',
+        });
+      }
+    }
+  }
+
+  let finalStatus = 'SENT';
+  const totalSuccess = sentCount + pendingCount;
+  if (totalSuccess === 0 && failedCount > 0) finalStatus = 'FAILED';
+  else if (totalSuccess > 0 && failedCount > 0) finalStatus = 'PARTIAL';
+  else if (sentCount === 0 && pendingCount > 0) finalStatus = 'PENDING';
+
+  return {
+    status: finalStatus,
+    dispatchMode: 'GATEWAY',
+    sentCount,
+    pendingCount,
+    failedCount,
+    recipients,
+    notifiedContactIds: recipients.filter((r) => r.status !== 'FAILED').map((r) => r.contactId),
+  };
+}
+
 module.exports = {
   buildAlertMessage,
   buildResolvedMessage,
@@ -732,6 +926,7 @@ module.exports = {
   buildJourneyEndedMessage,
   buildJourneyDeviationMessage,
   sendAlertsToUserContacts,
+  sendJourneyAlertsToContacts,
   sendSosAlerts,
   sendSosResolvedAlerts,
   reportDeviceSmsResults,
