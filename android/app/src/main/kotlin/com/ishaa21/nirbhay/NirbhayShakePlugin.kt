@@ -226,15 +226,6 @@ class NirbhayShakePlugin(
                     result.success(true)
                 }
             }
-            "canUseFullScreenIntent" -> {
-                val canUse = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    val nm = activity.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-                    nm.canUseFullScreenIntent()
-                } else {
-                    true
-                }
-                result.success(canUse)
-            }
             "openNotificationSettings" -> {
                 val intent = Intent().apply {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

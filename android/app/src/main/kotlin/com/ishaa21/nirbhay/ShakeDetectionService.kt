@@ -373,12 +373,7 @@ class ShakeDetectionService : Service() {
             .setOngoing(true)
             .setAutoCancel(false)
             .setOnlyAlertOnce(true)
-            // Full-screen intent attempts to show ShakeCountdownActivity on lock screen.
-            // On Android 14+ this requires MANAGE_MEDIA_PROJECTION or USE_FULL_SCREEN_INTENT
-            // to be granted by the user. If not granted, the notification is displayed as
-            // a heads-up notification with the CANCEL SOS action button still present.
-            .setFullScreenIntent(fullScreenPendingIntent, true)
-            // Tapping the notification body also opens the countdown activity
+            // Tapping the notification body opens the countdown activity
             .setContentIntent(fullScreenPendingIntent)
             // CANCEL SOS notification action: works even when phone is locked
             .addAction(

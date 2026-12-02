@@ -18,7 +18,6 @@ class MainActivity : FlutterActivity() {
 
     private var smsPlugin: NirbhaySmsPlugin? = null
     private var shakePlugin: NirbhayShakePlugin? = null
-    private var fakeCallPlugin: NirbhayFakeCallPlugin? = null
     private var routeAlertPlugin: NirbhayRouteAlertPlugin? = null
     private var sharePlugin: NirbhaySharePlugin? = null
     private var dailyTipPlugin: NirbhayDailyTipPlugin? = null
@@ -28,7 +27,6 @@ class MainActivity : FlutterActivity() {
         Log.d(TAG, "configureFlutterEngine")
         smsPlugin = NirbhaySmsPlugin(this, flutterEngine)
         shakePlugin = NirbhayShakePlugin(this, flutterEngine)
-        fakeCallPlugin = NirbhayFakeCallPlugin(this, flutterEngine)
         routeAlertPlugin = NirbhayRouteAlertPlugin(this, flutterEngine)
         sharePlugin = NirbhaySharePlugin(this, flutterEngine)
         dailyTipPlugin = NirbhayDailyTipPlugin(this, flutterEngine)
@@ -83,26 +81,6 @@ class MainActivity : FlutterActivity() {
 
         if (action == ShakeDetectionService.ACTION_TRIGGER_SOS_NOW) {
             shakePlugin?.triggerSosFromIntent()
-        } else if (action == FakeCallReceiver.ACTION_TRIGGER_FAKE_CALL) {
-            val callerName = intent.getStringExtra(FakeCallReceiver.EXTRA_CALLER_NAME) ?: "Mom"
-            val callerSubtitle = intent.getStringExtra(FakeCallReceiver.EXTRA_CALLER_SUBTITLE) ?: "Mobile"
-
-            NirbhayFakeCallPlugin.pendingTriggerCallerName = callerName
-            NirbhayFakeCallPlugin.pendingTriggerCallerSubtitle = callerSubtitle
-            NirbhayFakeCallPlugin.isAcceptedFromNotification = false
-
-            Log.i(TAG, "ACTION_TRIGGER_FAKE_CALL for '$callerName' ($callerSubtitle)")
-            NirbhayFakeCallPlugin.sendTriggerEventToFlutter(callerName, callerSubtitle, false)
-        } else if (action == FakeCallReceiver.ACTION_ACCEPT_FAKE_CALL) {
-            val callerName = intent.getStringExtra(FakeCallReceiver.EXTRA_CALLER_NAME) ?: "Mom"
-            val callerSubtitle = intent.getStringExtra(FakeCallReceiver.EXTRA_CALLER_SUBTITLE) ?: "Mobile"
-
-            NirbhayFakeCallPlugin.pendingTriggerCallerName = callerName
-            NirbhayFakeCallPlugin.pendingTriggerCallerSubtitle = callerSubtitle
-            NirbhayFakeCallPlugin.isAcceptedFromNotification = true
-
-            Log.i(TAG, "ACTION_ACCEPT_FAKE_CALL for '$callerName' ($callerSubtitle)")
-            NirbhayFakeCallPlugin.sendTriggerEventToFlutter(callerName, callerSubtitle, true)
         } else if (action == NirbhayRouteAlertPlugin.ACTION_VIEW_HOTSPOT) {
             val hotspotId = intent.getStringExtra(NirbhayRouteAlertPlugin.EXTRA_HOTSPOT_ID)
             val lat = intent.getDoubleExtra(NirbhayRouteAlertPlugin.EXTRA_HOTSPOT_LAT, 0.0)
@@ -128,8 +106,6 @@ class MainActivity : FlutterActivity() {
         smsPlugin = null
         shakePlugin?.dispose()
         shakePlugin = null
-        fakeCallPlugin?.dispose()
-        fakeCallPlugin = null
         sharePlugin?.dispose()
         sharePlugin = null
         dailyTipPlugin?.dispose()

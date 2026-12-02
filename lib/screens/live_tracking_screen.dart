@@ -9,6 +9,7 @@ import '../services/sos_service.dart';
 import '../services/location_update_service.dart';
 import '../services/journey_service.dart';
 import '../services/contact_service.dart';
+import '../services/permission_disclosure_service.dart';
 import '../services/api_config.dart';
 import '../models/sos_model.dart';
 import '../models/journey_model.dart';
@@ -1516,6 +1517,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       );
       return;
     }
+    await PermissionDisclosureService().ensureLocationWithDisclosure(
+      context,
+      requireBackgroundForSession: true,
+    );
+    if (!mounted) return;
     setState(() => _isStartingJourney = true);
     final dest = _destinationController.text.trim();
     final res = await JourneyService().startJourney(
@@ -1587,6 +1593,23 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
     final selectedIds = await _showContactPickerSheet(contacts);
     if (selectedIds == null || selectedIds.isEmpty || !mounted) return;
+
+    await PermissionDisclosureService().ensureLocationWithDisclosure(
+      context,
+      requireBackgroundForSession: true,
+    );
+    if (!mounted) return;
+
+    final selectedContacts = contacts
+        .where((c) => selectedIds.contains(c.id))
+        .toList();
+    await PermissionDisclosureService().ensureSendSmsWithDisclosure(
+      context,
+      recipients: selectedContacts,
+      actionDescription:
+          'Send your live journey tracking link via SMS to selected emergency contacts.',
+    );
+    if (!mounted) return;
 
     setState(() => _isStartingJourney = true);
     final dest = _destinationController.text.trim();

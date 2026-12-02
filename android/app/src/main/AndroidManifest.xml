@@ -24,11 +24,7 @@
     <!-- Android 13+ runtime notification permission -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Show incoming fake call / SOS countdown over lockscreen -->
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-
-    <!-- Resume shake detection and daily safety tips after reboot / exact scheduling -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Resume shake detection and daily safety tips after device reboot -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
@@ -63,21 +59,11 @@
             </intent-filter>
         </activity>
 
-        <!-- Native countdown activity shown over lock screen and other apps on shake detection -->
+        <!-- Native countdown activity shown on shake detection -->
         <activity
             android:name=".ShakeCountdownActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
-            android:showWhenLocked="true"
-            android:turnScreenOn="true"
-            android:launchMode="singleInstance"
-            android:excludeFromRecents="true" />
-
-        <!-- Native incoming Fake Call activity shown over lock screen and all other apps -->
-        <activity
-            android:name=".FakeCallActivity"
-            android:exported="false"
-            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
             android:launchMode="singleInstance"
@@ -100,7 +86,7 @@
             android:name=".ShakeDetectionService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="specialUse|location">
+            android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Emergency shake detection for women personal safety alerts" />
@@ -126,18 +112,6 @@
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
-        <!-- Fake Call background receiver for heads-up alarm presentation -->
-        <receiver
-            android:name=".FakeCallReceiver"
-            android:enabled="true"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.ishaa21.nirbhay.ACTION_TRIGGER_FAKE_CALL" />
-                <action android:name="com.ishaa21.nirbhay.ACTION_DISMISS_FAKE_CALL" />
-                <action android:name="com.ishaa21.nirbhay.ACTION_ACCEPT_FAKE_CALL" />
-            </intent-filter>
-        </receiver>
-
         <!-- Daily Safety Tips receiver (also handles timezone/time changes) -->
         <receiver
             android:name=".DailyTipReceiver"

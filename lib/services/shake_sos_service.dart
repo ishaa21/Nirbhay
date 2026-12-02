@@ -193,24 +193,6 @@ class ShakeSosService {
     }
   }
 
-  /// Returns true if the app is allowed to use full-screen intents.
-  ///
-  /// On Android 14 (API 34) and above, this requires the user to explicitly
-  /// grant USE_FULL_SCREEN_INTENT via Settings → Apps → Special app access.
-  /// On Android 13 and below, declaring the permission in the manifest is sufficient
-  /// and this always returns true.
-  Future<bool> canUseFullScreenIntent() async {
-    if (!isAndroid) return false;
-    try {
-      final res = await _methodChannel.invokeMethod<bool>(
-        'canUseFullScreenIntent',
-      );
-      return res ?? false;
-    } catch (_) {
-      return false;
-    }
-  }
-
   /// Returns true if the app has the SYSTEM_ALERT_WINDOW (draw-over-other-apps) permission.
   ///
   /// On Android 6.0+ this must be granted by the user via Settings.

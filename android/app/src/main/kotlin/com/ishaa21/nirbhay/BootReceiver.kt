@@ -40,14 +40,7 @@ class BootReceiver : BroadcastReceiver() {
                 Log.e(TAG, "Error restoring ShakeDetectionService: ${e.message}", e)
             }
 
-            // 2. Clear any leftover fake call state on reboot (instant-only mode)
-            try {
-                FakeCallPreferences.clearScheduledCall(context)
-            } catch (e: Exception) {
-                Log.e(TAG, "Error clearing fake call prefs after reboot: ${e.message}", e)
-            }
-
-            // 3. Reschedule Daily Safety Tip notification after reboot
+            // 2. Reschedule Daily Safety Tip notification after reboot
             try {
                 DailyTipReceiver.scheduleNext(context)
                 Log.i(TAG, "Restored Daily Safety Tip schedule after reboot")

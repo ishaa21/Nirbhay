@@ -558,11 +558,23 @@ class SosService {
 
   /// Resolve an active SOS incident
   Future<Map<String, dynamic>> resolveSos(String incidentId) async {
+    final lastLat =
+        LocationUpdateService().lastPosition?.latitude ??
+        _activeOfflineIncident?.latitude;
+    final lastLng =
+        LocationUpdateService().lastPosition?.longitude ??
+        _activeOfflineIncident?.longitude;
+    final resolvedAt = DateTime.now();
+
     _activeOfflineIncident = null;
     LocationUpdateService().stop();
 
     final isOfflineIncident = incidentId.startsWith('offline_');
-    final resolveMsg = LanguageService().buildLocalizedSosResolvedMessage();
+    final resolveMsg = LanguageService().buildLocalizedSosResolvedMessage(
+      resolvedAt: resolvedAt,
+      latitude: lastLat,
+      longitude: lastLng,
+    );
 
     if (isOfflineIncident) {
       final contacts = await EmergencyContactService().getLocalContacts();

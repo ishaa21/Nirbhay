@@ -81,6 +81,23 @@ class LanguageService {
 
   // --- Localized Emergency SMS Templates ---
 
+  String _formatDateTimeForSms(DateTime dt) {
+    final local = dt.toLocal();
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    final day = local.day.toString().padLeft(2, '0');
+    final mon = months[local.month - 1];
+    final year = local.year;
+    final hour24 = local.hour;
+    final hour12 = (hour24 % 12 == 0 ? 12 : hour24 % 12).toString().padLeft(2, '0');
+    final min = local.minute.toString().padLeft(2, '0');
+    final sec = local.second.toString().padLeft(2, '0');
+    final ampm = hour24 >= 12 ? 'PM' : 'AM';
+    return '$day $mon $year, $hour12:$min:$sec $ampm';
+  }
+
   /// Build localized SOS SMS Alert message
   String buildLocalizedSosAlertMessage({
     required DateTime activatedAt,
@@ -92,46 +109,55 @@ class LanguageService {
     String? address,
     String? targetLanguageCode,
   }) {
+    final timeStr = _formatDateTimeForSms(activatedAt);
     final hasCoords = latitude != null && longitude != null;
-    final mapsUrl = hasCoords
+    final currentLocation = hasCoords
         ? 'https://maps.google.com/?q=$latitude,$longitude'
-        : null;
+        : 'Location unavailable';
+    final liveTracking = (trackingUrl != null && trackingUrl.trim().isNotEmpty)
+        ? trackingUrl.trim()
+        : 'Live tracking unavailable';
 
-    String currentLocation;
-    if (address != null && address.trim().isNotEmpty) {
-      currentLocation = address.trim();
-    } else if (mapsUrl != null) {
-      currentLocation = mapsUrl;
-    } else {
-      currentLocation = 'Location unavailable';
-    }
+    return '''🚨 EMERGENCY SOS – I NEED HELP!
 
-    String liveLocation;
-    if (trackingUrl != null && trackingUrl.trim().isNotEmpty) {
-      liveLocation = trackingUrl.trim();
-    } else if (mapsUrl != null) {
-      liveLocation = mapsUrl;
-    } else {
-      liveLocation = 'Location unavailable';
-    }
+I have activated an SOS alert through NIRBHAY. I'm in an emergency situation and may need immediate assistance.
 
-    return '''Hey, I need your help. I've triggered an SOS alert through NIRBHAY. I might be in an unsafe situation.
+🕒 Time: $timeStr
 
-Please check on me as soon as you can.
+📍 My Current Location:
+$currentLocation
 
-📍 My current location: $currentLocation
-🗺️ Track my live location: $liveLocation
+🛰️ Live Location Tracking:
+$liveTracking
 
-Please don't ignore this message. I may need you. ❤️''';
+Please check my location and contact me as soon as possible. If I cannot respond, please arrange help immediately.''';
   }
 
   /// Build localized SOS Resolved SMS message
-  String buildLocalizedSosResolvedMessage({String? targetLanguageCode}) {
-    return '''Hey! Just letting you know that I'm safe now. The SOS alert I sent earlier has been resolved.
+  String buildLocalizedSosResolvedMessage({
+    DateTime? resolvedAt,
+    double? latitude,
+    double? longitude,
+    String? targetLanguageCode,
+  }) {
+    final timeStr = _formatDateTimeForSms(resolvedAt ?? DateTime.now());
+    final hasCoords = latitude != null && longitude != null;
+    final lastLocation = hasCoords
+        ? 'https://maps.google.com/?q=$latitude,$longitude'
+        : 'Location unavailable';
 
-Thank you for being there for me. I really appreciate you checking in. ❤️
+    return '''✅ SOS ALERT RESOLVED
 
-Take care!''';
+My emergency alert has been marked as resolved through NIRBHAY. I am safe now, and immediate assistance is no longer required.
+
+🕒 Resolved At: $timeStr
+
+📍 Last Shared Location:
+$lastLocation
+
+Thank you for checking on me and being there when I needed help. ❤️
+
+No further emergency response is required for this alert.''';
   }
 
   /// Build localized Safety Timer Expired SMS message

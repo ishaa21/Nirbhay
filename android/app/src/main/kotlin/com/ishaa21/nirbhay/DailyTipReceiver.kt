@@ -77,35 +77,16 @@ class DailyTipReceiver : BroadcastReceiver() {
                 }
             }
 
-            val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                alarmManager.canScheduleExactAlarms()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    target.timeInMillis,
+                    pendingIntent,
+                )
             } else {
-                true
-            }
-
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    if (canExact) {
-                        alarmManager.setExactAndAllowWhileIdle(
-                            AlarmManager.RTC_WAKEUP,
-                            target.timeInMillis,
-                            pendingIntent,
-                        )
-                    } else {
-                        alarmManager.setAndAllowWhileIdle(
-                            AlarmManager.RTC_WAKEUP,
-                            target.timeInMillis,
-                            pendingIntent,
-                        )
-                    }
-                } else {
-                    alarmManager.set(AlarmManager.RTC_WAKEUP, target.timeInMillis, pendingIntent)
-                }
-                Log.i(TAG, "Scheduled daily tip for ${target.time}")
-            } catch (e: SecurityException) {
                 alarmManager.set(AlarmManager.RTC_WAKEUP, target.timeInMillis, pendingIntent)
-                Log.w(TAG, "Fallback inexact alarm scheduled: ${e.message}")
             }
+            Log.i(TAG, "Scheduled daily tip for ${target.time}")
         }
 
         fun showNotificationNow(context: Context, forceIgnoreDailyLimit: Boolean = false) {

@@ -68,7 +68,6 @@ class FakeCallScreenState extends State<FakeCallScreen>
   int callDurationSeconds = 0;
   Timer? callDurationTimer;
   Timer? hapticRingerTimer;
-  bool _fullScreenFallbackNotice = false;
 
   late AnimationController pulseController;
   late Animation<double> pulseAnim;
@@ -149,21 +148,9 @@ class FakeCallScreenState extends State<FakeCallScreen>
       showIncomingOverlay = true;
       isCallConnected = false;
       callDurationSeconds = 0;
-      _fullScreenFallbackNotice = false;
     });
 
     _startRingingEffects();
-
-    final nativeRes = await FakeCallService().triggerInstantFakeCall(
-      callerName: _callerName,
-      callerSubtitle: _callerSubtitle,
-      avatarIndex: 0,
-    );
-    if (!mounted) return;
-
-    if (nativeRes['fullScreenIntentAllowed'] == false) {
-      setState(() => _fullScreenFallbackNotice = true);
-    }
   }
 
   void _startRingingEffects() {
@@ -193,8 +180,6 @@ class FakeCallScreenState extends State<FakeCallScreen>
 
   Future<void> _endOrDeclineCall() async {
     _stopAllAudioAndTimers();
-    await FakeCallService().stopRingtone();
-    await FakeCallService().cancelScheduledFakeCall();
     if (!mounted) return;
     setState(() {
       showIncomingOverlay = false;
@@ -207,7 +192,6 @@ class FakeCallScreenState extends State<FakeCallScreen>
     hapticRingerTimer?.cancel();
     hapticRingerTimer = null;
     FakeCallAudioService().stopRingtone();
-    FakeCallService().stopRingtone();
   }
 
   void _stopAllAudioAndTimers() {
@@ -331,25 +315,6 @@ class FakeCallScreenState extends State<FakeCallScreen>
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
           child: Column(
             children: [
-              if (_fullScreenFallbackNotice)
-                Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.amber.withOpacity(0.18),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.amber.shade400),
-                  ),
-                  child: const Text(
-                    'Full-screen lock-screen permission is disabled; a fallback notification is shown when the screen is locked.',
-                    style: TextStyle(color: Colors.white, fontSize: 12),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
               const SizedBox(height: 24),
               Text(
                 isCallConnected ? 'Connected' : 'Incoming call',

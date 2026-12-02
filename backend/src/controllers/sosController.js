@@ -235,12 +235,14 @@ const resolveSos = async (req, res) => {
     const result = await db.query(updateQuery, [id, userId]);
     const resolvedIncident = result.rows[0];
 
-    // Dispatch "User is safe now" notification to emergency contacts
+    // Dispatch "User is Safe Now" notification to emergency contacts
     const { sendSosResolvedAlerts } = require('../services/notificationService');
     const resolutionNotifications = await sendSosResolvedAlerts({
       sosId: id,
       userId,
       resolvedAt: resolvedIncident.resolved_at,
+      latitude: resolvedIncident.latitude,
+      longitude: resolvedIncident.longitude,
     });
 
     return res.status(200).json({

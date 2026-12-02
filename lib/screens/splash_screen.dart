@@ -55,24 +55,6 @@ class _SplashScreenState extends State<SplashScreen>
 
     _animationController.forward();
 
-    // Fast-path: Check if app was woken up/launched via Fake Call alarm or notification
-    FakeCallService().getPendingTrigger().then((pendingInfo) {
-      if (!mounted) return;
-      if (pendingInfo.hasPendingTrigger) {
-        _progressTimer?.cancel();
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (_) => FakeCallScreen(
-              initialCallerName: pendingInfo.callerName,
-              initialCallerSubtitle: pendingInfo.callerSubtitle,
-              autoAccept: pendingInfo.isAccepted,
-              isFromTrigger: true,
-            ),
-          ),
-        );
-      }
-    });
-
     // 2. Simulate loading progress non-linearly (every 30ms)
     _startProgressSimulation();
   }
@@ -101,23 +83,6 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _checkSessionAndNavigate() async {
     if (!mounted) return;
-
-    // Check if triggered via Fake Call
-    final pendingInfo = await FakeCallService().getPendingTrigger();
-    if (!mounted) return;
-    if (pendingInfo.hasPendingTrigger) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => FakeCallScreen(
-            initialCallerName: pendingInfo.callerName,
-            initialCallerSubtitle: pendingInfo.callerSubtitle,
-            autoAccept: pendingInfo.isAccepted,
-            isFromTrigger: true,
-          ),
-        ),
-      );
-      return;
-    }
 
     bool isLoggedIn = false;
     try {

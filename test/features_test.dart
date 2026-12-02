@@ -4,6 +4,7 @@ import 'package:nirbhay/data/safety_tips_data.dart';
 import 'package:nirbhay/models/journey_model.dart';
 import 'package:nirbhay/screens/fake_call_screen.dart';
 import 'package:nirbhay/services/daily_safety_tips_service.dart';
+import 'package:nirbhay/services/language_service.dart';
 
 void main() {
   group('Daily Safety Tips', () {
@@ -93,6 +94,42 @@ void main() {
       expect(model.destination, 'Central Station');
       expect(model.expiresAt, isNotNull);
       expect(model.isActive, true);
+    });
+  });
+
+  group('SOS & Resolved SMS Templates', () {
+    test('formats active SOS SMS with actual coordinates, timestamp, and tracking URL', () {
+      final msg = LanguageService().buildLocalizedSosAlertMessage(
+        activatedAt: DateTime(2026, 12, 2, 9, 0, 0),
+        latitude: 12.9716,
+        longitude: 77.5946,
+        trackingUrl: 'https://nirbhay-9d5i.onrender.com/track/tok123',
+      );
+      expect(msg.startsWith('🚨 EMERGENCY SOS – I NEED HELP!'), true);
+      expect(msg.contains('🕒 Time: 02 Dec 2026, 09:00:00 AM'), true);
+      expect(
+        msg.contains('📍 My Current Location:\nhttps://maps.google.com/?q=12.9716,77.5946'),
+        true,
+      );
+      expect(
+        msg.contains('🛰️ Live Location Tracking:\nhttps://nirbhay-9d5i.onrender.com/track/tok123'),
+        true,
+      );
+    });
+
+    test('formats resolved SOS SMS with last shared coordinates and no tracking URL', () {
+      final msg = LanguageService().buildLocalizedSosResolvedMessage(
+        resolvedAt: DateTime(2026, 12, 2, 9, 30, 0),
+        latitude: 12.9716,
+        longitude: 77.5946,
+      );
+      expect(msg.startsWith('✅ SOS ALERT RESOLVED'), true);
+      expect(msg.contains('🕒 Resolved At: 02 Dec 2026, 09:30:00 AM'), true);
+      expect(
+        msg.contains('📍 Last Shared Location:\nhttps://maps.google.com/?q=12.9716,77.5946'),
+        true,
+      );
+      expect(msg.contains('/track/'), false);
     });
   });
 }

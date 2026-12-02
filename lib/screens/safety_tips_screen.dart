@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/safety_tips_data.dart';
 import '../l10n/app_localizations.dart';
 import '../services/daily_safety_tips_service.dart';
+import '../services/shake_sos_service.dart';
 
 class SafetyTipsScreen extends StatefulWidget {
   const SafetyTipsScreen({super.key});
@@ -212,6 +213,11 @@ class _SafetyTipsScreenState extends State<SafetyTipsScreen> {
                           value: _notificationsEnabled,
                           activeColor: _primary,
                           onChanged: (val) async {
+                            if (val) {
+                              await ShakeSosService()
+                                  .requestNotificationPermission();
+                            }
+                            if (!mounted) return;
                             setState(() => _notificationsEnabled = val);
                             await _tipsService.setEnabled(val);
                           },
