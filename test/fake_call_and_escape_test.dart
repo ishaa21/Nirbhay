@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nirbhay/screens/fake_call_screen.dart';
 import 'package:nirbhay/screens/quick_escape_screen.dart';
 import 'package:nirbhay/services/fake_call_audio_service.dart';
-import 'package:nirbhay/services/fake_call_service.dart';
 
 void main() {
   group('FakeCallScreen Unit & Widget Tests', () {
@@ -37,15 +36,12 @@ void main() {
         expect(find.text('Dad'), findsWidgets);
         expect(find.text('Boss'), findsWidgets);
 
-        // Delay selectors
+        // Delay selector shows only Now
         expect(find.text('Now'), findsOneWidget);
-        expect(find.text('10 sec'), findsOneWidget);
-        expect(find.text('30 sec'), findsOneWidget);
-        expect(find.text('60 sec'), findsOneWidget);
-        expect(find.text('5 min'), findsOneWidget);
-
-        // Android restriction explanation card should not be displayed
-        expect(find.text('Android Background Restriction Info'), findsNothing);
+        expect(find.text('10 sec'), findsNothing);
+        expect(find.text('30 sec'), findsNothing);
+        expect(find.text('60 sec'), findsNothing);
+        expect(find.text('5 min'), findsNothing);
 
         // Trigger button
         expect(find.text('Ring Phone Immediately'), findsOneWidget);
@@ -53,7 +49,7 @@ void main() {
     );
 
     testWidgets(
-      'Customizing caller name and selecting delay updates trigger button label',
+      'Customizing caller preset updates caller name controller',
       (tester) async {
         tester.view.physicalSize = const Size(800, 1600);
         tester.view.devicePixelRatio = 1.0;
@@ -64,24 +60,6 @@ void main() {
 
         await tester.pumpWidget(const MaterialApp(home: FakeCallScreen()));
         await tester.pump();
-
-        // Select 10 sec delay
-        await tester.tap(find.text('10 sec'));
-        await tester.pump();
-
-        expect(find.text('Arm Call (10s Delay)'), findsOneWidget);
-
-        // Select 30 sec delay
-        await tester.tap(find.text('30 sec'));
-        await tester.pump();
-
-        expect(find.text('Arm Call (30s Delay)'), findsOneWidget);
-
-        // Select 5 min delay
-        await tester.tap(find.text('5 min'));
-        await tester.pump();
-
-        expect(find.text('Arm Call (5 min Delay)'), findsOneWidget);
 
         // Tap preset 'Police'
         await tester.tap(find.text('Police'));
@@ -95,42 +73,8 @@ void main() {
       },
     );
 
-    testWidgets('Arming and cancelling a scheduled call', (tester) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      await tester.pumpWidget(const MaterialApp(home: FakeCallScreen()));
-      await tester.pump();
-
-      // Select 30 sec
-      await tester.tap(find.text('30 sec'));
-      await tester.pump();
-
-      // Arm call
-      await tester.tap(find.text('Arm Call (30s Delay)'));
-      await tester.pump();
-
-      // Armed progress card should be displayed
-      expect(find.text('CANCEL SCHEDULED CALL'), findsOneWidget);
-      final state = tester.state<FakeCallScreenState>(
-        find.byType(FakeCallScreen),
-      );
-      expect(state.isArmed, isTrue);
-
-      // Cancel scheduled call
-      await tester.tap(find.text('CANCEL SCHEDULED CALL'));
-      await tester.pump();
-
-      expect(state.isArmed, isFalse);
-      expect(find.text('CANCEL SCHEDULED CALL'), findsNothing);
-    });
-
     testWidgets(
-      'Immediate call triggers full simulated incoming overlay with Accept and Decline',
+      'Immediate call triggers full simulated incoming overlay with Answer and Decline',
       (tester) async {
         tester.view.physicalSize = const Size(800, 1600);
         tester.view.devicePixelRatio = 1.0;
@@ -142,14 +86,14 @@ void main() {
         await tester.pumpWidget(const MaterialApp(home: FakeCallScreen()));
         await tester.pump();
 
-        // Ensure 'Now' is selected and trigger
+        // Trigger immediately
         await tester.tap(find.text('Ring Phone Immediately'));
         await tester.pump();
 
         // Full screen overlay appears
-        expect(find.text('SIMULATED CALL • NIRBHAY'), findsOneWidget);
+        expect(find.text('Incoming call'), findsOneWidget);
         expect(find.text('Decline'), findsOneWidget);
-        expect(find.text('Accept'), findsOneWidget);
+        expect(find.text('Answer'), findsOneWidget);
 
         // Tap Decline dismisses the call
         await tester.tap(find.text('Decline'));
@@ -163,7 +107,7 @@ void main() {
     );
 
     testWidgets(
-      'Accepting simulated call transitions to connected in-call screen with timer and End Call',
+      'Answering simulated call transitions to connected in-call screen with End Call',
       (tester) async {
         tester.view.physicalSize = const Size(800, 1600);
         tester.view.devicePixelRatio = 1.0;
@@ -179,19 +123,15 @@ void main() {
         await tester.tap(find.text('Ring Phone Immediately'));
         await tester.pump();
 
-        // Tap Accept
-        await tester.tap(find.text('Accept'));
+        // Tap Answer
+        await tester.tap(find.text('Answer'));
         await tester.pump();
 
         final state = tester.state<FakeCallScreenState>(
           find.byType(FakeCallScreen),
         );
         expect(state.isCallConnected, isTrue);
-
-        // In-call UI shows controls
-        expect(find.text('Mute'), findsOneWidget);
-        expect(find.text('Keypad'), findsOneWidget);
-        expect(find.text('Speaker'), findsOneWidget);
+        expect(find.text('Connected'), findsOneWidget);
         expect(find.text('End Call'), findsOneWidget);
 
         // Tap End Call
@@ -204,38 +144,7 @@ void main() {
     );
 
     testWidgets(
-      'App lifecycle: triggers call on resume if scheduled time elapsed while in background',
-      (tester) async {
-        tester.view.physicalSize = const Size(800, 1600);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(() {
-          tester.view.resetPhysicalSize();
-          tester.view.resetDevicePixelRatio();
-        });
-
-        await tester.pumpWidget(const MaterialApp(home: FakeCallScreen()));
-        await tester.pump();
-
-        final state = tester.state<FakeCallScreenState>(
-          find.byType(FakeCallScreen),
-        );
-        state.simulateArmedExpiry();
-
-        // Notify lifecycle state change to resumed
-        state.didChangeAppLifecycleState(AppLifecycleState.resumed);
-        await tester.pump();
-
-        // Should automatically pop the incoming overlay
-        expect(state.showIncomingOverlay, isTrue);
-
-        // Clean up
-        state.handleDeclineOrEndCall();
-        await tester.pump();
-      },
-    );
-
-    testWidgets(
-      'Incoming call triggered from native intent directly displays incoming overlay with caller name',
+      'Incoming call triggered directly displays incoming overlay with caller name',
       (tester) async {
         tester.view.physicalSize = const Size(800, 1600);
         tester.view.devicePixelRatio = 1.0;
@@ -257,10 +166,9 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
 
-        // Over the lock screen / incoming call overlay should be visible immediately
         expect(find.text('Inspector Sharma'), findsWidgets);
         expect(find.text('Decline'), findsOneWidget);
-        expect(find.text('Accept'), findsOneWidget);
+        expect(find.text('Answer'), findsOneWidget);
 
         final state = tester.state<FakeCallScreenState>(
           find.byType(FakeCallScreen),
@@ -268,13 +176,13 @@ void main() {
         expect(state.showIncomingOverlay, isTrue);
         expect(state.isCallConnected, isFalse);
 
-        state.handleDeclineOrEndCall();
+        await tester.tap(find.text('Decline'));
         await tester.pump();
       },
     );
 
     testWidgets(
-      'Tapping Accept on notification intent launches directly into connected call state',
+      'Auto-accept trigger launches directly into connected call state',
       (tester) async {
         tester.view.physicalSize = const Size(800, 1600);
         tester.view.devicePixelRatio = 1.0;
@@ -301,38 +209,13 @@ void main() {
         );
         expect(state.showIncomingOverlay, isTrue);
         expect(state.isCallConnected, isTrue);
-
-        // Connected controls visible
-        expect(find.text('Mute'), findsOneWidget);
+        expect(find.text('Connected'), findsOneWidget);
         expect(find.text('End Call'), findsOneWidget);
 
-        state.handleDeclineOrEndCall();
+        await tester.tap(find.text('End Call'));
         await tester.pump();
       },
     );
-
-    test('Phase 3: FakeCallPermissionStatus allGranted verification', () {
-      final allGranted = FakeCallPermissionStatus(
-        hasNotificationPermission: true,
-        hasExactAlarmPermission: true,
-        hasFullScreenIntentPermission: true,
-      );
-      expect(allGranted.allGranted, isTrue);
-
-      final missingFullScreen = FakeCallPermissionStatus(
-        hasNotificationPermission: true,
-        hasExactAlarmPermission: true,
-        hasFullScreenIntentPermission: false,
-      );
-      expect(missingFullScreen.allGranted, isFalse);
-
-      final missingAlarm = FakeCallPermissionStatus(
-        hasNotificationPermission: true,
-        hasExactAlarmPermission: false,
-        hasFullScreenIntentPermission: true,
-      );
-      expect(missingAlarm.allGranted, isFalse);
-    });
 
     test(
       'Phase 3: Audio service volume clamps and stop handles safely',

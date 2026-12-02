@@ -2,10 +2,8 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
-import '../services/fake_call_service.dart';
 import '../services/web_helper.dart';
 import 'dashboard_screen.dart';
-import 'fake_call_screen.dart';
 import 'signin_screen.dart';
 
 class SplashScreen extends StatefulWidget {

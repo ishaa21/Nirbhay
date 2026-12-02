@@ -237,14 +237,115 @@ class SosService {
         } catch (_) {}
       }
 
-      // Construct SMS message body
+      // 5. Try registering with backend first so the SOS SMS includes the live
+      //    https://nirbhay-9d5i.onrender.com/track/<token> link.
+      //    If offline or backend fails, fall back immediately to direct SIM SMS.
+      final token = await AuthService().getToken();
+      if (token != null && token.isNotEmpty) {
+        try {
+          final url = Uri.parse('${ApiConfig.baseUrl}/sos');
+          final Map<String, dynamic> requestBody = {};
+          if (locationResult.latitude != null &&
+              locationResult.longitude != null) {
+            requestBody['latitude'] = locationResult.latitude;
+            requestBody['longitude'] = locationResult.longitude;
+          }
+          if (resolvedAddress != null && resolvedAddress.isNotEmpty) {
+            requestBody['address'] = resolvedAddress;
+          }
+
+          final response = await http
+              .post(
+                url,
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': 'Bearer $token',
+                },
+                body: jsonEncode(requestBody),
+              )
+              .timeout(const Duration(seconds: 10));
+
+          final data = jsonDecode(response.body);
+
+          if (response.statusCode == 201) {
+            final serverIncident = SosIncidentModel.fromJson(data['incident']);
+            _activeOfflineIncident = serverIncident;
+
+            // Start continuous GPS tracking for the server incident ID
+            LocationUpdateService().start(sosId: serverIncident.id);
+
+            final deviceSms = data['deviceSms'] as Map<String, dynamic>?;
+            final deviceRecipients = (deviceSms?['recipients'] as List?) ?? [];
+            bool smsDispatched = false;
+
+            if (deviceSms != null && deviceRecipients.isNotEmpty) {
+              await SosSmsDispatcher().dispatchDeviceSmsPayload(
+                sosId: serverIncident.id,
+                deviceSms: deviceSms,
+              );
+              smsDispatched = true;
+            } else if (targetContacts.isNotEmpty) {
+              final messageWithLink = buildAlertMessage(
+                activatedAt: now,
+                location: locationResult,
+                trackingUrl: serverIncident.trackingUrl,
+                address: resolvedAddress,
+              );
+              final directRes = await SosSmsDispatcher().dispatchDirectSms(
+                sosId: serverIncident.id,
+                contacts: targetContacts,
+                messageBody: messageWithLink,
+              );
+              smsDispatched = directRes['success'] == true;
+            }
+
+            return {
+              'success': true,
+              'incident': serverIncident,
+              'message': data['message'] ?? 'SOS incident activated.',
+              'notifications': data['notifications'],
+              'deviceSms': deviceSms,
+              'smsDispatched': smsDispatched,
+            };
+          } else if (response.statusCode == 409) {
+            final serverIncident = data['incident'] != null
+                ? SosIncidentModel.fromJson(data['incident'])
+                : null;
+            if (serverIncident != null) {
+              _activeOfflineIncident = serverIncident;
+              LocationUpdateService().start(sosId: serverIncident.id);
+            }
+            return {
+              'success': false,
+              'alreadyActive': true,
+              'incident': serverIncident,
+              'message':
+                  data['message'] ??
+                  'An active SOS incident is already in progress.',
+            };
+          }
+        } on SocketException catch (_) {
+          debugPrint(
+            '[SOS Service] Backend offline. Falling back to direct offline SMS.',
+          );
+        } on TimeoutException catch (_) {
+          debugPrint(
+            '[SOS Service] Backend timed out. Falling back to direct offline SMS.',
+          );
+        } catch (netErr) {
+          debugPrint(
+            '[SOS Service] Backend registration error ($netErr). Falling back to direct offline SMS.',
+          );
+        }
+      }
+
+      // 6. Offline / fallback path: dispatch direct Android SIM SMS immediately
       final messageBody = buildAlertMessage(
         activatedAt: now,
         location: locationResult,
         address: resolvedAddress,
       );
 
-      // 5. Send emergency SMS immediately via native SIM SMS (NO backend prerequisite)
       Map<String, dynamic>? smsDispatchResult;
       if (targetContacts.isNotEmpty) {
         try {
@@ -274,100 +375,6 @@ class SosService {
       // Start continuous GPS tracking automatically
       LocationUpdateService().start(sosId: localIncident.id);
 
-      // 6. Independent backend incident registration (Requirement 7)
-      final token = await AuthService().getToken();
-      if (token == null || token.isEmpty) {
-        return {
-          'success': true,
-          'incident': localIncident,
-          'offline': true,
-          'smsDispatched': smsDispatchResult?['success'] == true,
-          'message':
-              'SOS alert activated offline. Emergency SMS sent to contacts.',
-        };
-      }
-
-      try {
-        final url = Uri.parse('${ApiConfig.baseUrl}/sos');
-        final Map<String, dynamic> requestBody = {};
-        if (locationResult.latitude != null &&
-            locationResult.longitude != null) {
-          requestBody['latitude'] = locationResult.latitude;
-          requestBody['longitude'] = locationResult.longitude;
-        }
-        if (resolvedAddress != null && resolvedAddress.isNotEmpty) {
-          requestBody['address'] = resolvedAddress;
-        }
-
-        final response = await http
-            .post(
-              url,
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer $token',
-              },
-              body: jsonEncode(requestBody),
-            )
-            .timeout(const Duration(seconds: 15));
-
-        final data = jsonDecode(response.body);
-
-        if (response.statusCode == 201) {
-          final serverIncident = SosIncidentModel.fromJson(data['incident']);
-          _activeOfflineIncident = serverIncident;
-
-          // Link local session to backend incident to prevent duplicate SMS
-          SosSmsDispatcher().linkIncidents(localIncidentId, serverIncident.id);
-
-          // Update LocationUpdateService to track server incident ID
-          LocationUpdateService().start(sosId: serverIncident.id);
-
-          final deviceSms = data['deviceSms'] as Map<String, dynamic>?;
-          if (deviceSms != null) {
-            // SosSmsDispatcher recognizes serverIncident.id as already dispatched,
-            // reports sent status to backend, and skips duplicate SMS transmission
-            SosSmsDispatcher().dispatchDeviceSmsPayload(
-              sosId: serverIncident.id,
-              deviceSms: deviceSms,
-            );
-          }
-
-          return {
-            'success': true,
-            'incident': serverIncident,
-            'message': data['message'] ?? 'SOS incident activated.',
-            'notifications': data['notifications'],
-            'deviceSms': deviceSms,
-            'smsDispatched': true,
-          };
-        } else if (response.statusCode == 409) {
-          final serverIncident = data['incident'] != null
-              ? SosIncidentModel.fromJson(data['incident'])
-              : null;
-          if (serverIncident != null) {
-            _activeOfflineIncident = serverIncident;
-            LocationUpdateService().start(sosId: serverIncident.id);
-          }
-          return {
-            'success': false,
-            'alreadyActive': true,
-            'incident': serverIncident ?? localIncident,
-            'message':
-                data['message'] ??
-                'An active SOS incident is already in progress.',
-          };
-        }
-      } on SocketException catch (_) {
-        debugPrint('[SOS Service] Backend offline. Direct SMS was dispatched.');
-      } on TimeoutException catch (_) {
-        debugPrint(
-          '[SOS Service] Backend timed out. Direct SMS was dispatched.',
-        );
-      } catch (netErr) {
-        debugPrint('[SOS Service] Backend registration error: $netErr');
-      }
-
-      // When backend is unreachable, the offline incident remains active with direct SMS dispatched
       return {
         'success': true,
         'incident': localIncident,

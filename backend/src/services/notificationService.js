@@ -32,16 +32,16 @@ function buildAlertMessage({ activatedAt, latitude, longitude, trackingUrl, addr
     ? trackingUrl.trim()
     : 'Live tracking unavailable';
 
-  return `🚨 EMERGENCY SOS – I NEED HELP!
+  return `EMERGENCY SOS - I NEED HELP!
 
 I have activated an SOS alert through NIRBHAY. I'm in an emergency situation and may need immediate assistance.
 
-🕒 Time: ${timeStr}
+Time: ${timeStr}
 
-📍 My Current Location:
+My Current Location:
 ${currentLocation}
 
-🛰️ Live Location Tracking:
+Live Location Tracking:
 ${liveTracking}
 
 Please check my location and contact me as soon as possible. If I cannot respond, please arrange help immediately.`;
@@ -519,16 +519,16 @@ function buildResolvedMessage({ resolvedAt, userName, latitude = null, longitude
   const mapsUrl = formatGoogleMapsUrl(latitude, longitude);
   const lastSharedLocation = mapsUrl || 'Location unavailable';
 
-  return `✅ SOS ALERT RESOLVED
+  return `SOS ALERT RESOLVED
 
 My emergency alert has been marked as resolved through NIRBHAY. I am safe now, and immediate assistance is no longer required.
 
-🕒 Resolved At: ${timeStr}
+Resolved At: ${timeStr}
 
-📍 Last Shared Location:
+Last Shared Location:
 ${lastSharedLocation}
 
-Thank you for checking on me and being there when I needed help. ❤️
+Thank you for checking on me and being there when I needed help.
 
 No further emergency response is required for this alert.`;
 }

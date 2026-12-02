@@ -16,7 +16,7 @@ class FakeCallAudioService {
 
   AudioPlayer _player;
   bool _isPlaying = false;
-  double _volume = 0.8;
+  double _volume = 1.0;
   Timer? _vibrationTimer;
 
   FakeCallAudioService._internal() : _player = AudioPlayer() {
@@ -28,9 +28,23 @@ class FakeCallAudioService {
     _initPlayer();
   }
 
+  static final AudioContext _ringtoneAudioContext = AudioContext(
+    android: const AudioContextAndroid(
+      isSpeakerphoneOn: true,
+      stayAwake: true,
+      contentType: AndroidContentType.sonification,
+      usageType: AndroidUsageType.notificationRingtone,
+      audioFocus: AndroidAudioFocus.gainTransient,
+    ),
+    iOS: AudioContextIOS(
+      category: AVAudioSessionCategory.playback,
+    ),
+  );
+
   void _initPlayer() {
     try {
       _player.setReleaseMode(ReleaseMode.loop);
+      _player.setAudioContext(_ringtoneAudioContext);
     } catch (e) {
       debugPrint('[FakeCallAudioService] Initializing player error: $e');
     }
@@ -63,11 +77,12 @@ class FakeCallAudioService {
 
     _isPlaying = true;
 
-    // 2. Play bundled ringtone asset with looping
+    // 2. Play bundled ringtone asset with looping on speakerphone ringtone stream
     try {
+      await _player.setAudioContext(_ringtoneAudioContext);
       await _player.setReleaseMode(ReleaseMode.loop);
       await _player.setVolume(_volume);
-      await _player.play(AssetSource('audio/ringtone.wav'));
+      await _player.play(AssetSource('audio/ringtone.wav'), volume: _volume);
     } catch (e) {
       // In tests or headless environments, platform channel may not be registered
       debugPrint('[FakeCallAudioService] Audio playback caught: $e');

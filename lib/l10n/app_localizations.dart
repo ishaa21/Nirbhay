@@ -802,10 +802,12 @@ class AppLocalizations {
 
   String liveJourneySharingSmsVal(String url) {
     final lang = locale.languageCode.toLowerCase();
-    if (lang == 'hi')
+    if (lang == 'hi') {
       return 'मैं यात्रा कर रही हूँ और सुरक्षा के लिए Nirbhay के माध्यम से आपके साथ अपनी लाइव यात्रा साझा कर रही हूँ:\n$url';
-    if (lang == 'gu')
+    }
+    if (lang == 'gu') {
       return 'હું મુસાફરી કરી રહી છું અને સુરક્ષા માટે Nirbhay દ્વારા તમારી સાથે મારી લાઇવ મુસાફરી શેર કરી રહી છું:\n$url';
+    }
     return 'I am traveling and sharing my live journey with you for safety via Nirbhay:\n$url';
   }
 
@@ -842,19 +844,23 @@ class AppLocalizations {
 
   String sosActivePromptVal(String time) {
     final lang = locale.languageCode.toLowerCase();
-    if (lang == 'hi')
+    if (lang == 'hi') {
       return '$time पर सक्रिय हुआ आपातकालीन SOS अलर्ट वर्तमान में सक्रिय है।';
-    if (lang == 'gu')
+    }
+    if (lang == 'gu') {
       return '$time વાગ્યે સક્રિય થયેલ કટોકટી SOS ચેતવણી હાલમાં સક્રિય છે.';
+    }
     return 'An emergency SOS alert triggered at $time is currently active.';
   }
 
   String deleteContactConfirmVal(String name) {
     final lang = locale.languageCode.toLowerCase();
-    if (lang == 'hi')
+    if (lang == 'hi') {
       return 'क्या आप वाकई "$name" को अपने आपातकालीन संपर्कों से हटाना चाहते हैं?';
-    if (lang == 'gu')
+    }
+    if (lang == 'gu') {
       return 'શું તમે ખરેખર "$name" ને તમારા કટોકટી સંપર્કોમાંથી દૂર કરવા માંગો છો?';
+    }
     return 'Are you sure you want to remove "$name" from your emergency contacts?';
   }
 
@@ -907,10 +913,12 @@ class AppLocalizations {
 
   String fakeCallArmedVal(int seconds) {
     final lang = locale.languageCode.toLowerCase();
-    if (lang == 'hi')
+    if (lang == 'hi') {
       return 'फेक कॉल तैयार! $seconds सेकंड में इनकमिंग कॉल आएगी।';
-    if (lang == 'gu')
+    }
+    if (lang == 'gu') {
       return 'ફેક કોલ સેટ! $seconds સેકન્ડમાં ઇનકમિંગ કોલ આવશે.';
+    }
     return 'Fake call armed! Incoming call in $seconds seconds.';
   }
 
@@ -968,10 +976,12 @@ class AppLocalizations {
     final h = expiresAt.toLocal().hour.toString().padLeft(2, '0');
     final m = expiresAt.toLocal().minute.toString().padLeft(2, '0');
     final lang = locale.languageCode.toLowerCase();
-    if (lang == 'hi')
+    if (lang == 'hi') {
       return 'यदि $h:$m तक चेक-इन नहीं किया तो संपर्कों को स्वतः अलर्ट करेगा';
-    if (lang == 'gu')
+    }
+    if (lang == 'gu') {
       return 'જો $h:$m સુધીમાં ચેક-ઇન ન થાય તો સંપર્કોને આપમેળે ચેતવણી આપશે';
+    }
     return 'Auto-alerts contacts if not checked in by $h:$m';
   }
 
@@ -984,10 +994,12 @@ class AppLocalizations {
 
   String welcomeUserAccount(String name) {
     final lang = locale.languageCode.toLowerCase();
-    if (lang == 'hi')
+    if (lang == 'hi') {
       return 'खाता सफलतापूर्वक बनाया गया! निर्भय में आपका स्वागत है, $name।';
-    if (lang == 'gu')
+    }
+    if (lang == 'gu') {
       return 'ખાતું સફળતાપૂર્વક બનાવવામાં આવ્યું! નિર્ભયમાં સ્વાગત છે, $name.';
+    }
     return 'Account created successfully! Welcome to Nirbhay, $name.';
   }
 
@@ -1199,17 +1211,20 @@ class AppLocalizations {
 
     if (lower.contains('session expired') ||
         lower.contains('session has expired')) {
-      if (lang == 'hi')
+      if (lang == 'hi') {
         return 'सत्र समाप्त हो गया है। कृपया पुनः साइन इन करें।';
-      if (lang == 'gu')
+      }
+      if (lang == 'gu') {
         return 'સત્ર સમાપ્ત થઈ ગયું છે. કૃપા કરીને ફરીથી સાઇન ઇન કરો.';
+      }
       return 'Your session has expired. Please sign in again.';
     }
 
     if (lower.contains('timed out') || lower.contains('timeout')) {
       if (lang == 'hi') return 'अनुरोध समय समाप्त। कृपया पुनः प्रयास करें।';
-      if (lang == 'gu')
+      if (lang == 'gu') {
         return 'વિનંતીનો સમય સમાપ્ત થયો. કૃપા કરીને ફરી પ્રયાસ કરો.';
+      }
       return 'Request timed out. Please try again.';
     }
 
@@ -1261,10 +1276,12 @@ class AppLocalizations {
     }
 
     if (lower.contains('sos alert activated offline')) {
-      if (lang == 'hi')
+      if (lang == 'hi') {
         return 'SOS अलर्ट ऑफ़लाइन सक्रिय हुआ। संपर्कों को आपातकालीन एसएमएस भेजा गया।';
-      if (lang == 'gu')
+      }
+      if (lang == 'gu') {
         return 'SOS ચેતવણી ઑફલાઇન સક્રિય થઈ. સંપર્કોને કટોકટી SMS મોકલવામાં આવ્યો.';
+      }
       return 'SOS alert activated offline. Emergency SMS sent to contacts.';
     }
 
@@ -1360,10 +1377,12 @@ class AppLocalizations {
 
     if (lower.contains('invalid credentials') ||
         lower.contains('invalid email or password')) {
-      if (lang == 'hi')
+      if (lang == 'hi') {
         return 'अमान्य ईमेल या पासवर्ड। कृपया पुनः प्रयास करें।';
-      if (lang == 'gu')
+      }
+      if (lang == 'gu') {
         return 'અમાન્ય ઇમેઇલ અથવા પાસવર્ડ. કૃપા કરીને ફરી પ્રયાસ કરો.';
+      }
       return 'Invalid email or password. Please try again.';
     }
 

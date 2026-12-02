@@ -17,11 +17,11 @@ describe('SOS & Resolution SMS Messaging Tests', () => {
       address: 'Connaught Place, New Delhi',
     });
 
-    assert.ok(msg.startsWith('🚨 EMERGENCY SOS – I NEED HELP!'));
+    assert.ok(msg.startsWith('EMERGENCY SOS - I NEED HELP!'));
     assert.ok(msg.includes("I have activated an SOS alert through NIRBHAY. I'm in an emergency situation and may need immediate assistance."));
-    assert.ok(msg.includes('🕒 Time:'));
-    assert.ok(msg.includes('📍 My Current Location:\nhttps://maps.google.com/?q=28.6139,77.209'));
-    assert.ok(msg.includes('🛰️ Live Location Tracking:\nhttps://nirbhay-9d5i.onrender.com/track/sec_token_123'));
+    assert.ok(msg.includes('Time:'));
+    assert.ok(msg.includes('My Current Location:\nhttps://maps.google.com/?q=28.6139,77.209'));
+    assert.ok(msg.includes('Live Location Tracking:\nhttps://nirbhay-9d5i.onrender.com/track/sec_token_123'));
     assert.ok(msg.includes('Please check my location and contact me as soon as possible. If I cannot respond, please arrange help immediately.'));
   });
 
@@ -33,8 +33,8 @@ describe('SOS & Resolution SMS Messaging Tests', () => {
       trackingUrl: null,
     });
 
-    assert.ok(msg.includes('📍 My Current Location:\nLocation unavailable'));
-    assert.ok(msg.includes('🛰️ Live Location Tracking:\nLive tracking unavailable'));
+    assert.ok(msg.includes('My Current Location:\nLocation unavailable'));
+    assert.ok(msg.includes('Live Location Tracking:\nLive tracking unavailable'));
     assert.ok(!msg.includes('maps.google.com'));
   });
 
@@ -47,11 +47,11 @@ describe('SOS & Resolution SMS Messaging Tests', () => {
       longitude: 77.5946,
     });
 
-    assert.ok(msg.startsWith('✅ SOS ALERT RESOLVED'));
+    assert.ok(msg.startsWith('SOS ALERT RESOLVED'));
     assert.ok(msg.includes('My emergency alert has been marked as resolved through NIRBHAY. I am safe now, and immediate assistance is no longer required.'));
-    assert.ok(msg.includes('🕒 Resolved At:'));
-    assert.ok(msg.includes('📍 Last Shared Location:\nhttps://maps.google.com/?q=12.9716,77.5946'));
-    assert.ok(msg.includes('Thank you for checking on me and being there when I needed help. ❤️'));
+    assert.ok(msg.includes('Resolved At:'));
+    assert.ok(msg.includes('Last Shared Location:\nhttps://maps.google.com/?q=12.9716,77.5946'));
+    assert.ok(msg.includes('Thank you for checking on me and being there when I needed help.'));
     assert.ok(msg.includes('No further emergency response is required for this alert.'));
     assert.ok(!msg.includes('/track/'));
   });
@@ -64,6 +64,6 @@ describe('SOS & Resolution SMS Messaging Tests', () => {
       longitude: null,
     });
 
-    assert.ok(msg.includes('📍 Last Shared Location:\nLocation unavailable'));
+    assert.ok(msg.includes('Last Shared Location:\nLocation unavailable'));
   });
 });

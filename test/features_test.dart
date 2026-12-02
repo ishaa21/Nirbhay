@@ -105,14 +105,14 @@ void main() {
         longitude: 77.5946,
         trackingUrl: 'https://nirbhay-9d5i.onrender.com/track/tok123',
       );
-      expect(msg.startsWith('🚨 EMERGENCY SOS – I NEED HELP!'), true);
-      expect(msg.contains('🕒 Time: 02 Dec 2026, 09:00:00 AM'), true);
+      expect(msg.startsWith('EMERGENCY SOS - I NEED HELP!'), true);
+      expect(msg.contains('Time: 02 Dec 2026, 09:00:00 AM'), true);
       expect(
-        msg.contains('📍 My Current Location:\nhttps://maps.google.com/?q=12.9716,77.5946'),
+        msg.contains('My Current Location:\nhttps://maps.google.com/?q=12.9716,77.5946'),
         true,
       );
       expect(
-        msg.contains('🛰️ Live Location Tracking:\nhttps://nirbhay-9d5i.onrender.com/track/tok123'),
+        msg.contains('Live Location Tracking:\nhttps://nirbhay-9d5i.onrender.com/track/tok123'),
         true,
       );
     });
@@ -123,10 +123,10 @@ void main() {
         latitude: 12.9716,
         longitude: 77.5946,
       );
-      expect(msg.startsWith('✅ SOS ALERT RESOLVED'), true);
-      expect(msg.contains('🕒 Resolved At: 02 Dec 2026, 09:30:00 AM'), true);
+      expect(msg.startsWith('SOS ALERT RESOLVED'), true);
+      expect(msg.contains('Resolved At: 02 Dec 2026, 09:30:00 AM'), true);
       expect(
-        msg.contains('📍 Last Shared Location:\nhttps://maps.google.com/?q=12.9716,77.5946'),
+        msg.contains('Last Shared Location:\nhttps://maps.google.com/?q=12.9716,77.5946'),
         true,
       );
       expect(msg.contains('/track/'), false);

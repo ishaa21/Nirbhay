@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../data/regional_helplines_data.dart';
 import '../l10n/app_localizations.dart';
+import '../services/nearby_service.dart';
 
 class HelplinesScreen extends StatefulWidget {
   const HelplinesScreen({super.key});
@@ -13,6 +15,9 @@ class HelplinesScreen extends StatefulWidget {
 class _HelplinesScreenState extends State<HelplinesScreen> {
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
+  bool _isDetectingLocation = true;
+  String? _detectedLocationLabel;
+  String _selectedRegion = 'All India (National)';
 
   // ── Color Palette ─────────────────────────────────────────────────────────
   static const Color _primary = Color(0xFF301427);
@@ -23,6 +28,149 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
   static const Color _onSurface = Color(0xFF1B1B1C);
   static const Color _onSurfaceVariant = Color(0xFF4E4449);
   static const Color _error = Color(0xFFBA1A1A);
+
+  @override
+  void initState() {
+    super.initState();
+    _detectUserLocation();
+  }
+
+  Future<void> _detectUserLocation() async {
+    if (mounted) {
+      setState(() => _isDetectingLocation = true);
+    }
+    try {
+      final locResult = await NearbyService().getCurrentLocation();
+      if (!mounted) return;
+      if (locResult.type == LocationResultType.success &&
+          locResult.position != null) {
+        final pos = locResult.position!;
+        final rev = await NearbyService().reverseGeocode(
+          lat: pos.latitude,
+          lng: pos.longitude,
+        );
+        if (!mounted) return;
+        final city = rev['city']?.toString();
+        final state = rev['state']?.toString();
+        final formatted = rev['formattedLocation']?.toString();
+        final resolved = RegionalHelplinesData.resolveRegion(
+          state: state,
+          city: city,
+          formattedLocation: formatted,
+        );
+
+        final labelParts = <String>[
+          if (city != null && city.trim().isNotEmpty) city.trim(),
+          if (state != null &&
+              state.trim().isNotEmpty &&
+              state.trim().toLowerCase() != (city ?? '').trim().toLowerCase())
+            state.trim(),
+        ];
+
+        setState(() {
+          _isDetectingLocation = false;
+          _detectedLocationLabel = labelParts.isNotEmpty
+              ? labelParts.join(', ')
+              : (formatted != null && formatted.isNotEmpty
+                    ? formatted
+                    : 'GPS: ${pos.latitude.toStringAsFixed(3)}, ${pos.longitude.toStringAsFixed(3)}');
+          if (resolved != null) {
+            _selectedRegion = resolved;
+          }
+        });
+        return;
+      }
+    } catch (_) {}
+
+    if (mounted) {
+      setState(() => _isDetectingLocation = false);
+    }
+  }
+
+  void _showRegionPicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: _cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Select State / Region',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: _primary,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _detectUserLocation();
+                      },
+                      icon: const Icon(Icons.my_location, size: 16),
+                      label: const Text('Use GPS'),
+                    ),
+                  ],
+                ),
+              ),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: RegionalHelplinesData.allRegions.length,
+                  itemBuilder: (context, index) {
+                    final region = RegionalHelplinesData.allRegions[index];
+                    final isSelected = region == _selectedRegion;
+                    return ListTile(
+                      dense: true,
+                      leading: Icon(
+                        isSelected
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_off,
+                        color: isSelected ? _primary : _onSurfaceVariant,
+                        size: 20,
+                      ),
+                      title: Text(
+                        region,
+                        style: TextStyle(
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: isSelected ? _primary : _onSurface,
+                        ),
+                      ),
+                      onTap: () {
+                        setState(() => _selectedRegion = region);
+                        Navigator.pop(ctx);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   void dispose() {
@@ -129,6 +277,10 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
               _buildNational112Card(),
               const SizedBox(height: 20),
 
+              // 4b. Location-Based Safety Helplines
+              _buildRegionalHelplinesSection(),
+              const SizedBox(height: 24),
+
               // 5. Rapid Assistance Cards Title
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -189,57 +341,78 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
   // 1. Location Context & Status
   // ──────────────────────────────────────────────────────────────────────────
   Widget _buildLocationStatusPill() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF6F3F4),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Row(
-              children: [
-                const Icon(Icons.my_location, size: 18, color: _primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    AppLocalizations.of(context).delhiNcrActiveDispatch,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: _onSurface,
+    final locationText = _isDetectingLocation
+        ? 'Detecting your location...'
+        : (_detectedLocationLabel != null
+              ? '$_detectedLocationLabel • $_selectedRegion'
+              : '$_selectedRegion • Active Dispatch');
+
+    return InkWell(
+      onTap: _showRegionPicker,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF6F3F4),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  _isDetectingLocation
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: _primary,
+                          ),
+                        )
+                      : const Icon(Icons.my_location, size: 18, color: _primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      locationText,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: _onSurface,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: _secondaryContainer,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              children: [
-                const CircleAvatar(radius: 3, backgroundColor: _primary),
-                const SizedBox(width: 4),
-                Text(
-                  AppLocalizations.of(context).priority1Ready,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: _onSecondaryContainer,
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: _secondaryContainer,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: [
+                  const CircleAvatar(radius: 3, backgroundColor: _primary),
+                  const SizedBox(width: 4),
+                  Text(
+                    _detectedLocationLabel != null
+                        ? 'Change'
+                        : AppLocalizations.of(context).priority1Ready,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: _onSecondaryContainer,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -536,6 +709,205 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 4b. Location-Based Safety Helplines
+  // ──────────────────────────────────────────────────────────────────────────
+  Widget _buildRegionalHelplinesSection() {
+    final entries = RegionalHelplinesData.getHelplinesForRegion(_selectedRegion)
+        .where((entry) {
+          if (_searchQuery.isEmpty) return true;
+          final full =
+              '${entry.title} ${entry.number} ${entry.displayNumber} ${entry.category} ${entry.description} $_selectedRegion'
+                  .toLowerCase();
+          return full.contains(_searchQuery);
+        })
+        .toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Safety Helplines • $_selectedRegion',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: _primary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _detectedLocationLabel != null
+                        ? 'Matched to $_detectedLocationLabel'
+                        : 'Select your state/region for local emergency desks',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: _onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            TextButton.icon(
+              onPressed: _showRegionPicker,
+              icon: const Icon(Icons.tune, size: 16, color: _primary),
+              label: const Text(
+                'Region',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: _primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (entries.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              AppLocalizations.of(context).noMatchingHelplinesFound,
+              style: const TextStyle(color: _onSurfaceVariant),
+            ),
+          )
+        else
+          ...entries.map((entry) {
+            return Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: _cardBg,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.03),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          entry.title,
+                          style: const TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.bold,
+                            color: _primary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _secondaryContainer,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          entry.displayNumber,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.bold,
+                            color: _onSecondaryContainer,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    entry.category,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: _onSecondaryContainer,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    entry.description,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: _onSurfaceVariant,
+                      height: 1.3,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _primary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 9),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            elevation: 0,
+                          ),
+                          onPressed: () => _callNumber(entry.number),
+                          icon: const Icon(Icons.call, size: 15),
+                          label: Text(
+                            AppLocalizations.of(
+                              context,
+                            ).callNumberVal(entry.number),
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFF0EDEE),
+                            foregroundColor: _onSurface,
+                            padding: const EdgeInsets.symmetric(vertical: 9),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            elevation: 0,
+                          ),
+                          onPressed: () => _copyToClipboard(entry.number),
+                          icon: const Icon(Icons.content_copy, size: 15),
+                          label: Text(
+                            AppLocalizations.of(context).copy,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          }),
+      ],
     );
   }
 
@@ -872,8 +1244,12 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
           icon: Icons.local_police,
           children: [
             _buildDirectoryItem(
-              title: l10n.delhiPcrTitle,
-              subtitle: l10n.delhiPcrSub,
+              title: _selectedRegion == 'All India (National)'
+                  ? 'Local Police Control Room (PCR)'
+                  : '$_selectedRegion Police Control Room (PCR)',
+              subtitle: _selectedRegion == 'All India (National)'
+                  ? 'Instant police dispatch in your area'
+                  : 'Instant police dispatch across $_selectedRegion',
               number: '112',
               displayNumber: '112 / 100',
             ),

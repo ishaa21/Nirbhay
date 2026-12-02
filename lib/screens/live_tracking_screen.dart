@@ -105,22 +105,26 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   double? get _displayLatitude {
     final pos = LocationUpdateService().lastPosition;
     if (pos != null) return pos.latitude;
-    if (_activeJourney?.lastKnownLatitude != null)
+    if (_activeJourney?.lastKnownLatitude != null) {
       return _activeJourney!.lastKnownLatitude;
+    }
     if (_activeIncident?.latitude != null) return _activeIncident!.latitude;
-    if (_activeJourney?.startLatitude != null)
+    if (_activeJourney?.startLatitude != null) {
       return _activeJourney!.startLatitude;
+    }
     return _devicePosition?.latitude;
   }
 
   double? get _displayLongitude {
     final pos = LocationUpdateService().lastPosition;
     if (pos != null) return pos.longitude;
-    if (_activeJourney?.lastKnownLongitude != null)
+    if (_activeJourney?.lastKnownLongitude != null) {
       return _activeJourney!.lastKnownLongitude;
+    }
     if (_activeIncident?.longitude != null) return _activeIncident!.longitude;
-    if (_activeJourney?.startLongitude != null)
+    if (_activeJourney?.startLongitude != null) {
       return _activeJourney!.startLongitude;
+    }
     return _devicePosition?.longitude;
   }
 
@@ -1776,7 +1780,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: results.length,
-                  separatorBuilder: (_, __) => const Divider(height: 12),
+                  separatorBuilder: (_, _) => const Divider(height: 12),
                   itemBuilder: (_, idx) {
                     final r = results[idx];
                     final status = r['status']?.toString() ?? 'FAILED';

@@ -152,8 +152,9 @@ class NearbyPlaceModel {
 
   bool get isVerifiedOpen {
     if (isOpen == true) return true;
-    if (openingHours != null && openingHours!.toLowerCase().contains('24/7'))
+    if (openingHours != null && openingHours!.toLowerCase().contains('24/7')) {
       return true;
+    }
     return false;
   }
 }

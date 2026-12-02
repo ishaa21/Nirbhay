@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../l10n/app_localizations.dart';
 import '../services/fake_call_audio_service.dart';
 import '../services/fake_call_service.dart';
 
@@ -31,6 +32,46 @@ const List<CallerAvatarPreset> kCallerPresets = [
     iconColor: Color(0xFFC2185B),
     subtitle: 'Mobile',
   ),
+  CallerAvatarPreset(
+    label: 'Dad',
+    defaultName: 'Dad',
+    icon: Icons.person_outline_rounded,
+    bgColor: Color(0xFFE8EAF6),
+    iconColor: Color(0xFF303F9F),
+    subtitle: 'Home',
+  ),
+  CallerAvatarPreset(
+    label: 'Boss',
+    defaultName: 'Office / Boss',
+    icon: Icons.work_outline_rounded,
+    bgColor: Color(0xFFECEFF1),
+    iconColor: Color(0xFF37474F),
+    subtitle: 'Work',
+  ),
+  CallerAvatarPreset(
+    label: 'Police',
+    defaultName: 'Police Department',
+    icon: Icons.local_police_outlined,
+    bgColor: Color(0xFFE3F2FD),
+    iconColor: Color(0xFF1565C0),
+    subtitle: 'Emergency Service',
+  ),
+  CallerAvatarPreset(
+    label: 'Doctor',
+    defaultName: 'Dr. Sharma',
+    icon: Icons.medical_services_outlined,
+    bgColor: Color(0xFFE0F2F1),
+    iconColor: Color(0xFF00796B),
+    subtitle: 'Hospital',
+  ),
+  CallerAvatarPreset(
+    label: 'Friend',
+    defaultName: 'Priya (Friend)',
+    icon: Icons.favorite_outline_rounded,
+    bgColor: Color(0xFFEDE7F6),
+    iconColor: Color(0xFF673AB7),
+    subtitle: 'Mobile',
+  ),
 ];
 
 class FakeCallScreen extends StatefulWidget {
@@ -54,11 +95,20 @@ class FakeCallScreen extends StatefulWidget {
 class FakeCallScreenState extends State<FakeCallScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   static const Color _primary = Color(0xFF301427);
+  static const Color _primaryContainer = Color(0xFF47253C);
+  static const Color _primaryFixed = Color(0xFFFFD8ED);
   static const Color _surface = Color(0xFFFCF8F9);
+  static const Color _cardBg = Colors.white;
   static const Color _onSurface = Color(0xFF1B1B1C);
   static const Color _onSurfaceVariant = Color(0xFF4E4449);
+  static const Color _outlineVariant = Color(0xFFD1C3CA);
   static const Color _error = Color(0xFFBA1A1A);
   static const Color _success = Color(0xFF2E7D32);
+
+  CallerAvatarPreset selectedPreset = kCallerPresets.first;
+  late TextEditingController callerNameController;
+  double ringtoneVolume = 1.0;
+  bool isPreviewPlaying = false;
 
   late String _callerName;
   late String _callerSubtitle;
@@ -81,12 +131,13 @@ class FakeCallScreenState extends State<FakeCallScreen>
         (widget.initialCallerName != null &&
             widget.initialCallerName!.trim().isNotEmpty)
         ? widget.initialCallerName!.trim()
-        : 'Mom';
+        : selectedPreset.defaultName;
     _callerSubtitle =
         (widget.initialCallerSubtitle != null &&
             widget.initialCallerSubtitle!.trim().isNotEmpty)
         ? widget.initialCallerSubtitle!.trim()
-        : 'Mobile';
+        : selectedPreset.subtitle;
+    callerNameController = TextEditingController(text: _callerName);
 
     pulseController = AnimationController(
       vsync: this,
@@ -133,6 +184,7 @@ class FakeCallScreenState extends State<FakeCallScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _stopAllAudioAndTimers();
+    callerNameController.dispose();
     pulseController.dispose();
     if (FakeCallService().onCallTriggered != null) {
       FakeCallService().onCallTriggered = null;
@@ -144,7 +196,17 @@ class FakeCallScreenState extends State<FakeCallScreen>
   }
 
   Future<void> _triggerInstantFakeCall() async {
+    final enteredName = callerNameController.text.trim();
+    if (isPreviewPlaying) {
+      await FakeCallAudioService().stopRingtone();
+    }
+    if (!mounted) return;
     setState(() {
+      isPreviewPlaying = false;
+      _callerName = enteredName.isNotEmpty
+          ? enteredName
+          : selectedPreset.defaultName;
+      _callerSubtitle = selectedPreset.subtitle;
       showIncomingOverlay = true;
       isCallConnected = false;
       callDurationSeconds = 0;
@@ -154,7 +216,7 @@ class FakeCallScreenState extends State<FakeCallScreen>
   }
 
   void _startRingingEffects() {
-    FakeCallAudioService().startRingtone(volume: 0.85);
+    FakeCallAudioService().startRingtone(volume: ringtoneVolume);
     hapticRingerTimer?.cancel();
     HapticFeedback.heavyImpact();
     hapticRingerTimer = Timer.periodic(const Duration(milliseconds: 1400), (_) {
@@ -208,99 +270,448 @@ class FakeCallScreenState extends State<FakeCallScreen>
     return '$mins:$secs';
   }
 
+  String _getPresetLabel(CallerAvatarPreset preset, AppLocalizations l10n) {
+    switch (preset.label) {
+      case 'Mom':
+        return l10n.callerMom;
+      case 'Dad':
+        return l10n.callerDad;
+      case 'Boss':
+        return l10n.callerBoss;
+      case 'Police':
+        return l10n.callerPolice;
+      case 'Doctor':
+        return l10n.callerDoctor;
+      case 'Friend':
+        return l10n.callerFriendPreset;
+      default:
+        return preset.label;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (showIncomingOverlay) {
       return _buildIncomingCallScreen();
     }
-    return _buildInstantLaunchScreen();
+    return _buildSetupScreen();
   }
 
-  Widget _buildInstantLaunchScreen() {
+  Widget _buildSetupScreen() {
     return Scaffold(
       backgroundColor: _surface,
-      appBar: AppBar(
-        backgroundColor: _surface,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: _onSurface),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          'Fake Call',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: _primary,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(),
+              const SizedBox(height: 16),
+              _buildCallerCustomizationCard(),
+              const SizedBox(height: 16),
+              _buildDelaySelector(),
+              const SizedBox(height: 16),
+              _buildRingtoneSettingsCard(),
+              const SizedBox(height: 24),
+              _buildTriggerButton(),
+            ],
           ),
         ),
       ),
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 96,
-                  height: 96,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFFD8ED),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.call_rounded,
-                    size: 46,
-                    color: _primary,
-                  ),
+    );
+  }
+
+  Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            GestureDetector(
+              onTap: () => Navigator.of(context).pop(),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: _primary,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: _primaryFixed,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text(
+                '04',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: _primaryContainer,
                 ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Instant Fake Call',
-                  style: TextStyle(
-                    fontSize: 22,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(Icons.phone_callback_rounded, color: _primary, size: 20),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          l10n.translate('fakeCallHeading'),
+          style: const TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
+            color: _primary,
+            height: 1.2,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.translate('fakeCallSubtitle'),
+          style: const TextStyle(
+            fontSize: 14,
+            color: _onSurfaceVariant,
+            height: 1.4,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCallerCustomizationCard() {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _outlineVariant.withOpacity(0.5)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.callerPresets,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: _primary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: kCallerPresets.map((preset) {
+                final isSelected = selectedPreset.label == preset.label;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        selectedPreset = preset;
+                        callerNameController.text = preset.defaultName;
+                      });
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isSelected ? _primaryFixed : _surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isSelected ? _primary : _outlineVariant,
+                          width: isSelected ? 2 : 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 12,
+                            backgroundColor: preset.bgColor,
+                            child: Icon(
+                              preset.icon,
+                              color: preset.iconColor,
+                              size: 14,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            _getPresetLabel(preset, l10n),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
+                              color: isSelected ? _primary : _onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: callerNameController,
+            decoration: InputDecoration(
+              labelText: l10n.callerNameLabel,
+              hintText: l10n.callerNameInputHint,
+              prefixIcon: Icon(
+                selectedPreset.icon,
+                color: selectedPreset.iconColor,
+              ),
+              filled: true,
+              fillColor: _surface,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: _outlineVariant),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: _primary, width: 2),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDelaySelector() {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _outlineVariant.withOpacity(0.5)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.triggerDelay,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: _primary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            decoration: BoxDecoration(
+              color: _primaryFixed,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: _primary, width: 2),
+            ),
+            child: Column(
+              children: [
+                const Icon(Icons.bolt_rounded, size: 20, color: _primary),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.delayNow,
+                  style: const TextStyle(
+                    fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                     color: _primary,
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Tap below to immediately receive a simulated incoming call.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: _onSurfaceVariant,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 36),
-                SizedBox(
-                  width: double.infinity,
-                  height: 58,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _primary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      elevation: 2,
-                    ),
-                    onPressed: _triggerInstantFakeCall,
-                    icon: const Icon(Icons.phone_in_talk_rounded, size: 22),
-                    label: const Text(
-                      'Fake Call',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                  ),
-                ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRingtoneSettingsCard() {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _outlineVariant.withOpacity(0.5)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.ringtoneAndAudio,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: _primary,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              TextButton.icon(
+                onPressed: () async {
+                  if (isPreviewPlaying) {
+                    await FakeCallAudioService().stopRingtone();
+                    if (mounted) setState(() => isPreviewPlaying = false);
+                  } else {
+                    if (mounted) setState(() => isPreviewPlaying = true);
+                    await FakeCallAudioService().startRingtone(
+                      volume: ringtoneVolume,
+                    );
+                  }
+                },
+                icon: Icon(
+                  isPreviewPlaying
+                      ? Icons.stop_rounded
+                      : Icons.play_arrow_rounded,
+                  size: 18,
+                  color: _primary,
+                ),
+                label: Text(
+                  isPreviewPlaying
+                      ? l10n.stopRingtonePreview
+                      : l10n.previewRingtoneLabel,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: _primary,
+                  ),
+                ),
+                style: TextButton.styleFrom(
+                  backgroundColor: _primaryFixed.withOpacity(0.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.ringtoneChannelExplanation,
+            style: const TextStyle(
+              fontSize: 12,
+              color: _onSurfaceVariant,
+              height: 1.3,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Icon(
+                ringtoneVolume == 0
+                    ? Icons.volume_off_rounded
+                    : ringtoneVolume < 0.5
+                    ? Icons.volume_down_rounded
+                    : Icons.volume_up_rounded,
+                color: _primary,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    activeTrackColor: _primary,
+                    inactiveTrackColor: _outlineVariant,
+                    thumbColor: _primary,
+                    trackHeight: 4,
+                  ),
+                  child: Slider(
+                    value: ringtoneVolume,
+                    min: 0.0,
+                    max: 1.0,
+                    divisions: 10,
+                    label: '${(ringtoneVolume * 100).round()}%',
+                    onChanged: (val) {
+                      setState(() => ringtoneVolume = val);
+                      FakeCallAudioService().setVolume(val);
+                    },
+                  ),
+                ),
+              ),
+              Text(
+                '${(ringtoneVolume * 100).round()}%',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: _primary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTriggerButton() {
+    final l10n = AppLocalizations.of(context);
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: ElevatedButton.icon(
+        onPressed: _triggerInstantFakeCall,
+        icon: const Icon(
+          Icons.ring_volume_rounded,
+          color: Colors.white,
+          size: 22,
+        ),
+        label: Text(
+          l10n.ringPhoneImmediately,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _primary,
+          elevation: 4,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
       ),
@@ -335,17 +746,17 @@ class FakeCallScreenState extends State<FakeCallScreen>
                   width: 112,
                   height: 112,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFCE4EC),
+                    color: selectedPreset.bgColor,
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: Colors.white.withOpacity(0.35),
                       width: 3,
                     ),
                   ),
-                  child: const Icon(
-                    Icons.person_rounded,
+                  child: Icon(
+                    selectedPreset.icon,
                     size: 56,
-                    color: Color(0xFFC2185B),
+                    color: selectedPreset.iconColor,
                   ),
                 ),
               ),

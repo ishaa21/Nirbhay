@@ -86,7 +86,7 @@ class JourneyService {
       final position = await _tryGetLocation();
       final body = <String, dynamic>{
         'shareMode': shareMode,
-        if (selectedContactIds != null) 'selectedContactIds': selectedContactIds,
+        'selectedContactIds': ?selectedContactIds,
         'routeDeviationEnabled': routeDeviationEnabled,
         'deviationThresholdMeters': deviationThresholdMeters,
         'forceNew': forceNew,
