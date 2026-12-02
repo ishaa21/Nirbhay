@@ -8,6 +8,8 @@ import '../services/language_service.dart';
 import '../services/theme_service.dart';
 import '../l10n/app_localizations.dart';
 import 'language_selection_screen.dart';
+import '../services/profile_avatar_service.dart';
+import '../widgets/profile_edit_sheets.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -16,14 +18,12 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen>
-    with SingleTickerProviderStateMixin {
+class _ProfileScreenState extends State<ProfileScreen> {
   // ── Color tokens matching design spec ─────────────────────────────
   static const Color _primary = Color(0xFF301427);
   static const Color _surface = Color(0xFFFCF8F9);
   static const Color _cardBg = Color(0xFFFFFFFF);
   static const Color _secondaryContainer = Color(0xFFF2D9E4);
-  static const Color _onSecondaryContainer = Color(0xFF705D67);
   static const Color _onSurface = Color(0xFF1B1B1C);
   static const Color _onSurfaceVariant = Color(0xFF4E4449);
   static const Color _outline = Color(0xFF807479);
@@ -41,23 +41,11 @@ class _ProfileScreenState extends State<ProfileScreen>
       _isDark ? const Color(0xFFB0A2AA) : _onSurfaceVariant;
   Color get _headerTitleDynamic => _isDark ? const Color(0xFFFFD8ED) : _primary;
 
-  late AnimationController _badgeAnimController;
-  late Animation<double> _badgeScaleAnim;
-
   UserModel? _userProfile;
 
   @override
   void initState() {
     super.initState();
-    _badgeAnimController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-    _badgeScaleAnim = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _badgeAnimController, curve: Curves.elasticOut),
-    );
-    _badgeAnimController.forward();
-
     _loadProfile();
   }
 
@@ -65,6 +53,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     final user =
         await AuthService().getCurrentUser() ??
         await AuthService().getProfile();
+    await ProfileAvatarService().loadForUser(user?.id);
     if (mounted) {
       setState(() {
         _userProfile = user;
@@ -72,10 +61,26 @@ class _ProfileScreenState extends State<ProfileScreen>
     }
   }
 
-  @override
-  void dispose() {
-    _badgeAnimController.dispose();
-    super.dispose();
+  Future<void> _openPersonalInfoEditor() async {
+    final updated = await EditPersonalInfoSheet.show(
+      context,
+      user: _userProfile,
+    );
+    if (updated != null && mounted) {
+      setState(() {
+        _userProfile = updated;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Personal info updated successfully.'),
+          backgroundColor: _primary,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -125,8 +130,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   //  Profile Header Card
   // ─────────────────────────────────────────────────────────────────
   Widget _buildProfileHeaderCard() {
-    const avatarUrl =
-        'https://lh3.googleusercontent.com/aida-public/AB6AXuC1gTtHcDK78C3-ZZgaE7SN70-WJ1jkIXBzT4jT5Wlpl7EhAPzzTvin9YBJdc9cfk0sQxTaNPcuPMq5fFogJG-WeZbDk-WIq9xhoBOWgju5RUikE1_Ho4RyqtMv6rQI2A58Z0UXytrlcWt3y0cxTHOsCWVa_OFfbeuiXSAmkarlwGIzOkB1qDELJK_aJJniSSZl4pYxsKS8hW4iySp6DxE72Wq-qMBzg-XrzGQKybXousMRhYRQGHIyfrYeBKDFrwoqpKoPK05ULtpA';
+    final phone = _userProfile?.phone?.trim();
 
     return Container(
       decoration: BoxDecoration(
@@ -144,75 +148,60 @@ class _ProfileScreenState extends State<ProfileScreen>
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          // Avatar with badge
-          Stack(
-            children: [
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: _secondaryContainer, width: 4),
-                ),
-                child: ClipOval(
-                  child: Image.network(
-                    avatarUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: _secondaryContainer,
-                        child: Center(
-                          child: Text(
-                            _getInitials(),
-                            style: const TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: _primary,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return Container(
-                        color: _secondaryContainer,
-                        child: const Center(
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: _primary,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              // Verified badge bottom-right
-              Positioned(
-                bottom: 0,
-                right: 0,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
+          // Editable Avatar with camera edit badge
+          GestureDetector(
+            onTap: () => EditProfilePictureSheet.show(
+              context,
+              user: _userProfile,
+              initials: _getInitials(),
+            ),
+            child: Stack(
+              children: [
+                Container(
+                  width: 96,
+                  height: 96,
                   decoration: BoxDecoration(
-                    color: _primary,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2),
+                    border: Border.all(color: _secondaryContainer, width: 4),
                   ),
-                  child: const Icon(
-                    Icons.verified_rounded,
-                    color: Colors.white,
-                    size: 14,
+                  child: ClipOval(
+                    child: ValueListenableBuilder<ProfileAvatarData>(
+                      valueListenable: ProfileAvatarService().avatarNotifier,
+                      builder: (context, avatarData, _) {
+                        return ProfileAvatarDisplay(
+                          avatar: avatarData,
+                          initials: _getInitials(),
+                          size: 96,
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
-            ],
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: _primary,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: const Icon(
+                      Icons.camera_alt_rounded,
+                      color: Colors.white,
+                      size: 14,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
 
           // User Name
           Text(
-            _userProfile?.fullName ?? 'Ananya Sharma',
+            _userProfile?.fullName ?? AppLocalizations.of(context).defaultUser,
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w600,
@@ -222,66 +211,29 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
           const SizedBox(height: 4),
 
-          // Email / Member Info
+          // Email
           Text(
-            _userProfile?.email ?? 'ananya.sharma@example.com',
+            _userProfile?.email ?? '',
             style: TextStyle(fontSize: 14, color: _textSecondaryDynamic),
           ),
-          const SizedBox(height: 16),
-
-          // Safety Score Badge
-          ScaleTransition(
-            scale: _badgeScaleAnim,
-            child: GestureDetector(
-              onTap: () {
-                _badgeAnimController.forward(from: 0.0);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(AppLocalizations.of(context).safetyScoreDesc),
-                    backgroundColor: _primary,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
+          if (phone != null && phone.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.phone_outlined,
+                  size: 14,
+                  color: _textSecondaryDynamic,
                 ),
-                decoration: BoxDecoration(
-                  color: _secondaryContainer,
-                  borderRadius: BorderRadius.circular(30),
+                const SizedBox(width: 4),
+                Text(
+                  phone,
+                  style: TextStyle(fontSize: 13.5, color: _textSecondaryDynamic),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.shield_rounded, color: _primary, size: 20),
-                    const SizedBox(width: 8),
-                    RichText(
-                      text: const TextSpan(
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: _onSecondaryContainer,
-                          fontFamily: 'Plus Jakarta Sans',
-                        ),
-                        children: [
-                          TextSpan(text: 'Safety Score: '),
-                          TextSpan(
-                            text: '98/100',
-                            style: TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              ],
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -326,10 +278,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 _buildMenuItemTile(
                   icon: Icons.person_outline_rounded,
                   title: AppLocalizations.of(context).personalInfo,
-                  onTap: () => _showMenuBottomSheet(
-                    AppLocalizations.of(context).personalInfo,
-                    AppLocalizations.of(context).personalInfoDesc,
-                  ),
+                  onTap: _openPersonalInfoEditor,
                   showDivider: true,
                 ),
                 _buildMenuItemTile(

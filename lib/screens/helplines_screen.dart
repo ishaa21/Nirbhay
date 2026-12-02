@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/regional_helplines_data.dart';
 import '../l10n/app_localizations.dart';
 import '../services/nearby_service.dart';
+import '../widgets/notifications_sheet.dart';
 
 class HelplinesScreen extends StatefulWidget {
   const HelplinesScreen({super.key});
@@ -249,7 +250,7 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () => NotificationsSheet.show(context),
             icon: const Icon(Icons.notifications_outlined, color: _onSurface),
           ),
           const SizedBox(width: 8),

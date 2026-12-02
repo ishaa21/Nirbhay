@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import 'notifications_sheet.dart';
 
 class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
   const TopAppBar({super.key});
@@ -96,7 +97,7 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
 
                 // Notification Bell Icon
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () => NotificationsSheet.show(context),
                   icon: const Icon(
                     Icons.notifications_none,
                     size: 20,

@@ -18,6 +18,7 @@ import '../l10n/app_localizations.dart';
 import '../services/proactive_route_alert_service.dart';
 import '../models/safety_hotspot_model.dart';
 import '../widgets/hotspot_details_sheet.dart';
+import '../widgets/notifications_sheet.dart';
 
 class LiveTrackingScreen extends StatefulWidget {
   const LiveTrackingScreen({super.key});
@@ -240,7 +241,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () => NotificationsSheet.show(context),
             icon: const Icon(Icons.notifications_outlined, color: _onSurface),
           ),
           const SizedBox(width: 8),

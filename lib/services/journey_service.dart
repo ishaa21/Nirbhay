@@ -8,6 +8,7 @@ import '../models/journey_model.dart';
 import 'api_config.dart';
 import 'auth_service.dart';
 import 'device_sms_service.dart';
+import 'notification_history_service.dart';
 
 class JourneyService {
   static final JourneyService _instance = JourneyService._internal();
@@ -119,7 +120,7 @@ class JourneyService {
         return {
           'success': true,
           'journey': JourneyModel.fromJson(data['journey']),
-          'trackingUrl': data['trackingUrl'],
+          'trackingUrl': (() { final j = JourneyModel.fromJson(data['journey']); final d = j.destination?.trim(); NotificationHistoryService().addNotification(id: 'journey_history_${j.id}', title: 'Live Journey Started', body: (d != null && d.isNotEmpty) ? 'Destination: $d • Live location sharing active.' : 'Live location sharing active.', category: 'journey', timestamp: j.startedAt); return data['trackingUrl']; })(),
           'message': data['message'] ?? 'Journey started.',
           'notifications': data['notifications'],
         };

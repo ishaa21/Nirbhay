@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../data/safety_tips_data.dart';
+import 'notification_history_service.dart';
 
 class DailySafetyTipsService {
   static final DailySafetyTipsService _instance =
@@ -103,6 +104,15 @@ class DailySafetyTipsService {
     if (!isAndroid) return false;
     try {
       final res = await _channel.invokeMethod<bool>('sendTestNotification');
+      if (res == true) {
+        final tip = getTipForDate(DateTime.now());
+        await NotificationHistoryService().addNotification(
+          id: 'daily_tip_test_${DateTime.now().millisecondsSinceEpoch}',
+          title: 'Daily Safety Tip • ${tip.category}',
+          body: tip.message,
+          category: 'safety_tip',
+        );
+      }
       return res == true;
     } catch (e) {
       debugPrint('[DailySafetyTipsService] sendTestNotification error: $e');

@@ -21,6 +21,7 @@ class MainActivity : FlutterActivity() {
     private var routeAlertPlugin: NirbhayRouteAlertPlugin? = null
     private var sharePlugin: NirbhaySharePlugin? = null
     private var dailyTipPlugin: NirbhayDailyTipPlugin? = null
+    private var profilePhotoPlugin: NirbhayProfilePhotoPlugin? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -30,6 +31,7 @@ class MainActivity : FlutterActivity() {
         routeAlertPlugin = NirbhayRouteAlertPlugin(this, flutterEngine)
         sharePlugin = NirbhaySharePlugin(this, flutterEngine)
         dailyTipPlugin = NirbhayDailyTipPlugin(this, flutterEngine)
+        profilePhotoPlugin = NirbhayProfilePhotoPlugin(this, flutterEngine)
         handleIntent(intent)
     }
 
@@ -101,6 +103,14 @@ class MainActivity : FlutterActivity() {
         smsPlugin?.onRequestPermissionsResult(requestCode, grantResults)
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (profilePhotoPlugin?.onActivityResult(requestCode, resultCode, data) == true) {
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
     override fun onDestroy() {
         smsPlugin?.dispose()
         smsPlugin = null
@@ -110,6 +120,8 @@ class MainActivity : FlutterActivity() {
         sharePlugin = null
         dailyTipPlugin?.dispose()
         dailyTipPlugin = null
+        profilePhotoPlugin?.dispose()
+        profilePhotoPlugin = null
         super.onDestroy()
     }
 }

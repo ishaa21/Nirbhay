@@ -181,9 +181,9 @@ const Map<String, String> translationsEn = {
   'discreetExit': 'DISCREET EXIT',
   'dispatchSosBtn': 'DISPATCH SOS',
   'dispatchingText': 'Dispatching...',
-  'donNotHaveAccount': 'Don\\\\\\\'t have an account? Sign Up',
+  'donNotHaveAccount': 'Don\'t have an account?',
   'done': 'Done',
-  'dontHaveAccount': 'Don\\\\\\\'t have an account? Sign Up',
+  'dontHaveAccount': 'Don\'t have an account? Sign Up',
   'doxxingPhone': 'Doxxing / Personal Phone Numbers',
   'driftAlertNotice': 'Alert guardians if route drifts by more than 150m',
   'edit': 'Edit',
@@ -548,7 +548,7 @@ const Map<String, String> translationsEn = {
   'safetyTimerSubtitle':
       'Auto-alerts your contacts if you do not check in before time expires',
   'safetyTimerWatchdog':
-      'Cloud watchdog counts down (5-60 min) and alerts guardians automatically if you don\\\\\\\'t check in.',
+      'Cloud watchdog counts down (5-60 min) and alerts guardians automatically if you don\'t check in.',
   'safetyTips': 'Safety Tips',
   'safetyTipsHeading': 'Safety Tips & Best Practices',
   'safetyTipsHeroDesc':

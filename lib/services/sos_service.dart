@@ -13,6 +13,7 @@ import 'location_update_service.dart';
 import 'sos_sms_dispatcher.dart';
 import 'language_service.dart';
 import 'nearby_service.dart';
+import 'notification_history_service.dart';
 
 /// Encapsulates the location fix for an emergency SOS.
 class SosLocationResult {
@@ -273,6 +274,16 @@ class SosService {
 
             // Start continuous GPS tracking for the server incident ID
             LocationUpdateService().start(sosId: serverIncident.id);
+            NotificationHistoryService().addNotification(
+              id: 'sos_history_${serverIncident.id}',
+              title: 'SOS Alert Active',
+              body:
+                  'Emergency SOS triggered. Alerting your emergency contacts.',
+              category: 'sos',
+              timestamp: serverIncident.activatedAt,
+              metadata: {'incidentId': serverIncident.id, 'status': 'ACTIVE'},
+            );
+            LocationUpdateService().start(sosId: serverIncident.id);
 
             final deviceSms = data['deviceSms'] as Map<String, dynamic>?;
             final deviceRecipients = (deviceSms?['recipients'] as List?) ?? [];
@@ -373,6 +384,17 @@ class SosService {
       _activeOfflineIncident = localIncident;
 
       // Start continuous GPS tracking automatically
+      LocationUpdateService().start(sosId: localIncident.id);
+      NotificationHistoryService().addNotification(
+        id: 'sos_history_${localIncident.id}',
+        title: 'SOS Alert Triggered (Offline SMS)',
+        body: smsDispatchResult?['success'] == true
+            ? 'Emergency SMS dispatched to your contacts.'
+            : 'Offline SOS activated.',
+        category: 'sos',
+        timestamp: now,
+        metadata: {'incidentId': localIncident.id, 'status': 'ACTIVE'},
+      );
       LocationUpdateService().start(sosId: localIncident.id);
 
       return {
@@ -628,6 +650,20 @@ class SosService {
 
       if (response.statusCode == 200) {
         final incident = SosIncidentModel.fromJson(data['incident']);
+        NotificationHistoryService().addNotification(
+          id: 'sos_history_${incident.id}',
+          title: incident.status == 'CANCELLED'
+              ? 'SOS Alert Cancelled'
+              : 'SOS Alert Resolved',
+          body: incident.status == 'CANCELLED'
+              ? 'Emergency alert was cancelled.'
+              : 'Marked safe and notified emergency contacts.',
+          category: 'sos',
+          timestamp:
+              incident.resolvedAt ?? incident.cancelledAt ?? DateTime.now(),
+          isRead: true,
+          metadata: {'incidentId': incident.id, 'status': incident.status},
+        );
         final deviceSms = data['deviceSms'] as Map<String, dynamic>?;
         LocationUpdateService().stop();
         SosSmsDispatcher().dispatchDeviceSmsPayload(
@@ -702,6 +738,20 @@ class SosService {
 
       if (response.statusCode == 200) {
         final incident = SosIncidentModel.fromJson(data['incident']);
+        NotificationHistoryService().addNotification(
+          id: 'sos_history_${incident.id}',
+          title: incident.status == 'CANCELLED'
+              ? 'SOS Alert Cancelled'
+              : 'SOS Alert Resolved',
+          body: incident.status == 'CANCELLED'
+              ? 'Emergency alert was cancelled.'
+              : 'Marked safe and notified emergency contacts.',
+          category: 'sos',
+          timestamp:
+              incident.resolvedAt ?? incident.cancelledAt ?? DateTime.now(),
+          isRead: true,
+          metadata: {'incidentId': incident.id, 'status': incident.status},
+        );
         return {
           'success': true,
           'incident': incident,

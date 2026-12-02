@@ -5,6 +5,7 @@ import 'screens/splash_screen.dart';
 import 'services/fake_call_service.dart';
 import 'services/daily_safety_tips_service.dart';
 import 'services/language_service.dart';
+import 'services/notification_history_service.dart';
 import 'services/proactive_route_alert_service.dart';
 import 'services/theme_service.dart';
 import 'theme/app_theme.dart';
@@ -15,6 +16,7 @@ void main() async {
   await ThemeService().init();
   await ProactiveRouteAlertService().init();
   await DailySafetyTipsService().init();
+  await NotificationHistoryService().init();
   runApp(const MyApp());
 }
 

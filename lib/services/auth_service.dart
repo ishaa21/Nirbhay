@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import '../models/user_model.dart';
@@ -15,6 +16,7 @@ class AuthService {
   static const String _userKey = 'nirbhay_user_data';
 
   UserModel? _cachedUser;
+  final ValueNotifier<UserModel?> currentUserNotifier = ValueNotifier<UserModel?>(null);
   String? _cachedToken;
 
   /// Register a new user
@@ -235,6 +237,7 @@ class AuthService {
   Future<void> logout() async {
     _cachedToken = null;
     _cachedUser = null;
+    currentUserNotifier.value = null;
     try {
       await _storage.delete(key: _tokenKey);
       await _storage.delete(key: _userKey);
@@ -264,6 +267,7 @@ class AuthService {
       if (response.statusCode == 200) {
         _cachedToken = null;
         _cachedUser = null;
+    currentUserNotifier.value = null;
         await _storage.deleteAll();
         return {'success': true, 'message': data['message'] ?? 'Account deleted.'};
       }
@@ -278,6 +282,7 @@ class AuthService {
   Future<void> _saveSession(String token, UserModel user) async {
     _cachedToken = token;
     _cachedUser = user;
+    currentUserNotifier.value = user;
     try {
       await _storage.write(key: _tokenKey, value: token);
       await _storage.write(key: _userKey, value: jsonEncode(user.toJson()));
@@ -288,6 +293,7 @@ class AuthService {
 
   Future<void> _updateCachedUser(UserModel user) async {
     _cachedUser = user;
+    currentUserNotifier.value = user;
     try {
       await _storage.write(key: _userKey, value: jsonEncode(user.toJson()));
     } catch (e) {
@@ -301,10 +307,12 @@ class AuthService {
       if (userStr != null) {
         final Map<String, dynamic> jsonMap = jsonDecode(userStr);
         _cachedUser = UserModel.fromJson(jsonMap);
+        currentUserNotifier.value = _cachedUser;
         return _cachedUser;
       }
     } catch (e) {
       _cachedUser = null;
+    currentUserNotifier.value = null;
     }
     return null;
   }

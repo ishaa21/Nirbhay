@@ -27,6 +27,8 @@ import '../models/safety_timer_model.dart';
 import '../services/safety_timer_service.dart';
 import '../services/shake_sos_service.dart';
 import '../widgets/shake_countdown_dialog.dart';
+import '../services/notification_history_service.dart';
+import '../widgets/notifications_sheet.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -72,6 +74,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       CurvedAnimation(parent: _sosAnimController, curve: Curves.easeInOut),
     );
     _loadUserAndActiveSos();
+    AuthService().currentUserNotifier.addListener(_onAuthUserChanged);
     _initShakeSos();
     _loadCurrentLocation();
   }
@@ -144,6 +147,14 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
   }
 
+  void _onAuthUserChanged() {
+    if (mounted) {
+      setState(() {
+        _currentUser = AuthService().currentUserNotifier.value;
+      });
+    }
+  }
+
   Future<void> _loadUserAndActiveSos() async {
     final user = await AuthService().getCurrentUser();
     if (mounted) {
@@ -153,6 +164,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
     await _refreshActiveSos();
     await _refreshActiveSafetyTimer();
+    NotificationHistoryService().refreshFromBackend();
   }
 
   Future<void> _refreshActiveSafetyTimer() async {
@@ -194,6 +206,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   @override
   void dispose() {
     _sosAnimController.dispose();
+    AuthService().currentUserNotifier.removeListener(_onAuthUserChanged);
     _shakeEventsSub?.cancel();
     // Do NOT stop LocationUpdateService here — active SOS tracking must persist
     // across dashboard navigation and screen transitions until resolved/cancelled.
@@ -458,32 +471,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 constraints: const BoxConstraints(),
               ),
               // Notification bell
-              Stack(
-                children: [
-                  IconButton(
-                    onPressed: () {},
-                    icon: const Icon(
-                      Icons.notifications_outlined,
-                      size: 24,
-                      color: Color(0xFF1B1B1C),
-                    ),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                  Positioned(
-                    top: 2,
-                    right: 2,
-                    child: Container(
-                      width: 7,
-                      height: 7,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF301427),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              NotificationBellButton(iconColor: _textPrimary, iconSize: 24),
             ],
           ),
         ],
@@ -508,7 +496,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '$greeting, $name',
+          '${greeting.endsWith(',') ? greeting : '$greeting,'} $name',
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,

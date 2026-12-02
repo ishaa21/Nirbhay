@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../models/safety_timer_model.dart';
 import 'api_config.dart';
 import 'auth_service.dart';
+import 'notification_history_service.dart';
 
 /// Service for all Safety Timer API calls.
 /// Mirrors the patterns used by SosService.
@@ -109,6 +110,13 @@ class SafetyTimerService {
       }
 
       if (res.statusCode == 201) {
+        final timer = SafetyTimerModel.fromJson(data['timer']);
+        NotificationHistoryService().addNotification(
+          id: 'timer_start_${timer.id}',
+          title: 'Safety Timer Started',
+          body: 'Watchdog countdown set for $durationMinutes minutes.',
+          category: 'timer',
+        );
         return {
           'success': true,
           'timer': SafetyTimerModel.fromJson(data['timer']),

@@ -8,6 +8,7 @@ import '../models/safety_hotspot_model.dart';
 import 'community_service.dart';
 import 'language_service.dart';
 import 'location_update_service.dart';
+import 'notification_history_service.dart';
 
 class ProactiveRouteAlertService {
   static final ProactiveRouteAlertService _instance =
@@ -102,7 +103,8 @@ class ProactiveRouteAlertService {
 
   void _startContinuousPositionMonitoring() async {
     try {
-      if (!kIsWeb && Platform.isAndroid) {
+
+    if (!kIsWeb && Platform.isAndroid) {
         try {
           await _platform.invokeMethod('requestNotificationPermission');
         } catch (_) {}
@@ -335,6 +337,13 @@ class ProactiveRouteAlertService {
             'Approaching area with community safety reports ($catName) in ~$distanceMeters m. Please stay alert.';
       }
     }
+
+    NotificationHistoryService().addNotification(
+      id: 'route_${hotspot.id}_${DateTime.now().millisecondsSinceEpoch ~/ 60000}',
+      title: title,
+      body: body,
+      category: 'route_alert',
+    );
 
     if (!kIsWeb && Platform.isAndroid) {
       try {
