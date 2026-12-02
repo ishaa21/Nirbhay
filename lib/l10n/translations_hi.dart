@@ -490,7 +490,7 @@ const Map<String, String> translationsHi = {
   'rapidAssistanceCards': 'त्वरित सहायता कार्ड',
   'realEmergencyOnly': 'केवल वास्तविक आपातकाल के लिए',
   'realSosAlertTriggeredNotif':
-      '🚨 वास्तविक SOS अलर्ट सक्रिय! संपर्कों को सूचित किया गया।',
+      'वास्तविक SOS अलर्ट सक्रिय! संपर्कों को सूचित किया गया।',
   'realSosBadge': 'वास्तविक SOS',
   'realSosWarningText':
       'यदि आप वास्तविक खतरे में हैं, तो रियल SOS का उपयोग करें। यह आपके सहेजे गए अभिभावकों को आपके रीयल-टाइम जीपीएस स्थान के साथ एसएमएस अलर्ट भेजता है।',
@@ -643,7 +643,7 @@ const Map<String, String> translationsHi = {
       'आपातकालीन सूचना संरक्षकों और सुरक्षा नेटवर्क को भेजी गई।',
   'sosDispatchedAt': 'अलर्ट समय:',
   'sosDispatchedLiveLocNotif':
-      '🚨 SOS अलर्ट भेजा गया! लाइव स्थान के साथ संपर्कों को सूचित किया गया।',
+      'SOS अलर्ट भेजा गया! लाइव स्थान के साथ संपर्कों को सूचित किया गया।',
   'sosEmergencyActivated': 'आपातकालीन SOS सक्रिय हुआ',
   'sosEmergencyActivatedTitle': 'SOS आपातकाल सक्रिय',
   'sosEmergencyRecordedNetwork':

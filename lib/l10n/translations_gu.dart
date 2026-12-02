@@ -484,7 +484,7 @@ const Map<String, String> translationsGu = {
   'rapidAssistanceCards': 'ઝડપી સહાય કાર્ડ્સ',
   'realEmergencyOnly': 'માત્ર વાસ્તવિક કટોકટી માટે',
   'realSosAlertTriggeredNotif':
-      '🚨 વાસ્તવિક SOS ચેતવણી સક્રિય! સંપર્કોને જાણ કરવામાં આવી.',
+      'વાસ્તવિક SOS ચેતવણી સક્રિય! સંપર્કોને જાણ કરવામાં આવી.',
   'realSosBadge': 'વાસ્તવિક SOS',
   'realSosWarningText':
       'જો તમે વાસ્તવિક જોખમમાં છો, તો રીઅલ SOS નો ઉપયોગ કરો. આ તમારા સાચવેલા વાલીઓને તમારા રીઅલ-ટાઇમ GPS સ્થાન સાથે SMS ચેતવણીઓ મોકલે છે.',
@@ -636,7 +636,7 @@ const Map<String, String> translationsGu = {
       'રક્ષકો અને સુરક્ષા નેટવર્કને તાત્કાલિક એલર્ટ મોકલી દીધો છે.',
   'sosDispatchedAt': 'ચેતવણી સમય:',
   'sosDispatchedLiveLocNotif':
-      '🚨 SOS ચેતવણી મોકલાઈ! લાઇવ સ્થાન સાથે સંપર્કોને જાણ કરવામાં આવી.',
+      'SOS ચેતવણી મોકલાઈ! લાઇવ સ્થાન સાથે સંપર્કોને જાણ કરવામાં આવી.',
   'sosEmergencyActivated': 'કટોકટી SOS સક્રિય થયું',
   'sosEmergencyActivatedTitle': 'SOS કટોકટી સક્રિય થઈ',
   'sosEmergencyRecordedNetwork':

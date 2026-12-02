@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nirbhay/l10n/app_localizations.dart';
+import 'package:nirbhay/services/language_service.dart';
 import 'package:nirbhay/screens/dashboard_screen.dart';
 import 'package:nirbhay/screens/profile_screen.dart';
 import 'package:nirbhay/screens/signin_screen.dart';
@@ -152,4 +153,36 @@ void main() {
       expect(find.byType(TextFormField), findsNWidgets(3));
     },
   );
+
+  test('SOS alert and resolved SMS messages contain no emojis', () {
+    final emojiPattern = RegExp(
+      r'[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]',
+      unicode: true,
+    );
+
+    final alertMsg = LanguageService().buildLocalizedSosAlertMessage(
+      activatedAt: DateTime(2026, 12, 2, 12, 0, 0),
+      latitude: 23.0225,
+      longitude: 72.5714,
+      trackingUrl: 'https://nirbhay-9d5i.onrender.com/track/tok123',
+    );
+    final resolvedMsg = LanguageService().buildLocalizedSosResolvedMessage(
+      resolvedAt: DateTime(2026, 12, 2, 12, 15, 0),
+      latitude: 23.0225,
+      longitude: 72.5714,
+    );
+
+    expect(emojiPattern.hasMatch(alertMsg), isFalse);
+    expect(emojiPattern.hasMatch(resolvedMsg), isFalse);
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = AppLocalizations(locale);
+      expect(emojiPattern.hasMatch(l10n.smsResolvedBody), isFalse);
+      expect(emojiPattern.hasMatch(l10n.sosDispatchedLiveLocNotif), isFalse);
+      expect(
+        emojiPattern.hasMatch(l10n.translate('realSosAlertTriggeredNotif')),
+        isFalse,
+      );
+    }
+  });
 }

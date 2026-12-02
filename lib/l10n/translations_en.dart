@@ -485,7 +485,7 @@ const Map<String, String> translationsEn = {
   'rapidAssistanceCards': 'Rapid Assistance Cards',
   'realEmergencyOnly': 'REAL EMERGENCY ONLY',
   'realSosAlertTriggeredNotif':
-      '🚨 Real SOS Alert Triggered! Contacts notified.',
+      'Real SOS Alert Triggered! Contacts notified.',
   'realSosBadge': 'REAL SOS',
   'realSosWarningText':
       'If you are in actual danger, use Real SOS. This dispatches SMS alerts with your real-time GPS location to your saved guardians.',
@@ -631,7 +631,7 @@ const Map<String, String> translationsEn = {
   'smsLiveTrackingPrefix': 'Live Tracking:',
   'smsLocationPrefix': 'Location:',
   'smsResolvedBody':
-      'Hey! Just letting you know that I\'m safe now. The SOS alert I sent earlier has been resolved.\n\nThank you for being there for me. I really appreciate you checking in. ❤️\n\nTake care!',
+      'Hey! Just letting you know that I\'m safe now. The SOS alert I sent earlier has been resolved.\n\nThank you for being there for me. I really appreciate you checking in.\n\nTake care!',
   'smsTimerExpiredBody':
       'EMERGENCY ALERT: Nirbhay Safety Timer expired without check-in at',
   'sosActivatingIn': 'Emergency SOS activating in',
@@ -639,7 +639,7 @@ const Map<String, String> translationsEn = {
       'Emergency alert dispatched to contacts and safety network.',
   'sosDispatchedAt': 'Alert triggered at',
   'sosDispatchedLiveLocNotif':
-      '🚨 SOS Alert Dispatched! Contacts notified with live location.',
+      'SOS Alert Dispatched! Contacts notified with live location.',
   'sosEmergencyActivated': 'EMERGENCY SOS ACTIVATED',
   'sosEmergencyActivatedTitle': 'SOS Emergency Activated',
   'sosEmergencyRecordedNetwork':
