@@ -197,7 +197,6 @@ class NotificationHistoryService {
       void mergeItem(AppNotificationItem item) {
         final existing = existingById[item.id];
         if (existing != null) {
-          // Preserve read state if user already read it; refresh title/body if status changed
           existingById[item.id] = item.copyWith(
             isRead: existing.isRead || item.isRead,
           );
@@ -298,7 +297,6 @@ class NotificationHistoryService {
         }
       }
 
-      // Include today's daily safety tip if enabled and scheduled time has passed
       final tipsService = DailySafetyTipsService();
       if (tipsService.isEnabled) {
         final now = DateTime.now();

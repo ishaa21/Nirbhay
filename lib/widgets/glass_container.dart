@@ -37,7 +37,6 @@ class _GlassContainerState extends State<GlassContainer> {
 
   @override
   Widget build(BuildContext context) {
-    // Under hover, shift background to slightly brighter color and scale up
     final scale = _isHovered ? 1.02 : 1.00;
     final activeFillColor =
         widget.fillColor ??
@@ -75,7 +74,6 @@ class _GlassContainerState extends State<GlassContainer> {
           filter: ImageFilter.blur(sigmaX: widget.blur, sigmaY: widget.blur),
           child: Stack(
             children: [
-              // Subtle Gradient Overlay to provide "soul" (Primary-dim to Secondary at 15% opacity)
               Positioned.fill(
                 child: Container(
                   decoration: BoxDecoration(
@@ -90,7 +88,6 @@ class _GlassContainerState extends State<GlassContainer> {
                   ),
                 ),
               ),
-              // Content Padding
               Padding(padding: widget.padding, child: widget.child),
             ],
           ),

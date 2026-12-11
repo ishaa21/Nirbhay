@@ -6,7 +6,6 @@ const {
   haversineDistanceMeters,
 } = require('../services/hotspotScoringService');
 
-// Allowed categories
 const ALLOWED_CATEGORIES = [
   'SUSPICIOUS_ACTIVITY',
   'HARASSMENT',
@@ -18,7 +17,6 @@ const ALLOWED_CATEGORIES = [
   'OTHER',
 ];
 
-// Allowed report reasons
 const ALLOWED_REPORT_REASONS = [
   'INACCURATE',
   'ABUSIVE',
@@ -28,7 +26,6 @@ const ALLOWED_REPORT_REASONS = [
   'OTHER',
 ];
 
-// UUID validation regex
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const isValidUuid = (id) => typeof id === 'string' && UUID_REGEX.test(id);
@@ -80,7 +77,6 @@ const geocodeLocationName = async (query) => {
       };
     }
   } catch (err) {
-    // Graceful fallback
   }
   return null;
 };
@@ -100,11 +96,9 @@ const getPosts = async (req, res) => {
     const radiusKm = Math.min(100, Math.max(1, parseFloat(req.query.radiusKm) || 10));
 
     const conditions = ["p.status = 'ACTIVE'", "p.moderation_status != 'BLOCKED'"];
-    // Hide posts that have been flagged by 3+ reports
     conditions.push("NOT (p.moderation_status = 'FLAGGED' AND p.reports_count >= 3)");
     const params = [];
 
-    // Category filter
     if (category && category !== 'ALL') {
       const upperCat = category.toUpperCase();
       if (ALLOWED_CATEGORIES.includes(upperCat)) {
@@ -116,7 +110,6 @@ const getPosts = async (req, res) => {
     let orderBy = 'p.created_at DESC';
     let distanceSelect = 'NULL::numeric AS distance_km';
 
-    // Nearby sort
     const hasCoordinates =
       latitude !== undefined &&
       longitude !== undefined &&
@@ -131,7 +124,6 @@ const getPosts = async (req, res) => {
       const lngIdx = params.length - 1;
       const radIdx = params.length;
 
-      // Haversine formula
       const haversine = `(6371 * acos(
         LEAST(1.0, GREATEST(-1.0,
           cos(radians($${latIdx})) * cos(radians(p.latitude)) *
@@ -150,18 +142,15 @@ const getPosts = async (req, res) => {
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    // Total count for pagination
     const countSql = `SELECT COUNT(*) AS total FROM community_posts p ${whereClause}`;
     const countResult = await db.query(countSql, params);
     const total = parseInt(countResult.rows[0].total, 10) || 0;
     const totalPages = Math.ceil(total / limit) || 1;
 
-    // Fetch posts
     params.push(limit, offset);
     const limitIdx = params.length - 1;
     const offsetIdx = params.length;
 
-    // Subquery or join for upvoted status
     let upvotedSelect = 'false AS has_upvoted';
     let isOwnerSelect = 'false AS is_owner';
     if (userId) {
@@ -274,7 +263,6 @@ const getPostById = async (req, res) => {
 
     const row = postResult.rows[0];
 
-    // Fetch initial comments (first 20)
     const commentsParams = [id];
     let commentOwnerSelect = 'false AS is_owner';
     if (userId) {
@@ -342,7 +330,6 @@ const createPost = async (req, res) => {
   const userId = req.userId;
   const { title, description, category, location_name, latitude, longitude, exact_location, is_exact } = req.body;
 
-  // Validation
   if (!title || typeof title !== 'string' || title.trim().length < 3) {
     return res.status(400).json({
       success: false,
@@ -377,8 +364,6 @@ const createPost = async (req, res) => {
     });
   }
 
-  // Location validation: user-picked location is the sole source.
-  // Reject missing, NaN or invalid coordinates. No auto-geocode or city-center fallback.
   let reportLat = null;
   let reportLng = null;
 
@@ -435,7 +420,6 @@ const createPost = async (req, res) => {
 
     console.log(`[REPORT_COORD_PIPELINE] DB_INSERT_CONFIRMED: PostID=${post.id}, StoredLat=${post.latitude}, StoredLng=${post.longitude}`);
 
-    // Fetch user's name
     const userRes = await db.query('SELECT full_name FROM users WHERE id = $1', [userId]);
     const authorName = userRes.rows.length > 0 ? maskAuthorName(userRes.rows[0].full_name) : 'You';
 
@@ -680,7 +664,6 @@ const upvotePost = async (req, res) => {
   }
 
   try {
-    // Check if post exists and is active
     const postRes = await db.query(
       "SELECT id, user_id, status, upvotes_count, confirmations_count FROM community_posts WHERE id = $1 AND status = 'ACTIVE'",
       [id]
@@ -691,7 +674,6 @@ const upvotePost = async (req, res) => {
 
     const post = postRes.rows[0];
 
-    // Phase 2 Rule: Reject confirmation on user's own report
     if (post.user_id === userId) {
       return res.status(403).json({
         success: false,
@@ -699,14 +681,12 @@ const upvotePost = async (req, res) => {
       });
     }
 
-    // Check if already confirmed/upvoted
     const existingUpvote = await db.query(
       'SELECT id FROM community_upvotes WHERE post_id = $1 AND user_id = $2',
       [id, userId]
     );
 
     if (existingUpvote.rows.length > 0) {
-      // Toggle off / remove confirmation
       await db.query('DELETE FROM community_upvotes WHERE post_id = $1 AND user_id = $2', [id, userId]);
       const updated = await db.query(
         `UPDATE community_posts 
@@ -725,7 +705,6 @@ const upvotePost = async (req, res) => {
         message: 'Confirmation removed.',
       });
     } else {
-      // Add confirmation (enforced with UNIQUE (post_id, user_id) in database)
       await db.query(
         'INSERT INTO community_upvotes (post_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
         [id, userId]
@@ -920,7 +899,6 @@ const addComment = async (req, res) => {
   }
 
   try {
-    // Check if post exists and is active
     const postRes = await db.query(
       "SELECT id, status FROM community_posts WHERE id = $1 AND status = 'ACTIVE'",
       [id]
@@ -936,7 +914,6 @@ const addComment = async (req, res) => {
       [id, userId, content.trim()]
     );
 
-    // Increment comments_count on post
     await db.query(
       'UPDATE community_posts SET comments_count = comments_count + 1 WHERE id = $1',
       [id]
@@ -1052,7 +1029,6 @@ const reportPost = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Post not found.' });
     }
 
-    // Insert report (deduplicated per user per post)
     const reportInsert = await db.query(
       `INSERT INTO community_reports (post_id, user_id, reason, details)
        VALUES ($1, $2, $3, $4)
@@ -1062,14 +1038,12 @@ const reportPost = async (req, res) => {
     );
 
     if (reportInsert.rows.length > 0) {
-      // Increment reports count
       const updatedPost = await db.query(
         'UPDATE community_posts SET reports_count = reports_count + 1 WHERE id = $1 RETURNING reports_count',
         [id]
       );
       const newCount = updatedPost.rows[0].reports_count;
 
-      // Auto-moderation check: if 3 or more reports or DOXXING/DANGEROUS, flag post
       if (newCount >= 3 || cleanReason === 'DOXXING' || cleanReason === 'DANGEROUS') {
         await db.query(
           "UPDATE community_posts SET moderation_status = 'FLAGGED' WHERE id = $1",
@@ -1190,7 +1164,6 @@ const fetchActiveSafetyReports = async ({
   ];
   const params = [];
 
-  // Bounding box filter
   if (
     minLat !== undefined &&
     minLng !== undefined &&
@@ -1226,7 +1199,6 @@ const fetchActiveSafetyReports = async ({
     conditions.push(`${haversine} <= $${radIdx}`);
   }
 
-  // Category filter
   if (category && category !== 'ALL') {
     const upperCat = category.toUpperCase();
     if (ALLOWED_CATEGORIES.includes(upperCat)) {
@@ -1299,7 +1271,6 @@ const getSafetyHotspots = async (req, res) => {
       }
     }
 
-    // Sort by risk score descending
     hotspots.sort((a, b) => b.riskScore - a.riskScore);
 
     return res.status(200).json({
@@ -1351,7 +1322,6 @@ const getNearbyHotspots = async (req, res) => {
       }
     }
 
-    // Sort by proximity to user
     const userLat = parseFloat(latitude);
     const userLng = parseFloat(longitude);
     hotspots.sort((a, b) => {
@@ -1385,7 +1355,6 @@ const getHotspotById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    // Hotspot IDs are formatted as "hotspot_LATx1000_LNGx1000"
     const match = id.match(/^hotspot_(-?\d+)_(-?\d+)$/);
     if (!match) {
       return res.status(404).json({
@@ -1397,7 +1366,6 @@ const getHotspotById = async (req, res) => {
     const approxLat = parseInt(match[1], 10) / 1000;
     const approxLng = parseInt(match[2], 10) / 1000;
 
-    // Search reports within 500m of this centroid
     const reports = await fetchActiveSafetyReports({
       latitude: approxLat,
       longitude: approxLng,
@@ -1422,7 +1390,6 @@ const getHotspotById = async (req, res) => {
       });
     }
 
-    // Fetch recent community comments on reports in this hotspot
     const postIds = matchedDetails.reports.map((r) => r.id);
     let comments = [];
     if (postIds.length > 0) {
@@ -1487,7 +1454,6 @@ const submitHotspotFeedback = async (req, res) => {
 
     let targetPostId = postId;
 
-    // If postId is not provided directly or is not a valid UUID, find the primary post from hotspot ID or centroid
     if (!targetPostId || !isValidUuid(targetPostId)) {
       const match = req.params.id.match(/(-?\d+)_(-?\d+)/);
       if (match) {
@@ -1522,7 +1488,6 @@ const submitHotspotFeedback = async (req, res) => {
       });
     }
 
-    // Check if user already submitted feedback for this post
     const existing = await db.query(
       'SELECT id, feedback_type FROM community_post_feedback WHERE post_id = $1 AND user_id = $2',
       [targetPostId, userId]
@@ -1536,14 +1501,12 @@ const submitHotspotFeedback = async (req, res) => {
       });
     }
 
-    // Insert feedback record
     await db.query(
       `INSERT INTO community_post_feedback (post_id, user_id, feedback_type, comments)
        VALUES ($1, $2, $3, $4)`,
       [targetPostId, userId, type, comments ? comments.trim().substring(0, 500) : null]
     );
 
-    // Update tallies on post
     if (type === 'STILL_PRESENT') {
       await db.query(
         'UPDATE community_posts SET confirmations_count = confirmations_count + 1 WHERE id = $1',
@@ -1560,7 +1523,6 @@ const submitHotspotFeedback = async (req, res) => {
         [targetPostId]
       );
 
-      // Check if 3 or more users have marked it as resolved
       const resolvedCountResult = await db.query(
         "SELECT COUNT(*) AS count FROM community_post_feedback WHERE post_id = $1 AND feedback_type = 'RESOLVED'",
         [targetPostId]
@@ -1608,7 +1570,6 @@ const checkRouteHotspots = async (req, res) => {
     const userLng = parseFloat(longitude);
     const radiusKm = Math.min(25, Math.max(1, (warningDistanceMeters * 3) / 1000));
 
-    // Fetch active reports in proximity of user and route
     const reports = await fetchActiveSafetyReports({
       latitude: userLat,
       longitude: userLng,
@@ -1646,7 +1607,6 @@ const checkRouteHotspots = async (req, res) => {
       }
     }
 
-    // Sort by closest first
     upcomingHotspots.sort((a, b) => a.distanceMeters - b.distanceMeters);
 
     return res.status(200).json({

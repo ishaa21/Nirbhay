@@ -12,7 +12,6 @@ class WorkflowPanel extends StatelessWidget {
       padding: const EdgeInsets.all(20.0),
       child: Stack(
         children: [
-          // Background Glow effect in top right
           Positioned(
             top: -40,
             right: -40,
@@ -46,7 +45,6 @@ class WorkflowPanel extends StatelessWidget {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        // Vertical connecting line
                         Positioned(
                           top: 20,
                           bottom: 50,
@@ -70,13 +68,10 @@ class WorkflowPanel extends StatelessWidget {
                         Column(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // Node 1: AI Engine
                             _buildEngineNode(),
 
-                            // Node 2: Integration Matrix
                             _buildIntegrationMatrix(),
 
-                            // Node 3: Project Launch Card
                             _buildLaunchCard(),
                           ],
                         ),
@@ -214,7 +209,6 @@ class WorkflowPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          // Manage button
           InkWell(
             onTap: () {},
             borderRadius: BorderRadius.circular(8),
@@ -244,7 +238,6 @@ class WorkflowPanel extends StatelessWidget {
   }
 }
 
-// Draw Github silhouette logo path
 class GithubIconPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -254,7 +247,6 @@ class GithubIconPainter extends CustomPainter {
 
     final path = Path();
 
-    // Scale SVG path down to fit inside the given size
     final scaleX = size.width / 24.0;
     final scaleY = size.height / 24.0;
 

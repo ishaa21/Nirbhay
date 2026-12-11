@@ -15,7 +15,6 @@ exports.register = async (req, res) => {
     const { full_name, fullName, email, password, phone } = req.body;
     const name = (full_name || fullName || '').trim();
 
-    // 1. Input Validation
     const validation = validateRegistration({ full_name: name, email, password, phone });
     if (!validation.isValid) {
       return res.status(400).json({
@@ -26,7 +25,6 @@ exports.register = async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // 2. Check for duplicate email
     const existingUserQuery = 'SELECT id FROM users WHERE LOWER(email) = $1';
     const existingUserResult = await db.query(existingUserQuery, [normalizedEmail]);
 
@@ -36,10 +34,8 @@ exports.register = async (req, res) => {
       });
     }
 
-    // 3. Hash password
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
-    // 4. Insert User using Parameterized Query
     const insertQuery = `
       INSERT INTO users (full_name, email, phone, password_hash)
       VALUES ($1, $2, $3, $4)
@@ -49,14 +45,12 @@ exports.register = async (req, res) => {
     const newUserResult = await db.query(insertQuery, insertValues);
     const user = newUserResult.rows[0];
 
-    // 5. Generate Access Token
     const token = jwt.sign(
       { userId: user.id },
       process.env.JWT_SECRET,
       { expiresIn: TOKEN_EXPIRY }
     );
 
-    // 6. Return Safe Profile + Token (Excluding password_hash)
     return res.status(201).json({
       message: 'User registered successfully',
       token,
@@ -92,7 +86,6 @@ exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // 1. Input Validation
     const validation = validateLogin({ email, password });
     if (!validation.isValid) {
       console.log(`[LOGIN] Validation failed: ${validation.errors.join(', ')}`);
@@ -105,7 +98,6 @@ exports.login = async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // 2. Find User by Email
     console.log(`[LOGIN] Querying DB for user... (+${Date.now() - loginStart}ms)`);
     const userQuery = 'SELECT id, full_name, email, phone, password_hash, created_at, updated_at FROM users WHERE LOWER(email) = $1';
     const userResult = await db.query(userQuery, [normalizedEmail]);
@@ -119,7 +111,6 @@ exports.login = async (req, res) => {
 
     const user = userResult.rows[0];
 
-    // 3. Verify Password Hash
     console.log(`[LOGIN] Verifying password hash... (+${Date.now() - loginStart}ms)`);
     const isMatch = await bcrypt.compare(password, user.password_hash);
     console.log(`[LOGIN] Password match: ${isMatch} (+${Date.now() - loginStart}ms)`);
@@ -130,7 +121,6 @@ exports.login = async (req, res) => {
       });
     }
 
-    // 4. Generate JWT
     const token = jwt.sign(
       { userId: user.id },
       process.env.JWT_SECRET,
@@ -138,7 +128,6 @@ exports.login = async (req, res) => {
     );
     console.log(`[LOGIN] JWT generated, sending 200 response (+${Date.now() - loginStart}ms)`);
 
-    // 5. Return Safe Profile + Token
     return res.status(200).json({
       message: 'Login successful',
       token,

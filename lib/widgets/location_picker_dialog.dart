@@ -84,8 +84,6 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
       _reverseGeocodePoint(_selectedPoint!);
     } else {
       _hasUserPlacedPin = false;
-      // Proactively detect user's actual GPS location for map centering only.
-      // The user must explicitly tap the map or click "Use My Current Location" to select.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _detectCurrentGpsLocation(autoPlacePin: false);
       });
@@ -294,7 +292,6 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
       ),
       body: Stack(
         children: [
-          // ── FlutterMap ──────────────────────────────────────────────────────────
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
@@ -313,7 +310,6 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
                 maxZoom: 19,
               ),
 
-              // 5 km boundary circle around GPS position (if GPS available)
               if (gpsPoint != null)
                 CircleLayer(
                   circles: [
@@ -328,10 +324,8 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
                   ],
                 ),
 
-              // Markers Layer: User GPS + Pinpoint marker
               MarkerLayer(
                 markers: [
-                  // User GPS Marker (pulsing blue dot)
                   if (gpsPoint != null)
                     Marker(
                       point: gpsPoint,
@@ -386,7 +380,6 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
                       ),
                     ),
 
-                  // Pinpoint Marker (Incident Location)
                   if (_selectedPoint != null)
                     Marker(
                       point: _selectedPoint!,
@@ -436,7 +429,6 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
             ],
           ),
 
-          // ── Top Hint Pill ───────────────────────────────────────────────────────
           Positioned(
             top: 12,
             left: 20,
@@ -500,7 +492,6 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
             ),
           ),
 
-          // ── Map Floating Control Buttons ────────────────────────────────────────
           Positioned(
             right: 14,
             top: 66,
@@ -553,7 +544,6 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
             ),
           ),
 
-          // ── Prominent "Use My Current Location" Floating Button ──────────────────
           Positioned(
             left: 20,
             right: 20,
@@ -599,7 +589,6 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
             ),
           ),
 
-          // ── Bottom Sheet with Address, Proximity & Confirm Button ───────────────
           Positioned(
             left: 12,
             right: 12,
@@ -688,7 +677,6 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Distance & Proximity Badge Row
                         Wrap(
                           spacing: 8,
                           runSpacing: 6,
@@ -755,7 +743,6 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
                         ),
                         const SizedBox(height: 10),
 
-                        // Resolved Address
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -803,7 +790,6 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
                         ),
                         const SizedBox(height: 14),
 
-                        // Confirm Button
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton.icon(

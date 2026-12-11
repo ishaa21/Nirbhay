@@ -56,21 +56,18 @@ class LanguageService {
     _currentLanguageCode = code;
     localeNotifier.value = Locale(code, '');
 
-    // Persist locally for offline availability
     try {
       await _storage.write(key: storageKey, value: code);
     } catch (e) {
       debugPrint('[LanguageService] Failed to persist language locally: $e');
     }
 
-    // Sync to Android native layer for notifications & background services
     try {
       const MethodChannel(
         'com.ishaa21.nirbhay/shake_sos',
       ).invokeMethod('setLanguage', {'languageCode': code});
     } catch (_) {}
 
-    // Sync to backend if authenticated
     try {
       final token = await AuthService().getToken();
       if (token != null && token.isNotEmpty) {
@@ -78,8 +75,6 @@ class LanguageService {
       }
     } catch (_) {}
   }
-
-  // --- Localized Emergency SMS Templates ---
 
   String _formatDateTimeForSms(DateTime dt) {
     final local = dt.toLocal();

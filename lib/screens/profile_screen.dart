@@ -19,7 +19,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  // ── Color tokens matching design spec ─────────────────────────────
   static const Color _primary = Color(0xFF301427);
   static const Color _surface = Color(0xFFFCF8F9);
   static const Color _cardBg = Color(0xFFFFFFFF);
@@ -96,17 +95,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // ── Profile Header Card ─────────────────────────────
                 _buildProfileHeaderCard(),
                 const SizedBox(height: 24),
 
-                // ── Menu Sections ───────────────────────────────────
                 _buildAccountAndSecuritySection(),
                 const SizedBox(height: 16),
                 _buildPreferencesSection(),
                 const SizedBox(height: 32),
 
-                // ── Logout Button & Version Info ────────────────────
                 _buildLogoutSection(),
               ],
             ),
@@ -126,9 +122,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return name.substring(0, name.length >= 2 ? 2 : 1).toUpperCase();
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Profile Header Card
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildProfileHeaderCard() {
     final phone = _userProfile?.phone?.trim();
 
@@ -148,7 +141,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          // Editable Avatar with camera edit badge
           GestureDetector(
             onTap: () => EditProfilePictureSheet.show(
               context,
@@ -199,7 +191,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 16),
 
-          // User Name
           Text(
             _userProfile?.fullName ?? AppLocalizations.of(context).defaultUser,
             style: TextStyle(
@@ -211,7 +202,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 4),
 
-          // Email
           Text(
             _userProfile?.email ?? '',
             style: TextStyle(fontSize: 14, color: _textSecondaryDynamic),
@@ -239,9 +229,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Account & Security Section
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildAccountAndSecuritySection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,9 +291,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Preferences Section
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildPreferencesSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -399,9 +383,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Menu Item Tile Helper
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildMenuItemTile({
     required IconData icon,
     required String title,
@@ -425,7 +406,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Row(
             children: [
-              // Icon with circular container
               Container(
                 width: 40,
                 height: 40,
@@ -437,7 +417,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(width: 16),
 
-              // Title
               Expanded(
                 child: Text(
                   title,
@@ -449,7 +428,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-              // Trailing text if present
               if (trailingText != null) ...[
                 Text(
                   trailingText,
@@ -458,7 +436,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(width: 4),
               ],
 
-              // Chevron Icon
               const Icon(
                 Icons.chevron_right_rounded,
                 color: _outline,
@@ -471,9 +448,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Logout Section
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildLogoutSection() {
     return Column(
       children: [
@@ -579,9 +553,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Actions & Modal Sheet Helpers
-  // ─────────────────────────────────────────────────────────────────
   void _showSafetySettingsBottomSheet() {
     showModalBottomSheet(
       context: context,
@@ -795,7 +766,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      // ── Proactive Route Safety Alerts Card ─────────────────────
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -903,7 +873,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               const SizedBox(height: 12),
                               Row(
                                 children: [
-                                  // Vibration Toggle
                                   Expanded(
                                     child: CheckboxListTile(
                                       contentPadding: EdgeInsets.zero,
@@ -932,7 +901,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       },
                                     ),
                                   ),
-                                  // Sound Toggle
                                   Expanded(
                                     child: CheckboxListTile(
                                       contentPadding: EdgeInsets.zero,
@@ -1153,7 +1121,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               onPressed: () async {
                 Navigator.pop(context);
-                // Clear JWT token from secure storage
                 await AuthService().logout();
                 if (!context.mounted) return;
                 Navigator.pushReplacement(

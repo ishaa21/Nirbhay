@@ -17,7 +17,6 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
-  // ── Color tokens matching existing theme ──────────────────────────────────
   static const Color _primary = Color(0xFF301427);
   static const Color _surface = Color(0xFFFCF8F9);
   static const Color _cardBg = Color(0xFFFFFFFF);
@@ -28,7 +27,6 @@ class _MapScreenState extends State<MapScreen> {
   static const Color _border = Color(0xFFD1C3C9);
   static const Color _emergencyRed = Color(0xFFD32F2F);
 
-  // Category specific accent colors for markers and badges
   static const Color _policeColor = Color(0xFF1D4ED8);
   static const Color _hospitalColor = Color(0xFFDC2626);
   static const Color _pharmacyColor = Color(0xFF059669);
@@ -38,7 +36,6 @@ class _MapScreenState extends State<MapScreen> {
   final MapController _mapController = MapController();
   final Map<String, GlobalKey> _cardKeys = {};
 
-  // State
   bool _isLoading = false;
   String? _errorMessage;
   String? _errorCode;
@@ -170,13 +167,11 @@ class _MapScreenState extends State<MapScreen> {
         _attribution = res['attribution']?.toString() ?? _attribution;
       });
 
-      // Populate GlobalKeys for scroll tracking
       _cardKeys.clear();
       for (final p in _places) {
         _cardKeys[p.id] = GlobalKey();
       }
 
-      // Auto-fit map viewport to show user position and nearby markers
       _fitMapToMarkers();
     } else {
       setState(() {
@@ -220,7 +215,6 @@ class _MapScreenState extends State<MapScreen> {
           );
         }
       } catch (_) {
-        // Fallback gracefully if map is not rendered yet
       }
     });
   }
@@ -245,7 +239,6 @@ class _MapScreenState extends State<MapScreen> {
 
     _mapController.move(LatLng(place.latitude, place.longitude), 16.0);
 
-    // Scroll corresponding card into view in the sheet
     final targetKey = _cardKeys[place.id];
     if (targetKey?.currentContext != null) {
       Scrollable.ensureVisible(
@@ -349,16 +342,12 @@ class _MapScreenState extends State<MapScreen> {
       backgroundColor: _surface,
       body: Stack(
         children: [
-          // 1. Interactive OpenStreetMap Tile Layer with Markers
           Positioned.fill(child: _buildMapWidget()),
 
-          // 2. Top Header Overlay (Title, Emergency Pill, GPS indicator)
           _buildTopHeaderOverlay(),
 
-          // 3. Floating Map Controls (Re-center & Fit bounds)
           _buildFloatingMapControls(),
 
-          // 4. Draggable Scrollable Bottom Sheet with Place Cards
           Positioned.fill(child: _buildDraggableSheet()),
         ],
       ),
@@ -390,13 +379,11 @@ class _MapScreenState extends State<MapScreen> {
         },
       ),
       children: [
-        // Standard OpenStreetMap / OpenFreeMap raster tiles (free, configurable)
         TileLayer(
           urlTemplate: ApiConfig.mapRasterTileUrl,
           userAgentPackageName: ApiConfig.mapUserAgentPackage,
           maxZoom: 19,
         ),
-        // Place and User Markers
         MarkerLayer(markers: _buildMapMarkers()),
       ],
     );
@@ -406,7 +393,6 @@ class _MapScreenState extends State<MapScreen> {
   List<Marker> _buildMapMarkers() {
     final markers = <Marker>[];
 
-    // User Location Marker (Pulsing blue pin)
     if (_currentPosition != null) {
       markers.add(
         Marker(
@@ -421,7 +407,6 @@ class _MapScreenState extends State<MapScreen> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // Outer glow
                 Container(
                   width: 38,
                   height: 38,
@@ -430,7 +415,6 @@ class _MapScreenState extends State<MapScreen> {
                     shape: BoxShape.circle,
                   ),
                 ),
-                // Inner solid pin
                 Container(
                   width: 22,
                   height: 22,
@@ -461,7 +445,6 @@ class _MapScreenState extends State<MapScreen> {
       );
     }
 
-    // Nearby Service Place Markers
     for (final place in _places) {
       final isSelected = _selectedPlaceId == place.id;
       final markerColor = _getCategoryColor(place.category);
@@ -533,7 +516,6 @@ class _MapScreenState extends State<MapScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
               children: [
-                // App Logo / Shield
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
@@ -572,7 +554,6 @@ class _MapScreenState extends State<MapScreen> {
                     ],
                   ),
                 ),
-                // Live location status pill
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
@@ -633,7 +614,6 @@ class _MapScreenState extends State<MapScreen> {
       right: 14,
       child: Column(
         children: [
-          // Re-center on user
           FloatingActionButton.small(
             heroTag: 'btn_recenter',
             backgroundColor: _cardBg,
@@ -644,7 +624,6 @@ class _MapScreenState extends State<MapScreen> {
             child: const Icon(Icons.my_location_rounded, size: 18),
           ),
           const SizedBox(height: 8),
-          // Fit all places in view
           FloatingActionButton.small(
             heroTag: 'btn_fit_bounds',
             backgroundColor: _cardBg,
@@ -655,7 +634,6 @@ class _MapScreenState extends State<MapScreen> {
             child: const Icon(Icons.crop_free_rounded, size: 18),
           ),
           const SizedBox(height: 8),
-          // Refresh GPS and Places
           FloatingActionButton.small(
             heroTag: 'btn_refresh',
             backgroundColor: _cardBg,
@@ -704,7 +682,6 @@ class _MapScreenState extends State<MapScreen> {
             controller: scrollController,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
-              // Drag Handle
               Center(
                 child: Container(
                   width: 36,
@@ -717,11 +694,9 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ),
 
-              // ── Prominent Call 112 Option (Always Accessible) ──────────────
               _buildCall112Banner(),
               const SizedBox(height: 14),
 
-              // Category Filter Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -806,11 +781,9 @@ class _MapScreenState extends State<MapScreen> {
               ),
               const SizedBox(height: 10),
 
-              // Horizontal Category Chips
               _buildCategoryChips(),
               const SizedBox(height: 14),
 
-              // Dynamic Body depending on state
               if (_isLoading)
                 _buildLoadingState()
               else if (_locationErrorType != null)
@@ -823,7 +796,6 @@ class _MapScreenState extends State<MapScreen> {
                 ..._places.map((place) => _buildPlaceCard(place)),
 
               const SizedBox(height: 20),
-              // OpenStreetMap attribution footer
               Center(
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 24),
@@ -1227,7 +1199,6 @@ class _MapScreenState extends State<MapScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Row 1: Category badge, Place Name, Distance & Status
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1301,7 +1272,6 @@ class _MapScreenState extends State<MapScreen> {
                     ],
                   ),
                 ),
-                // Indicator icon when selected
                 if (isSelected)
                   const Padding(
                     padding: EdgeInsets.only(left: 4),
@@ -1310,7 +1280,6 @@ class _MapScreenState extends State<MapScreen> {
               ],
             ),
 
-            // Row 2: Address (if available)
             if (place.address != null && place.address!.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
@@ -1321,7 +1290,6 @@ class _MapScreenState extends State<MapScreen> {
               ),
             ],
 
-            // Row 3: Phone number display or "Phone number unavailable" label
             const SizedBox(height: 8),
             if (hasPhone)
               Row(
@@ -1370,7 +1338,6 @@ class _MapScreenState extends State<MapScreen> {
 
             const SizedBox(height: 12),
 
-            // Row 4: Action Buttons (Directions + Call)
             Row(
               children: [
                 Expanded(
@@ -1393,7 +1360,6 @@ class _MapScreenState extends State<MapScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                // Call button: Enabled when valid phone exists, disabled with unavailable indicator when missing
                 if (hasPhone)
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(

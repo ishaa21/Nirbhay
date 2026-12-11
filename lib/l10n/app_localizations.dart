@@ -41,7 +41,6 @@ class AppLocalizations {
     if (map.containsKey(key)) {
       return map[key]!;
     }
-    // Fallback to English
     if (translationsEn.containsKey(key)) {
       return translationsEn[key]!;
     }
@@ -51,9 +50,6 @@ class AppLocalizations {
   /// Shorthand lookup
   String operator [](String key) => translate(key);
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // Generated Typed Getters (655 keys)
-  // ──────────────────────────────────────────────────────────────────────────
   String get acceptCall => translate('acceptCall');
   String get accountAndSecurity => translate('accountAndSecurity');
   String get acquiringLocation => translate('acquiringLocation');
@@ -796,10 +792,6 @@ class AppLocalizations {
   String get connectionErrorPullRefresh =>
       translate('connectionErrorPullRefresh');
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // Parameterized Helpers
-  // ──────────────────────────────────────────────────────────────────────────
-
   String liveJourneySharingSmsVal(String url) {
     final lang = locale.languageCode.toLowerCase();
     if (lang == 'hi') {
@@ -1011,10 +1003,6 @@ class AppLocalizations {
     return 'Theme switched to $theme mode';
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // Category & Place Localizers
-  // ──────────────────────────────────────────────────────────────────────────
-
   String localizeCategory(String? key) {
     if (key == null) return catOther;
     switch (key.toUpperCase()) {
@@ -1063,9 +1051,6 @@ class AppLocalizations {
     return hoursUnavailable;
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // New Multilingual Getters & Parametric Helpers
-  // ──────────────────────────────────────────────────────────────────────────
   String get emailAddressPlaceholder => translate('emailAddressPlaceholder');
   String get phoneNumberPlaceholder => translate('phoneNumberPlaceholder');
   String get andWord => translate('andWord');
@@ -1178,12 +1163,6 @@ class AppLocalizations {
   String upvotesCountSuffix(int count) =>
       translate('upvotesCountSuffix').replaceAll('{count}', count.toString());
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // Backend & Service Message Localizer
-  // Intercepts backend responses & service error strings to guarantee
-  // that user sees 100% localized messages matching active language.
-  // ──────────────────────────────────────────────────────────────────────────
-
   String localizeBackendMessage(String? raw, {String? fallback}) {
     if (raw == null || raw.trim().isEmpty) {
       return fallback ?? '';
@@ -1192,7 +1171,6 @@ class AppLocalizations {
     final lower = s.toLowerCase();
     final lang = locale.languageCode.toLowerCase();
 
-    // If string already contains non-Latin characters (Hindi or Gujarati script), return it as is!
     final hasIndic = s.runes.any(
       (r) => (r >= 0x0900 && r <= 0x097F) || (r >= 0x0A80 && r <= 0x0AFF),
     );
@@ -1200,7 +1178,6 @@ class AppLocalizations {
       return s;
     }
 
-    // Check specific known patterns
     if (lower.contains('not authenticated') ||
         lower.contains('please log in') ||
         lower.contains('please sign in')) {
@@ -1419,7 +1396,6 @@ class AppLocalizations {
       return journeyEndedSuccess;
     }
 
-    // Fallback if provided, else if in non-English mode, return a localized generic message
     if (fallback != null) return fallback;
 
     if (lang == 'hi') {

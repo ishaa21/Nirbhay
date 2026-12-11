@@ -148,7 +148,6 @@ class AppTheme {
           letterSpacing: 1.2,
         ),
       ),
-      // Configure general input decoration theme to match input styling guidelines
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceContainerHigh.withOpacity(0.4),
@@ -174,7 +173,6 @@ class AppTheme {
         ),
         hintStyle: textTheme.bodyMedium?.copyWith(color: AppColors.outline),
       ),
-      // Configure checkbox style
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith<Color?>((states) {
           if (states.contains(WidgetState.selected)) {

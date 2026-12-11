@@ -25,30 +25,24 @@ function maskString(str) {
 function normalizePhoneNumber(rawPhone) {
   if (!rawPhone || typeof rawPhone !== 'string') return '';
   
-  // Remove spaces, hyphens, parentheses
   let cleaned = rawPhone.replace(/[\s\-\(\)]/g, '').trim();
 
-  // If already in international format starting with +
   if (cleaned.startsWith('+')) {
     return cleaned;
   }
 
-  // If starts with 00 (international prefix)
   if (cleaned.startsWith('00')) {
     return '+' + cleaned.slice(2);
   }
 
-  // If 11 digits starting with 0 (common domestic notation in India)
   if (cleaned.length === 11 && cleaned.startsWith('0')) {
     return '+91' + cleaned.slice(1);
   }
 
-  // If standard 10-digit Indian mobile number
   if (cleaned.length === 10 && /^[6-9]\d{9}$/.test(cleaned)) {
     return '+91' + cleaned;
   }
 
-  // Fallback: prepend + if only digits
   return cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
 }
 
@@ -224,7 +218,6 @@ async function sendSms({ to, message, deviceId, simNumber, maxRetries = 2 }) {
 
   while (attempt <= maxRetries) {
     try {
-      // 10-second request timeout using AbortSignal to avoid hanging requests
       const response = await fetch(targetUrl, {
         method: 'POST',
         headers: {
@@ -245,7 +238,6 @@ async function sendSms({ to, message, deviceId, simNumber, maxRetries = 2 }) {
       }
 
       if (response.ok) {
-        // Successful response returns { id: "...", state: "Pending" | "Sent" | "Delivered", recipients: [...] }
         const messageId = resData.id || (resData.recipients && resData.recipients[0] && resData.recipients[0].id) || 'GATEWAY_ACCEPTED';
         const state = resData.state || 'Pending';
 
@@ -261,7 +253,6 @@ async function sendSms({ to, message, deviceId, simNumber, maxRetries = 2 }) {
           raw: resData,
         };
       } else if (response.status === 401 || response.status === 403) {
-        // Permanent error: Bad credentials
         console.error(`[SMS_GATEWAY_AUTH_FAILURE] Authentication failed with HTTP ${response.status}. Permanent error — will NOT retry.`);
         return {
           success: false,
@@ -271,7 +262,6 @@ async function sendSms({ to, message, deviceId, simNumber, maxRetries = 2 }) {
           raw: resData,
         };
       } else if (response.status === 400 || response.status === 422) {
-        // Permanent error: Invalid payload
         const errorMsg = resData.message || resData.error || `Bad request (HTTP ${response.status})`;
         console.error(`[SMS_GATEWAY_REJECTED] Bad request to gateway: ${errorMsg}. Permanent error — will NOT retry.`);
         return {
@@ -282,7 +272,6 @@ async function sendSms({ to, message, deviceId, simNumber, maxRetries = 2 }) {
           raw: resData,
         };
       } else if (response.status === 429) {
-        // Transient error: Rate limit
         const errorMsg = 'Rate limit exceeded on SMS Gateway (HTTP 429).';
         console.warn(`[SMS_GATEWAY_RATE_LIMIT] ${errorMsg}`);
         lastResult = {
@@ -293,7 +282,6 @@ async function sendSms({ to, message, deviceId, simNumber, maxRetries = 2 }) {
           raw: resData,
         };
       } else if (response.status >= 500 && response.status <= 504) {
-        // Transient error: Gateway server error
         const errorMsg = resData.message || `Gateway server error (HTTP ${response.status})`;
         console.warn(`[SMS_GATEWAY_SERVER_ERROR] HTTP ${response.status}: ${errorMsg}`);
         lastResult = {
@@ -304,7 +292,6 @@ async function sendSms({ to, message, deviceId, simNumber, maxRetries = 2 }) {
           raw: resData,
         };
       } else {
-        // Other unexpected gateway error
         const errorMsg = resData.message || resData.error || `Gateway error (HTTP ${response.status})`;
         console.error(`[SMS_GATEWAY_REJECTED] Gateway returned HTTP ${response.status}: ${errorMsg}`);
         return {
@@ -333,7 +320,6 @@ async function sendSms({ to, message, deviceId, simNumber, maxRetries = 2 }) {
       };
     }
 
-    // Check if eligible for bounded exponential retry
     if (attempt < maxRetries && lastResult && isTransientFailure(lastResult.errorCategory)) {
       attempt++;
       const backoffDelay = attempt === 1 ? 1000 : 2500;
@@ -344,7 +330,6 @@ async function sendSms({ to, message, deviceId, simNumber, maxRetries = 2 }) {
     }
   }
 
-  // If retries exhausted
   console.error(`[SMS_GATEWAY_FAILED] Dispatch exhausted all attempts for ${maskPhone(normalizedTo)}. Category: ${lastResult?.errorCategory}`);
   return lastResult || {
     success: false,
@@ -362,7 +347,6 @@ function verifyWebhookSignature({ rawBody, timestamp, signature, secret }) {
   if (!secret) return true; // If no webhook secret configured, pass through
   if (!timestamp || !signature) return false;
 
-  // Check timestamp freshness (within 5 minutes) to protect against replay attacks
   const tsNumber = parseInt(timestamp, 10);
   const now = Math.floor(Date.now() / 1000);
   if (isNaN(tsNumber) || Math.abs(now - tsNumber) > 300) {
@@ -426,7 +410,6 @@ async function processWebhookEvent(eventData) {
       return { updated: false, reason: `Ignored event type: ${event}` };
   }
 
-  // Update notification record in DB
   const updateQuery = errorMessage
     ? `UPDATE sos_notifications 
        SET status = $1, error_message = $2 
@@ -444,7 +427,6 @@ async function processWebhookEvent(eventData) {
     return { updated: false, reason: `No notification log found matching messageId ${messageId}` };
   }
 
-  // Recalculate parent SOS incident's notification_status
   const sosId = notifResult.rows[0].sos_id;
   await recalculateIncidentNotificationStatus(sosId);
 

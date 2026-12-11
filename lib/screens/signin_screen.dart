@@ -38,7 +38,6 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _handleSignIn() async {
-    // Clear any previous error message
     setState(() {
       _errorMessage = null;
     });
@@ -63,7 +62,6 @@ class _SignInScreenState extends State<SignInScreen> {
     });
 
     if (result['success'] == true) {
-      // Show success feedback
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: const Color(0xFF301427),
@@ -79,7 +77,6 @@ class _SignInScreenState extends State<SignInScreen> {
         ),
       );
 
-      // Navigate to the DashboardScreen
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
           pageBuilder: (context, animation, secondaryAnimation) =>
@@ -102,7 +99,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Custom light theme configuration matching your exact CSS and Tailwind colors
     final lightTheme = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
@@ -155,7 +151,6 @@ class _SignInScreenState extends State<SignInScreen> {
       child: Scaffold(
         body: Stack(
           children: [
-            // 1. Background Subtle Atmospheric blur spheres
             Positioned(
               top: -150,
               right: -150,
@@ -195,7 +190,6 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
             ),
 
-            // Language Selector Pill
             Positioned(
               top: 8,
               right: 12,
@@ -226,7 +220,6 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
             ),
 
-            // 2. Main content scroll area
             SafeArea(
               child: Center(
                 child: SingleChildScrollView(
@@ -239,22 +232,17 @@ class _SignInScreenState extends State<SignInScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        // Header Section
                         _buildHeader(),
                         const SizedBox(height: 16),
 
-                        // Signin Form Card
                         _buildFormCard(),
                         const SizedBox(height: 16),
 
-                        // Error Card displayed above social login buttons
                         _buildErrorCard(),
 
-                        // Social Authentication Separator & Buttons
                         _buildSocialSection(),
                         const SizedBox(height: 24),
 
-                        // Footer Navigation Links
                         _buildFooter(),
                         const SizedBox(height: 12),
                       ],
@@ -272,7 +260,6 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget _buildHeader() {
     return Column(
       children: [
-        // Logo Container
         Container(
           width: 64,
           height: 64,
@@ -340,7 +327,6 @@ class _SignInScreenState extends State<SignInScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Email Address Input
             Text(
               AppLocalizations.of(context).emailAddress,
               style: TextStyle(
@@ -373,7 +359,6 @@ class _SignInScreenState extends State<SignInScreen> {
             ),
             const SizedBox(height: 12),
 
-            // Password Input
             Text(
               AppLocalizations.of(context).password,
               style: TextStyle(
@@ -419,7 +404,6 @@ class _SignInScreenState extends State<SignInScreen> {
             ),
             const SizedBox(height: 18),
 
-            // Sign In Submit Button
             SizedBox(
               width: double.infinity,
               height: 48,
@@ -503,7 +487,6 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget _buildSocialSection() {
     return Column(
       children: [
-        // "Or continue with" divider
         Row(
           children: [
             const Expanded(child: Divider(color: Color(0xFFD1C3C9))),
@@ -524,7 +507,6 @@ class _SignInScreenState extends State<SignInScreen> {
         ),
         const SizedBox(height: 12),
 
-        // Google button
         SizedBox(
           width: double.infinity,
           height: 48,
@@ -604,7 +586,6 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 }
 
-// Custom widget to animate focus scaling (increases size by 1% on focus)
 class _FocusScaleWrapper extends StatefulWidget {
   final FocusNode focusNode;
   final Widget child;

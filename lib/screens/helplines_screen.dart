@@ -20,7 +20,6 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
   String? _detectedLocationLabel;
   String _selectedRegion = 'All India (National)';
 
-  // ── Color Palette ─────────────────────────────────────────────────────────
   static const Color _primary = Color(0xFF301427);
   static const Color _surface = Color(0xFFFCF8F9);
   static const Color _cardBg = Colors.white;
@@ -262,27 +261,21 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Location Context & Quick Status Pill
               _buildLocationStatusPill(),
               const SizedBox(height: 12),
 
-              // 2. Search & Filter Bar
               _buildSearchBar(),
               const SizedBox(height: 14),
 
-              // 3. Hardware Rapid Trigger Shortcut Banner
               _buildHardwareShortcutBanner(),
               const SizedBox(height: 16),
 
-              // 4. Apex National Lifeline 112 Super Card
               _buildNational112Card(),
               const SizedBox(height: 20),
 
-              // 4b. Location-Based Safety Helplines
               _buildRegionalHelplinesSection(),
               const SizedBox(height: 24),
 
-              // 5. Rapid Assistance Cards Title
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -307,11 +300,9 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Rapid Cards List
               _buildRapidAssistanceGrid(),
               const SizedBox(height: 24),
 
-              // 6. Specialized Directories (Accordions)
               Text(
                 AppLocalizations.of(
                   context,
@@ -338,9 +329,6 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 1. Location Context & Status
-  // ──────────────────────────────────────────────────────────────────────────
   Widget _buildLocationStatusPill() {
     final locationText = _isDetectingLocation
         ? 'Detecting your location...'
@@ -418,9 +406,6 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 2. Search & Filter Bar
-  // ──────────────────────────────────────────────────────────────────────────
   Widget _buildSearchBar() {
     return Container(
       decoration: BoxDecoration(
@@ -458,9 +443,6 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 3. Hardware Rapid Trigger Shortcut Banner
-  // ──────────────────────────────────────────────────────────────────────────
   Widget _buildHardwareShortcutBanner() {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -533,9 +515,6 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 4. Apex National Lifeline 112 Super Card
-  // ──────────────────────────────────────────────────────────────────────────
   Widget _buildNational112Card() {
     if (_searchQuery.isNotEmpty &&
         !'112 national emergency police fire ambulance'.contains(
@@ -637,7 +616,6 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Metadata Badges
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -658,7 +636,6 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Action Buttons
           Row(
             children: [
               Expanded(
@@ -713,9 +690,6 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 4b. Location-Based Safety Helplines
-  // ──────────────────────────────────────────────────────────────────────────
   Widget _buildRegionalHelplinesSection() {
     final entries = RegionalHelplinesData.getHelplinesForRegion(_selectedRegion)
         .where((entry) {
@@ -912,9 +886,6 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 5. Rapid Assistance Cards Grid
-  // ──────────────────────────────────────────────────────────────────────────
   Widget _buildRapidAssistanceGrid() {
     final l10n = AppLocalizations.of(context);
     final List<Map<String, dynamic>> items = [
@@ -1105,7 +1076,6 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
           ),
           const SizedBox(height: 10),
 
-          // Badges
           Wrap(
             spacing: 6,
             runSpacing: 4,
@@ -1125,7 +1095,6 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Buttons
           Row(
             children: [
               Expanded(
@@ -1210,9 +1179,6 @@ class _HelplinesScreenState extends State<HelplinesScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 6. Specialized Directories (Accordions)
-  // ──────────────────────────────────────────────────────────────────────────
   Widget _buildSpecializedDirectories() {
     final l10n = AppLocalizations.of(context);
     return Column(

@@ -8,7 +8,6 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Determine screen width for responsive rendering
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth >= 1024;
 
@@ -40,7 +39,6 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Logo & Avatar Section
                 Row(
                   children: [
                     Container(
@@ -67,7 +65,6 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    // ActionGen Gradient Text
                     ShaderMask(
                       shaderCallback: (bounds) => const LinearGradient(
                         colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
@@ -85,7 +82,6 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ],
                 ),
 
-                // Desktop Navigation Links
                 if (isDesktop)
                   Row(
                     children: [
@@ -95,7 +91,6 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
                     ],
                   ),
 
-                // Notification Bell Icon
                 IconButton(
                   onPressed: () => NotificationsSheet.show(context),
                   icon: const Icon(

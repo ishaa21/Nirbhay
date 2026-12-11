@@ -31,19 +31,15 @@ const SUPPORTED_CATEGORIES = {
   all: 'all',
 };
 
-// In-memory cache for nearby places: `${latGrid}_${lngGrid}_${category}_${radiusGrid}` -> { timestamp, places }
 const placesCache = new Map();
 const PLACES_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes (safety facilities are static)
 
-// In-memory cache for reverse geocode: `${latGrid}_${lngGrid}` -> { timestamp, data }
 const reverseCache = new Map();
 const REVERSE_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
-// In-flight request deduplication map to prevent race conditions & duplicate upstream hits
 const inflightPlaces = new Map();
 const inflightReverse = new Map();
 
-// In-memory sliding window rate limiter: IP -> Array of timestamps
 const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 40; // 40 requests per minute per IP
@@ -157,7 +153,6 @@ function normalizePlaceItem(item, userLat, userLng) {
     defaultName = 'Fire Station';
   }
 
-  // Name: check tags.name, item.name, or first part of display_name
   const name =
     tags.name && tags.name.trim().length > 0
       ? tags.name.trim()
@@ -167,7 +162,6 @@ function normalizePlaceItem(item, userLat, userLng) {
       ? item.display_name.split(',')[0].trim()
       : defaultName;
 
-  // Address
   let address = item.display_name || null;
   if (!address && (tags['addr:street'] || tags['addr:suburb'] || tags['addr:city'])) {
     const parts = [
@@ -180,7 +174,6 @@ function normalizePlaceItem(item, userLat, userLng) {
     if (parts.length > 0) address = parts.join(', ');
   }
 
-  // Phone extraction across common OSM tags
   let rawPhone =
     tags['contact:phone'] ||
     tags.phone ||
@@ -204,7 +197,6 @@ function normalizePlaceItem(item, userLat, userLng) {
     }
   }
 
-  // Opening hours
   const openingHours = tags.opening_hours || item.extratags?.opening_hours || null;
   let isOpen = null;
   if (openingHours) {
@@ -315,7 +307,6 @@ out center ${limit * 2};`;
         continue; // Try secondary mirror
       }
     } catch (_) {
-      // Endpoint error or timeout, continue to mirror
     }
   }
 
@@ -353,10 +344,8 @@ async function fetchFromNominatim(lat, lng, radius, category, limit) {
         }
       }
     } catch (_) {
-      // Graceful category fallback
     }
 
-    // Spacing between requests if querying multiple categories to respect 1 req/sec policy
     if (i < targetCategories.length - 1) {
       await new Promise((resolve) => setTimeout(resolve, 800));
     }
@@ -369,7 +358,6 @@ async function fetchFromNominatim(lat, lng, radius, category, limit) {
  * GET Nearby Places entrypoint with in-flight deduplication & multi-tiered caching.
  */
 async function getNearbyPlaces({ latitude, longitude, category = 'all', radius = 5000, limit = 20, clientIp }) {
-  // 1. Validation
   const coordError = validateCoordinates(latitude, longitude);
   if (coordError) {
     const err = new Error(coordError);
@@ -392,7 +380,6 @@ async function getNearbyPlaces({ latitude, longitude, category = 'all', radius =
   const clampedRadius = Math.min(Math.max(parseInt(radius, 10) || 5000, 500), 20000);
   const clampedLimit = Math.min(Math.max(parseInt(limit, 10) || 20, 1), 50);
 
-  // 2. Client Rate Limiting
   if (clientIp && isRateLimited(clientIp)) {
     const err = new Error('Too many requests. Please wait a moment before searching again.');
     err.status = 429;
@@ -400,7 +387,6 @@ async function getNearbyPlaces({ latitude, longitude, category = 'all', radius =
     throw err;
   }
 
-  // 3. Cache lookup (~300m grid rounding)
   const latGrid = Math.round(latNum * 300) / 300;
   const lngGrid = Math.round(lngNum * 300) / 300;
   const radiusGrid = Math.round(clampedRadius / 500) * 500;
@@ -422,7 +408,6 @@ async function getNearbyPlaces({ latitude, longitude, category = 'all', radius =
     };
   }
 
-  // 4. In-flight request deduplication
   if (inflightPlaces.has(cacheKey)) {
     return await inflightPlaces.get(cacheKey);
   }
@@ -430,12 +415,10 @@ async function getNearbyPlaces({ latitude, longitude, category = 'all', radius =
   const executeQuery = async () => {
     let rawItems = await fetchFromOverpass(latNum, lngNum, clampedRadius, cleanCategory, clampedLimit);
 
-    // Fallback to sequential Nominatim if Overpass endpoints were unreachable
     if (!rawItems || rawItems.length === 0) {
       rawItems = await fetchFromNominatim(latNum, lngNum, clampedRadius, cleanCategory, clampedLimit);
     }
 
-    // Normalize and deduplicate by place id
     const seenIds = new Set();
     const parsedPlaces = [];
 
@@ -452,7 +435,6 @@ async function getNearbyPlaces({ latitude, longitude, category = 'all', radius =
 
     parsedPlaces.sort((a, b) => a.distanceMeters - b.distanceMeters);
 
-    // Save in cache
     placesCache.set(cacheKey, {
       timestamp: Date.now(),
       places: parsedPlaces,
@@ -510,7 +492,6 @@ async function reverseGeocode({ latitude, longitude, clientIp }) {
     throw err;
   }
 
-  // Round to ~300m grid for locality caching
   const latGrid = Math.round(latNum * 300) / 300;
   const lngGrid = Math.round(lngNum * 300) / 300;
   const cacheKey = `rev_${latGrid}_${lngGrid}`;
@@ -611,7 +592,6 @@ async function reverseGeocode({ latitude, longitude, clientIp }) {
         formattedLocation,
       };
     } catch (_) {
-      // Fallback gracefully to GPS coordinate string without failing the dashboard
       const fallbackLocation = `GPS: ${latNum.toFixed(4)}, ${lngNum.toFixed(4)}`;
       return {
         success: true,

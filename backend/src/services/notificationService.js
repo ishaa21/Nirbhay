@@ -247,7 +247,6 @@ async function sendAlertsToUserContacts({ userId, messageBody }) {
  */
 async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, trackingUrl, address, customMessage }) {
   try {
-    // 1. Fetch user's saved emergency contacts where auto_alert is enabled
     const contactsResult = await db.query(
       `SELECT id, name, phone, auto_alert 
        FROM emergency_contacts 
@@ -266,7 +265,6 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
       return { status: 'NO_CONTACTS', sentCount: 0, pendingCount: 0, failedCount: 0, logs: [] };
     }
 
-    // 2. Format alert message content (uses customMessage if provided, else standard SOS message)
     const messageBody = customMessage || buildAlertMessage({ activatedAt, latitude, longitude, trackingUrl, address });
 
     const isTestMode = process.env.SMS_TEST_MODE === 'true' || process.env.SMS_TEST_MODE === '1';
@@ -291,7 +289,6 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
       });
     }
 
-    // 3. Provider Configuration Check (GATEWAY / Twilio legacy path)
     const isGatewayConfigured = smsGateway.isGatewayConfigured();
     const twilioAccountSid = process.env.TWILIO_ACCOUNT_SID;
     const twilioAuthToken = process.env.TWILIO_AUTH_TOKEN;
@@ -312,7 +309,6 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
     let testSmsResult = null;
 
     for (const contact of contacts) {
-      // Determine destination phone number (safely diverted if test mode is active)
       let targetPhone = contact.phone;
       if (isTestMode) {
         if (!testPhoneNumber) {
@@ -329,7 +325,6 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
           continue;
         }
 
-        // In test mode, only send 1 physical SMS to testPhoneNumber for this incident to avoid spamming the test number
         if (testSmsDispatched) {
           console.log(`[SOS TEST MODE] Safe simulation for contact ${contact.name} (${smsGateway.maskPhone(contact.phone)}). Test SMS already dispatched to ${smsGateway.maskPhone(testPhoneNumber)}.`);
           const simulatedStatus = testSmsResult && testSmsResult.success ? 'PENDING' : 'FAILED';
@@ -348,7 +343,6 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
       }
 
       if (!isProviderConfigured) {
-        // Neither Gateway nor Twilio configured — record NOT_CONFIGURED state
         const errorMsg = 'SMS Gateway credentials (SMS_GATEWAY_LOGIN / SMS_GATEWAY_PASSWORD) are not set in environment.';
         console.log(`[SOS NOTIFICATION] Contact: ${contact.name} (${smsGateway.maskPhone(contact.phone)}) | Status: NOT_CONFIGURED`);
 
@@ -361,7 +355,6 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
         notificationLogs.push(insertRes.rows[0]);
         failedCount++;
       } else if (isGatewayConfigured) {
-        // Dispatch via Android SMS Gateway
         try {
           const gatewayResult = await smsGateway.sendSms({
             to: targetPhone,
@@ -374,8 +367,6 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
           }
 
           if (gatewayResult.success) {
-            // Note: An accepted request in sms-gate.app enters state 'Pending' on the gateway server
-            // until the Android device picks it up. As required: do not falsely claim delivery!
             const mappedStatus = gatewayResult.state?.toUpperCase() === 'SENT' ? 'SENT' : 'PENDING';
             console.log(`[SOS NOTIFICATION] SMS enqueued to ${contact.name} (${smsGateway.maskPhone(targetPhone)}). Gateway ID: ${gatewayResult.messageId}, State: ${mappedStatus}`);
 
@@ -415,7 +406,6 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
           failedCount++;
         }
       } else if (isTwilioConfigured) {
-        // Fallback to Twilio provider
         try {
           const authString = Buffer.from(`${twilioAccountSid}:${twilioAuthToken}`).toString('base64');
           const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${twilioAccountSid}/Messages.json`;
@@ -473,7 +463,6 @@ async function sendSosAlerts({ sosId, userId, latitude, longitude, activatedAt, 
       }
     }
 
-    // 4. Update overall incident notification status
     let finalStatus = 'SENT';
     const totalSuccess = sentCount + pendingCount;
 
@@ -538,11 +527,9 @@ No further emergency response is required for this alert.`;
  */
 async function sendSosResolvedAlerts({ sosId, userId, resolvedAt, latitude = null, longitude = null }) {
   try {
-    // 1. Fetch user's name
     const userRes = await db.query(`SELECT full_name FROM users WHERE id = $1`, [userId]);
     const userName = userRes.rows[0]?.full_name || 'The user';
 
-    // 1b. Determine last valid SOS coordinates (prefer latest breadcrumb, fall back to incident)
     let resolvedLat = latitude;
     let resolvedLng = longitude;
     const latestLocRes = await db.query(
@@ -558,7 +545,6 @@ async function sendSosResolvedAlerts({ sosId, userId, resolvedAt, latitude = nul
       resolvedLng = latestLocRes.rows[0].longitude;
     }
 
-    // 2. Fetch emergency contacts with auto_alert = true
     const contactsRes = await db.query(
       `SELECT id, name, phone, auto_alert 
        FROM emergency_contacts 

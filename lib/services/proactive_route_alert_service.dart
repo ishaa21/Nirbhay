@@ -26,25 +26,19 @@ class ProactiveRouteAlertService {
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
-  // User preference state
   bool _isEnabled = true;
   int _warningDistanceMeters = 500;
   bool _vibrate = true;
   bool _sound = true;
 
-  // Active in-memory alerts
   final ValueNotifier<SafetyHotspotModel?> activeAlertNotifier =
       ValueNotifier<SafetyHotspotModel?>(null);
   final ValueNotifier<List<SafetyHotspotModel>> upcomingAlertsNotifier =
       ValueNotifier<List<SafetyHotspotModel>>([]);
 
-  // State machine for alert deduplication and tier tracking
-  // hotspotId -> highest tier alerted ('EARLY', 'APPROACHING', 'INSIDE')
   final Map<String, String> _alertedTiers = {};
-  // hotspotId -> last time alerted
   final Map<String, DateTime> _lastAlertTimestamps = {};
 
-  // Cache for hotspots to avoid hitting backend every GPS update
   List<SafetyHotspotModel> _cachedHotspots = [];
   DateTime? _lastHotspotFetchTime;
   Position? _lastEvaluatedPosition;
@@ -83,7 +77,6 @@ class ProactiveRouteAlertService {
       debugPrint('[RouteAlertService] Error loading prefs: $e');
     }
 
-    // Bind to LocationUpdateService to automatically monitor position during journeys
     if (_trackingListener != null) {
       LocationUpdateService().statusNotifier.removeListener(_trackingListener!);
     }
@@ -95,7 +88,6 @@ class ProactiveRouteAlertService {
     };
     LocationUpdateService().statusNotifier.addListener(_trackingListener!);
 
-    // Start continuous background geofence listener for proactive danger notifications
     _startContinuousPositionMonitoring();
   }
 
@@ -173,7 +165,6 @@ class ProactiveRouteAlertService {
 
     _lastEvaluatedPosition = position;
 
-    // Refresh hotspot cache if older than 90 seconds or user moved > 1km from last fetch
     final now = DateTime.now();
     final cacheExpired =
         _lastHotspotFetchTime == null ||
@@ -228,18 +219,15 @@ class ProactiveRouteAlertService {
         hotspot.longitude,
       );
 
-      // If user has moved far away (> 700m), clear encounter history so they can be re-alerted next time
       if (distMeters > _warningDistanceMeters + 250) {
         _alertedTiers.remove(hotspot.id);
         _lastAlertTimestamps.remove(hotspot.id);
         continue;
       }
 
-      // Check if within warning horizon
       if (distMeters <= _warningDistanceMeters + hotspot.radiusMeters) {
         upcoming.add(hotspot);
 
-        // Determine current proximity tier
         String currentTier = 'EARLY';
         if (distMeters <= hotspot.radiusMeters + 80) {
           currentTier = 'INSIDE';
@@ -247,7 +235,6 @@ class ProactiveRouteAlertService {
           currentTier = 'APPROACHING';
         }
 
-        // Deduplication & tier progression check
         final lastTier = _alertedTiers[hotspot.id];
         final lastTime = _lastAlertTimestamps[hotspot.id];
         final cooldownElapsed =

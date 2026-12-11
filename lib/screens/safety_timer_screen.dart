@@ -6,20 +6,6 @@ import '../services/safety_timer_service.dart';
 import 'signin_screen.dart';
 import '../l10n/app_localizations.dart';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// SafetyTimerScreen
-//
-// Full backend-integrated Safety Timer screen.
-//   • Fetches any active timer from the server on load (recovery after restart).
-//   • Selectable durations: 5, 15, 30, 60 minutes.
-//   • Actions while ACTIVE: Check In (safe), Extend (+5/+15/+30/+60), Cancel.
-//   • Server-side expiry detection — countdown is local feedback;
-//     authoritative detection runs on the backend cron scheduler.
-//   • Pre-expiry notification (haptic, sound, visual urgent banner).
-//   • Clear onboarding explaining connectivity & SMS gateway requirements.
-//   • Handles offline status, session expiry, and extensions.
-// ─────────────────────────────────────────────────────────────────────────────
-
 class SafetyTimerScreen extends StatefulWidget {
   const SafetyTimerScreen({super.key});
 
@@ -29,7 +15,6 @@ class SafetyTimerScreen extends StatefulWidget {
 
 class _SafetyTimerScreenState extends State<SafetyTimerScreen>
     with SingleTickerProviderStateMixin {
-  // ── Color tokens ──────────────────────────────────────────────────────────
   static const Color _primary = Color(0xFF301427);
   static const Color _surface = Color(0xFFFCF8F9);
   static const Color _cardBg = Color(0xFFFFFFFF);
@@ -43,23 +28,19 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
   static const Color _successColor = Color(0xFF2E7D32);
   static const Color _urgentBg = Color(0xFFFFEBEE);
 
-  // ── State ─────────────────────────────────────────────────────────────────
   bool _loadingInitial = true;
   bool _processing = false; // API call in progress
   SafetyTimerModel? _activeTimer;
   int _selectedMinutes = 30;
   int _timeLeftSeconds = 30 * 60;
   Timer? _countdownTimer;
-  // Custom timer input handling
   bool _customMode = false;
   final TextEditingController _customController = TextEditingController();
   bool _preExpiryAlertFired = false;
 
-  // ── Pulse animation ───────────────────────────────────────────────────────
   late AnimationController _pulseController;
   late Animation<double> _pulseAnim;
 
-  // ── Config ────────────────────────────────────────────────────────────────
   static const List<int> _durations = [5, 15, 30, 60];
   static const List<int> _extensions = [5, 15, 30, 60];
 
@@ -83,8 +64,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
     _customController.dispose();
     super.dispose();
   }
-
-  // ── Backend interactions ──────────────────────────────────────────────────
 
   Future<void> _loadActiveTimer() async {
     setState(() => _loadingInitial = true);
@@ -125,7 +104,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
       setState(() {
         if (_timeLeftSeconds > 0) {
           _timeLeftSeconds--;
-          // Pre-expiry notification check: 60s remaining
           if (_timeLeftSeconds <= 60 && !_preExpiryAlertFired) {
             _preExpiryAlertFired = true;
             _notifyUserPreExpiry();
@@ -195,7 +173,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
   }
 
   Future<void> _handleStart() async {
-    // Ensure custom minutes are applied if set
     if (_customMode && _customController.text.isNotEmpty) {
       final customVal = int.tryParse(_customController.text.trim());
       if (customVal != null && customVal > 0) {
@@ -599,8 +576,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
     );
   }
 
-  // ── Formatting ────────────────────────────────────────────────────────────
-
   String _formatTime(int seconds) {
     final h = seconds ~/ 3600;
     final m = (seconds % 3600) ~/ 60;
@@ -619,8 +594,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
   }
 
   bool get _isRunning => _activeTimer != null && _activeTimer!.isActive;
-
-  // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -667,7 +640,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
                       if (!_isRunning) ...[
                         _buildDurationSelector(),
                         const SizedBox(height: 12),
-                        // Custom duration chip
                         Material(
                           color: Colors.transparent,
                           child: InkWell(
@@ -765,8 +737,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
       ),
     );
   }
-
-  // ── Widgets ───────────────────────────────────────────────────────────────
 
   Widget _buildHeader() {
     return Column(
@@ -928,7 +898,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Pulse glow
             ScaleTransition(
               scale: _pulseAnim,
               child: Container(
@@ -940,7 +909,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
                 ),
               ),
             ),
-            // Progress ring
             SizedBox(
               width: 210,
               height: 210,
@@ -954,7 +922,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
                 strokeCap: StrokeCap.round,
               ),
             ),
-            // Center content
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1306,7 +1273,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
   Widget _buildActiveActions() {
     return Column(
       children: [
-        // Check In — prominent
         SizedBox(
           width: double.infinity,
           height: 58,
@@ -1348,7 +1314,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
           ),
         ),
         const SizedBox(height: 12),
-        // Extend + Cancel row
         Row(
           children: [
             Expanded(
@@ -1417,7 +1382,6 @@ class _SafetyTimerScreenState extends State<SafetyTimerScreen>
       return const SizedBox.shrink();
     }
 
-    // Active timer status card
     final expiry = _activeTimer!.expiresAt.toLocal();
     final expiryStr =
         '${expiry.hour.toString().padLeft(2, '0')}:${expiry.minute.toString().padLeft(2, '0')}';

@@ -101,7 +101,6 @@ const updateContact = async (req, res) => {
         const userId = req.userId;
         const contactId = req.params.id;
 
-        // Verify contact existence & user ownership
         const checkRes = await db.query(
             'SELECT * FROM emergency_contacts WHERE id = $1 AND user_id = $2',
             [contactId, userId]
@@ -158,7 +157,6 @@ const deleteContact = async (req, res) => {
         const userId = req.userId;
         const contactId = req.params.id;
 
-        // Enforce ownership directly in parameterized DELETE query
         const deleteRes = await db.query(
             'DELETE FROM emergency_contacts WHERE id = $1 AND user_id = $2 RETURNING id',
             [contactId, userId]

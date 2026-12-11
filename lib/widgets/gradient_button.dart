@@ -44,7 +44,6 @@ class _GradientButtonState extends State<GradientButton>
 
   @override
   Widget build(BuildContext context) {
-    // Under hover, apply additional scale
     final hoverScale = _isHovered ? 1.02 : 1.0;
 
     return MouseRegion(

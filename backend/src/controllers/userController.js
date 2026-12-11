@@ -53,7 +53,6 @@ const updateProfile = async (req, res) => {
     const userId = req.userId;
     const { fullName, email, phone } = req.body;
 
-    // Fetch existing user
     const existingUserRes = await db.query('SELECT * FROM users WHERE id = $1', [userId]);
     if (existingUserRes.rows.length === 0) {
       return res.status(404).json({
@@ -63,7 +62,6 @@ const updateProfile = async (req, res) => {
 
     const currentProfile = existingUserRes.rows[0];
 
-    // Determine target values (preserve existing if not provided)
     const targetName = fullName !== undefined ? fullName : (req.body.full_name !== undefined ? req.body.full_name : undefined);
     const newFullName = targetName !== undefined ? targetName.trim() : currentProfile.full_name;
     const newEmail = email !== undefined ? email.trim().toLowerCase() : currentProfile.email;
@@ -82,7 +80,6 @@ const updateProfile = async (req, res) => {
       });
     }
 
-    // Check if new email conflicts with another user
     if (newEmail !== currentProfile.email) {
       const emailCheck = await db.query('SELECT id FROM users WHERE email = $1 AND id != $2', [
         newEmail,
@@ -98,7 +95,6 @@ const updateProfile = async (req, res) => {
     const targetLang = req.body.preferredLanguage !== undefined ? req.body.preferredLanguage : req.body.preferred_language;
     const newLang = (targetLang && ['en', 'hi', 'gu'].includes(targetLang.trim())) ? targetLang.trim() : currentProfile.preferred_language || 'en';
 
-    // Execute update
     const updateResult = await db.query(
       `UPDATE users
        SET full_name = $1, email = $2, phone = $3, preferred_language = $4, updated_at = CURRENT_TIMESTAMP

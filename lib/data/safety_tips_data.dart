@@ -30,7 +30,6 @@ const List<String> kSafetyTipCategories = [
 ];
 
 const List<SafetyTipItem> kCuratedSafetyTips = [
-  // 1. Personal safety
   SafetyTipItem(
     category: 'Personal safety',
     title: 'Your Daily Safety Tip',
@@ -57,7 +56,6 @@ const List<SafetyTipItem> kCuratedSafetyTips = [
     message: 'Minimize looking down at your phone while walking in unfamiliar or quiet streets.',
   ),
 
-  // 2. Travel safety
   SafetyTipItem(
     category: 'Travel safety',
     title: 'Your Daily Safety Tip',
@@ -84,7 +82,6 @@ const List<SafetyTipItem> kCuratedSafetyTips = [
     message: 'Keep a small amount of emergency cash and a backup ID card separate from your main wallet.',
   ),
 
-  // 3. Public transport safety
   SafetyTipItem(
     category: 'Public transport safety',
     title: 'Your Daily Safety Tip',
@@ -111,7 +108,6 @@ const List<SafetyTipItem> kCuratedSafetyTips = [
     message: 'Note the coach or bus number when boarding so you can share it quickly if needed.',
   ),
 
-  // 4. Digital and online safety
   SafetyTipItem(
     category: 'Digital and online safety',
     title: 'Digital Safety Tip',
@@ -138,7 +134,6 @@ const List<SafetyTipItem> kCuratedSafetyTips = [
     message: 'Use a strong screen lock PIN or biometrics and keep lock-screen message previews hidden.',
   ),
 
-  // 5. Emergency preparedness
   SafetyTipItem(
     category: 'Emergency preparedness',
     title: 'Stay Aware, Stay Safe',
@@ -165,7 +160,6 @@ const List<SafetyTipItem> kCuratedSafetyTips = [
     message: 'Note the nearest police station, hospital, or 24-hour store along your regular commute.',
   ),
 
-  // 6. Night-time safety
   SafetyTipItem(
     category: 'Night-time safety',
     title: 'Night Safety Tip',
@@ -192,7 +186,6 @@ const List<SafetyTipItem> kCuratedSafetyTips = [
     message: 'Use Nirbhay Share Journey when travelling late so trusted contacts can follow your route.',
   ),
 
-  // 7. Stranger awareness
   SafetyTipItem(
     category: 'Stranger awareness',
     title: 'Your Daily Safety Tip',
@@ -219,7 +212,6 @@ const List<SafetyTipItem> kCuratedSafetyTips = [
     message: 'Use the Instant Fake Call feature if you need a polite, immediate excuse to step away.',
   ),
 
-  // 8. Location-sharing safety
   SafetyTipItem(
     category: 'Location-sharing safety',
     title: 'Location Sharing Tip',
@@ -246,7 +238,6 @@ const List<SafetyTipItem> kCuratedSafetyTips = [
     message: 'Keep background location permission enabled for Nirbhay so live tracking works if your screen locks.',
   ),
 
-  // 9. Self-protection awareness
   SafetyTipItem(
     category: 'Self-protection awareness',
     title: 'Your Daily Safety Tip',
@@ -273,7 +264,6 @@ const List<SafetyTipItem> kCuratedSafetyTips = [
     message: 'Keep one hand free whenever possible while carrying bags or groceries.',
   ),
 
-  // 10. Emergency contact preparedness
   SafetyTipItem(
     category: 'Emergency contact preparedness',
     title: 'Emergency Contact Tip',

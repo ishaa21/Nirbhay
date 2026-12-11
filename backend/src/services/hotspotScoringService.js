@@ -20,24 +20,17 @@ const CATEGORY_WEIGHTS = {
   HELPFUL_INFO: 0.15,
 };
 
-// Earth radius in meters for geospatial calculations
 const EARTH_RADIUS_METERS = 6371000;
 
-// ── Phase 2 Heatmap Density Named Constants ─────────────────────────────────
-// Report score = 1 + 0.25 x confirmations, with a maximum of 2.
 const CONFIRMATION_WEIGHT = 0.25;
 const MAX_REPORT_SCORE = 2.0;
 
-// Density radius R = 250 m (real Haversine distance)
 const DENSITY_RADIUS_METERS = 250;
 
-// Fixed Density Thresholds (never normalised by dataset maximum)
-// Score below 2: Green (Low). 2 to below 4: Yellow (Moderate). 4 to below 7: Orange (Elevated). 7 or more: Red (High).
 const DENSITY_THRESHOLDS = {
   LOW_MAX: 2.0,       // < 2.0: Green (Low)
   MODERATE_MAX: 4.0,  // 2.0 to < 4.0: Yellow (Moderate)
   ELEVATED_MAX: 7.0,  // 4.0 to < 7.0: Orange (Elevated)
-  // >= 7.0: Red (High)
 };
 
 /**
@@ -168,7 +161,6 @@ function clusterReports(reports, clusterThresholdMeters = DENSITY_RADIUS_METERS)
 function computeHotspotDetails(cluster, referenceDate = new Date()) {
   if (!cluster || cluster.length === 0) return null;
 
-  // Group by author to prevent manipulation from a single user
   const authorMap = new Map();
   const categoryCounts = {};
   let totalUpvotes = 0;
@@ -207,7 +199,6 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
   const centerLat = cluster.length === 1 ? parseFloat(cluster[0].latitude) : (sumLat / cluster.length);
   const centerLng = cluster.length === 1 ? parseFloat(cluster[0].longitude) : (sumLng / cluster.length);
 
-  // Determine radius in meters to cover all cluster reports (min 150m, max 400m)
   let maxDistFromCenter = 0;
   for (const report of cluster) {
     const d = haversineDistanceMeters(
@@ -220,23 +211,19 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
   }
   const radiusMeters = Math.min(400, Math.max(150, Math.round(maxDistFromCenter + 50)));
 
-  // Calculate author-deduplicated score
   let baseScore = 0;
   for (const [, userReports] of authorMap.entries()) {
-    // Sort reports by severity * recency descending so primary report gets full weight
     userReports.sort((a, b) => {
       const wA = (CATEGORY_WEIGHTS[a.category] || 0.5) * getRecencyDecay(a.created_at, referenceDate);
       const wB = (CATEGORY_WEIGHTS[b.category] || 0.5) * getRecencyDecay(b.created_at, referenceDate);
       return wB - wA;
     });
 
-    // First report from user gets 100% of its recency-weighted score
     const primary = userReports[0];
     const primaryWeight = CATEGORY_WEIGHTS[primary.category] || 0.5;
     const primaryDecay = getRecencyDecay(primary.created_at, referenceDate);
     baseScore += primaryWeight * primaryDecay;
 
-    // Any subsequent reports from the same user are heavily discounted (15% max)
     for (let k = 1; k < userReports.length; k++) {
       const extra = userReports[k];
       const extraWeight = CATEGORY_WEIGHTS[extra.category] || 0.5;
@@ -245,23 +232,18 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
     }
   }
 
-  // Community confirmation bonus (capped at +1.5)
   const confirmationBonus = Math.min(1.0, totalConfirmations * 0.25) + Math.min(0.5, totalUpvotes * 0.05);
 
-  // Dispute penalty (-0.4 per dispute)
   const disputePenalty = totalDisputes * 0.4;
 
-  // If all reports in cluster are expired (baseScore is 0), do not create active hotspot
   if (baseScore <= 0) {
     return null;
   }
 
   const rawScore = Math.round((baseScore + confirmationBonus - disputePenalty) * 10) / 10;
-  // Ensure unexpired report clusters retain minimum display score of 0.5 even if disputed
   const finalScore = Math.max(0.5, rawScore);
   const independentAuthorCount = authorMap.size;
 
-  // Primary Category is the most frequent category (or highest weighted on tie)
   let primaryCategory = 'OTHER';
   let maxCount = -1;
   for (const [cat, count] of Object.entries(categoryCounts)) {
@@ -271,10 +253,6 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
     }
   }
 
-  // Phase 2 Specification:
-  // Density at a point = sum of the scores of reports within radius R of it.
-  // Report score = 1 + 0.25 x confirmations, with a maximum of 2.
-  // Fixed thresholds: < 2 Green, 2 to < 4 Yellow, 4 to < 7 Orange, >= 7 Red.
   let clusterDensityScore = 0;
   for (const r of cluster) {
     const conf = r.confirmations_count ?? r.confirmationsCount ?? 0;
@@ -285,7 +263,6 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
   const riskLevel = getDensityLevel(clusterDensityScore);
   const displayScore = clusterDensityScore;
 
-  // Verification Status
   let verificationStatus = 'COMMUNITY_REPORTED';
   if (totalDisputes >= 2 && totalDisputes >= totalConfirmations) {
     verificationStatus = 'DISPUTED';
@@ -294,10 +271,8 @@ function computeHotspotDetails(cluster, referenceDate = new Date()) {
   }
 
   const topReport = cluster[0];
-  // Deterministic ID based on report ID or center coordinates to 3 decimals
   const id = cluster.length === 1 ? `hotspot_${topReport.id}` : `hotspot_${Math.round(centerLat * 1000)}_${Math.round(centerLng * 1000)}`;
 
-  // Human-readable summary
   const locationName = topReport.location_name || `Area near ${centerLat.toFixed(3)}, ${centerLng.toFixed(3)}`;
   const summary = `${independentAuthorCount} community report${independentAuthorCount > 1 ? 's' : ''} regarding ${primaryCategory.toLowerCase().replace(/_/g, ' ')}.`;
 
@@ -364,12 +339,10 @@ function evaluateRouteProximity(
     hotspot.center.longitude
   );
 
-  // If outside overall search distance, skip
   if (directDistance > warningDistanceMeters + hotspot.radiusMeters) {
     return { isApproaching: false, distanceMeters: directDistance, isAlongRoute: false };
   }
 
-  // Inside hotspot radius
   if (directDistance <= hotspot.radiusMeters) {
     return {
       isApproaching: true,
@@ -379,7 +352,6 @@ function evaluateRouteProximity(
     };
   }
 
-  // If route waypoints provided, check if hotspot is within corridor of any upcoming route segment
   let minDistanceToRoute = directDistance;
   let isAlongRoute = false;
 
@@ -406,11 +378,9 @@ function evaluateRouteProximity(
       }
     }
   } else {
-    // If no multi-point route waypoints, use heading/trajectory if available
     isAlongRoute = directDistance <= corridorWidthMeters + hotspot.radiusMeters;
   }
 
-  // Determine warning tier
   let tier = 'NONE';
   const effectiveDistance = Math.max(0, directDistance - hotspot.radiusMeters);
 
@@ -435,7 +405,6 @@ function evaluateRouteProximity(
  * Calculates perpendicular distance from a point to a line segment in meters.
  */
 function pointToSegmentDistanceMeters(pLat, pLon, aLat, aLon, bLat, bLon) {
-  // Convert spherical coords to local planar approximation in meters
   const dLatA = ((pLat - aLat) * Math.PI) / 180 * EARTH_RADIUS_METERS;
   const dLonA = ((pLon - aLon) * Math.PI) / 180 * EARTH_RADIUS_METERS * Math.cos((aLat * Math.PI) / 180);
 

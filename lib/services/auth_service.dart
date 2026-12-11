@@ -142,12 +142,10 @@ class AuthService {
         await _updateCachedUser(user);
         return user;
       } else {
-        // Token expired or invalid
         await logout();
         return null;
       }
     } catch (e) {
-      // Return cached user if offline (includes timeout)
       return _cachedUser ?? await _loadUserFromStorage();
     }
   }
@@ -242,7 +240,7 @@ class AuthService {
       await _storage.delete(key: _tokenKey);
       await _storage.delete(key: _userKey);
     } catch (e) {
-      // Storage delete error fallback
+      debugPrint('[AuthService] Logout storage clear skipped: $e');
     }
   }
 
@@ -277,8 +275,6 @@ class AuthService {
     }
   }
 
-  // --- Private Helpers ---
-
   Future<void> _saveSession(String token, UserModel user) async {
     _cachedToken = token;
     _cachedUser = user;
@@ -287,7 +283,7 @@ class AuthService {
       await _storage.write(key: _tokenKey, value: token);
       await _storage.write(key: _userKey, value: jsonEncode(user.toJson()));
     } catch (e) {
-      // Fallback in memory
+      debugPrint('[AuthService] Logout storage clear skipped: $e');
     }
   }
 
@@ -297,7 +293,7 @@ class AuthService {
     try {
       await _storage.write(key: _userKey, value: jsonEncode(user.toJson()));
     } catch (e) {
-      // Storage write fallback
+      debugPrint('[AuthService] Logout storage clear skipped: $e');
     }
   }
 

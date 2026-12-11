@@ -241,7 +241,6 @@ class LanguageSelectionScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
-                // Radio indicator
                 Container(
                   width: 24,
                   height: 24,
@@ -258,7 +257,6 @@ class LanguageSelectionScreen extends StatelessWidget {
                       : null,
                 ),
                 const SizedBox(width: 16),
-                // Native name and English name
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,7 +296,6 @@ class LanguageSelectionScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Active Badge
                 if (isSelected)
                   Container(
                     padding: const EdgeInsets.symmetric(

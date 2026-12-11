@@ -2,7 +2,6 @@ import 'dart:math';
 import '../models/task_item.dart';
 
 class AIService {
-  // Initial demo tasks
   final List<TaskItem> _tasks = [
     TaskItem(
       id: '1',
@@ -33,11 +32,9 @@ class AIService {
     }
   }
 
-  // Generates new tasks based on input transcript and appends them
   List<TaskItem> generateTasksFromTranscript(String transcript) {
     if (transcript.trim().isEmpty) return _tasks;
 
-    // Simple heuristic parser for dynamic feeling
     final normalized = transcript.toLowerCase();
     final newTasks = <TaskItem>[];
 
@@ -88,9 +85,7 @@ class AIService {
       );
     }
 
-    // Default general task if none of the keywords match
     if (newTasks.isEmpty) {
-      // Split transcript into lines or limit length for the title
       String title = transcript.split('\n').first;
       if (title.length > 40) {
         title = '${title.substring(0, 37)}...';
@@ -111,7 +106,6 @@ class AIService {
       );
     }
 
-    // Prepend the new tasks so they show up at the top
     _tasks.insertAll(0, newTasks);
     return _tasks;
   }

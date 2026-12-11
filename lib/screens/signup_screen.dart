@@ -47,7 +47,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Future<void> _handleSignUp() async {
-    // Clear any previous error message
     setState(() {
       _errorMessage = null;
     });
@@ -82,7 +81,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     });
 
     if (result['success'] == true) {
-      // Show success feedback
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: const Color(0xFF301427),
@@ -98,7 +96,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
         ),
       );
 
-      // Navigate to the DashboardScreen
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
           pageBuilder: (context, animation, secondaryAnimation) =>
@@ -121,7 +118,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Custom light theme configuration matching your exact CSS and Tailwind colors
     final lightTheme = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
@@ -174,7 +170,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
       child: Scaffold(
         body: Stack(
           children: [
-            // 1. Background Subtle Atmospheric blur spheres
             Positioned(
               top: -150,
               right: -150,
@@ -214,8 +209,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
             ),
 
-            // 2. Main content scroll area
-            // Language Selector Pill
             Positioned(
               top: 8,
               right: 12,
@@ -259,19 +252,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        // Header Section
                         _buildHeader(),
                         const SizedBox(height: 16), // Reduced gap to form
-                        // Signup Form Card
                         _buildFormCard(),
                         const SizedBox(height: 16), // Reduced gap
-                        // Error Card displayed above social login buttons
                         _buildErrorCard(),
 
-                        // Social Authentication Separator & Buttons
                         _buildSocialSection(),
                         const SizedBox(height: 24), // Reduced spacing
-                        // Footer Navigation Links
                         _buildFooter(),
                         const SizedBox(height: 12), // Buffer so it doesn't clip
                       ],
@@ -289,7 +277,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget _buildHeader() {
     return Column(
       children: [
-        // Logo Container (Slightly smaller, 64px instead of 80px)
         Container(
           width: 64,
           height: 64,
@@ -357,7 +344,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Full Name Input
             Text(
               AppLocalizations.of(context).fullName,
               style: TextStyle(
@@ -389,7 +375,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
             ),
             const SizedBox(height: 10), // Reduced field spacing
-            // Email Address Input
             Text(
               AppLocalizations.of(context).emailAddress,
               style: TextStyle(
@@ -430,7 +415,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
             const SizedBox(height: 10),
 
-            // Phone Number Input
             Text(
               AppLocalizations.of(context).phoneNumber,
               style: TextStyle(
@@ -463,7 +447,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
             const SizedBox(height: 10),
 
-            // Password Input
             Text(
               AppLocalizations.of(context).password,
               style: TextStyle(
@@ -516,7 +499,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
             const SizedBox(height: 10),
 
-            // Terms Checkbox (More compact)
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -573,7 +555,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
             const SizedBox(height: 14),
 
-            // Create Account Submit Button (Reduced height to 48px)
             SizedBox(
               width: double.infinity,
               height: 48,
@@ -659,7 +640,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget _buildSocialSection() {
     return Column(
       children: [
-        // "Or sign up with" divider
         Row(
           children: [
             const Expanded(child: Divider(color: Color(0xFFD1C3C9))),
@@ -679,7 +659,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ],
         ),
         const SizedBox(height: 12), // Reduced gap
-        // Google button
         SizedBox(
           width: double.infinity,
           height: 48,
@@ -759,7 +738,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 }
 
-// Custom widget to animate focus scaling (increases size by 1% on focus)
 class _FocusScaleWrapper extends StatefulWidget {
   final FocusNode focusNode;
   final Widget child;

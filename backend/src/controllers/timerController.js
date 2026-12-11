@@ -2,9 +2,6 @@ const crypto = require('crypto');
 const db = require('../config/db');
 const { sendSosAlerts } = require('../services/notificationService');
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Helper: build a timer-expired alert message reusing notificationService format
-// ─────────────────────────────────────────────────────────────────────────────
 function buildTimerExpiredAlertMessage({ expiredAt, latitude, longitude, durationMinutes, trackingUrl }) {
     const timeStr = new Date(expiredAt || Date.now()).toLocaleString('en-IN', {
         timeZone: 'Asia/Kolkata',
@@ -50,7 +47,6 @@ const createTimer = async (req, res) => {
     const locationAt = (cleanLat !== null && cleanLng !== null) ? new Date() : null;
 
     try {
-        // Guard: one ACTIVE timer per user at a time
         const existing = await db.query(
             `SELECT id FROM safety_timers WHERE user_id = $1 AND status = 'ACTIVE' LIMIT 1`,
             [userId]
@@ -313,8 +309,6 @@ const updateTimerLocation = async (req, res) => {
  */
 const processExpiredTimers = async () => {
     try {
-        // Atomic claim: set alert_fired = TRUE only for timers not yet processed.
-        // The WHERE clause filters only ACTIVE + expired + not already fired.
         const claimResult = await db.query(
             `UPDATE safety_timers
        SET alert_fired = TRUE, status = 'EXPIRED', expired_at = CURRENT_TIMESTAMP
@@ -356,7 +350,6 @@ async function handleExpiredTimerAlert(timer) {
     const cleanLng = timer.longitude ? Number(timer.longitude) : null;
     const backendBaseUrl = process.env.BACKEND_BASE_URL || 'https://nirbhay-9d5i.onrender.com';
 
-    // 1. Check if user already has an active SOS incident to prevent duplicate violation of partial index
     let incident;
     const activeIncidentRes = await db.query(
         `SELECT * FROM sos_incidents WHERE user_id = $1 AND status = 'ACTIVE' LIMIT 1`,
@@ -367,7 +360,6 @@ async function handleExpiredTimerAlert(timer) {
         incident = activeIncidentRes.rows[0];
         console.log(`[TIMER ALERT] User ${userId} already has active SOS incident ${incident.id}. Reusing.`);
     } else {
-        // Create emergency SOS incident initiated by the Safety Timer
         const trackingToken = crypto.randomBytes(24).toString('hex');
         const insertQuery = `
             INSERT INTO sos_incidents (user_id, status, latitude, longitude, activated_at, notification_status, tracking_token)
@@ -387,7 +379,6 @@ async function handleExpiredTimerAlert(timer) {
 
     const trackingUrl = incident.tracking_token ? `${backendBaseUrl}/track/${incident.tracking_token}` : null;
 
-    // 2. Format emergency alert message with timestamp, location, and tracking URL
     const alertMessage = buildTimerExpiredAlertMessage({
         expiredAt: timer.expired_at,
         latitude: cleanLat,
@@ -396,9 +387,6 @@ async function handleExpiredTimerAlert(timer) {
         trackingUrl,
     });
 
-    // 3. Dispatch alerts to emergency contacts using notificationService
-    // Respects user consent (auto_alert = true), SMS_TEST_MODE, Android SMS Gateway / Twilio fallback,
-    // and logs each delivery to sos_notifications.
     const alertSummary = await sendSosAlerts({
         sosId: incident.id,
         userId,

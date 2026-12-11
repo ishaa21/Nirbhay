@@ -19,8 +19,6 @@ class JourneyService {
     'com.ishaa21.nirbhay/share',
   );
 
-  // ── Helpers ────────────────────────────────────────────────────────────────
-
   Future<Map<String, String>> _authHeaders() async {
     final token = await AuthService().getToken();
     return {
@@ -43,13 +41,11 @@ class JourneyService {
       }
       if (perm == LocationPermission.deniedForever) return null;
 
-      // Try cached first
       Position? cached;
       try {
         cached = await Geolocator.getLastKnownPosition();
       } catch (_) {}
 
-      // Fresh high-accuracy fix with 5s timeout
       try {
         return await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(
@@ -65,8 +61,6 @@ class JourneyService {
       return null;
     }
   }
-
-  // ── API Methods ────────────────────────────────────────────────────────────
 
   /// Start a new live journey session.
   /// [shareMode] is 'manual' (native share sheet) or 'contacts' (SMS to selected contacts).

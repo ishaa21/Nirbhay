@@ -24,7 +24,6 @@ class TaskCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Checkbox
             Transform.translate(
               offset: const Offset(-4, 0),
               child: Checkbox(
@@ -34,12 +33,10 @@ class TaskCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            // Content
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title and Priority Badge
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -62,7 +59,6 @@ class TaskCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  // Description
                   Text(
                     task.description,
                     style: const TextStyle(
@@ -74,14 +70,12 @@ class TaskCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 12),
-                  // Date and Assignees Stack
                   Wrap(
                     alignment: WrapAlignment.spaceBetween,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 8,
                     runSpacing: 6,
                     children: [
-                      // Due Date
                       Row(
                         mainAxisSize:
                             MainAxisSize.min, // Limit Row width inside Wrap
@@ -103,7 +97,6 @@ class TaskCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      // Assignees overlap stack
                       _buildAssigneesStack(task.assignees),
                     ],
                   ),
@@ -171,16 +164,13 @@ class TaskCard extends StatelessWidget {
   Widget _buildAssigneesStack(List<String> assignees) {
     if (assignees.isEmpty) return const SizedBox.shrink();
 
-    // Limit showable avatars to 3
     final listToShow = assignees.take(3).toList();
     final remainingCount = assignees.length - listToShow.length;
 
     List<Widget> children = [];
     for (int i = 0; i < listToShow.length; i++) {
-      // Overlapping offset
       final double offset = i * 12.0;
 
-      // Color scheme based on index to differentiate
       final Color bg = i == 0
           ? Color(0xFF6366F1)
           : i == 1
@@ -245,7 +235,6 @@ class TaskCard extends StatelessWidget {
       );
     }
 
-    // Calculated total width of stack
     final double stackWidth =
         (listToShow.length * 12.0) + (remainingCount > 0 ? 20.0 : 8.0);
 

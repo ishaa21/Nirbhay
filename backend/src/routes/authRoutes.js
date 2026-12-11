@@ -9,10 +9,8 @@ const authRateLimiter = createRateLimiter({
   message: 'Too many authentication attempts. Please wait a few minutes and try again.',
 });
 
-// Registration Route
 router.post('/register', authRateLimiter, authController.register);
 
-// Login Route
 router.post('/login', authRateLimiter, authController.login);
 
 module.exports = router;

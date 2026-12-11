@@ -195,7 +195,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
           ),
           child: Column(
             children: [
-              // Drag Handle
               Center(
                 child: Container(
                   width: 38,
@@ -208,7 +207,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                 ),
               ),
 
-              // Scrollable body
               Expanded(
                 child: ListView(
                   controller: scrollController,
@@ -217,13 +215,11 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                     vertical: 8,
                   ),
                   children: [
-                    // Header Row: Risk Badge & Verification Tag (wrapped for small screens)
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        // Risk Level Pill
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -257,7 +253,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                             ],
                           ),
                         ),
-                        // Verification Status
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 9,
@@ -295,7 +290,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                             ],
                           ),
                         ),
-                        // Primary Category Chip
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -318,7 +312,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                     ),
                     const SizedBox(height: 12),
 
-                    // Area Name
                     Text(
                       hotspot.locationName,
                       style: const TextStyle(
@@ -330,7 +323,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                     ),
                     const SizedBox(height: 4),
 
-                    // Metrics Banner
                     Container(
                       margin: const EdgeInsets.symmetric(vertical: 10),
                       padding: const EdgeInsets.symmetric(
@@ -373,7 +365,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                       ),
                     ),
 
-                    // Summary
                     if (hotspot.summary.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Text(
@@ -387,7 +378,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                       const SizedBox(height: 14),
                     ],
 
-                    // Category Breakdown Chips
                     if (hotspot.categoryCounts.length > 1) ...[
                       Wrap(
                         spacing: 6,
@@ -411,7 +401,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                       const SizedBox(height: 14),
                     ],
 
-                    // Reports List (masked privacy)
                     if (hotspot.reports.isNotEmpty) ...[
                       Row(
                         children: [
@@ -438,7 +427,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                       const SizedBox(height: 14),
                     ],
 
-                    // Community Comments
                     if (hotspot.comments.isNotEmpty) ...[
                       Row(
                         children: [
@@ -465,7 +453,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                       const SizedBox(height: 14),
                     ],
 
-                    // Feedback Section
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
@@ -531,7 +518,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                           else
                             Row(
                               children: [
-                                // Still Present
                                 Expanded(
                                   child: OutlinedButton.icon(
                                     onPressed: _submittedFeedbackType != null
@@ -579,7 +565,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                // Resolved
                                 Expanded(
                                   child: OutlinedButton.icon(
                                     onPressed: _submittedFeedbackType != null
@@ -623,7 +608,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                // Inaccurate
                                 Expanded(
                                   child: OutlinedButton.icon(
                                     onPressed: _submittedFeedbackType != null
@@ -674,7 +658,6 @@ class _HotspotDetailsSheetState extends State<HotspotDetailsSheet> {
                     ),
                     const SizedBox(height: 14),
 
-                    // Mandatory Legal & Safety Disclaimer
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(

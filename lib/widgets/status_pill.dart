@@ -54,11 +54,9 @@ class _StatusPillState extends State<StatusPill>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Custom pulsing dot animation
           Stack(
             alignment: Alignment.center,
             children: [
-              // Pulsing glow ring
               AnimatedBuilder(
                 animation: _controller,
                 builder: (context, child) {
@@ -78,7 +76,6 @@ class _StatusPillState extends State<StatusPill>
                   );
                 },
               ),
-              // Inner solid dot
               Container(
                 width: 6,
                 height: 6,
@@ -90,7 +87,6 @@ class _StatusPillState extends State<StatusPill>
             ],
           ),
           const SizedBox(width: 8),
-          // Pill label
           Text(
             'AI SYNC',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(

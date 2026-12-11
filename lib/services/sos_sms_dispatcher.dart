@@ -142,8 +142,6 @@ class SosSmsDispatcher {
         messageBody.contains('RESOLVED') ||
         messageBody.contains('SAFE');
 
-    // Deduplication check: if alert or resolution was already dispatched for this session,
-    // skip re-transmitting duplicate SMS over cellular SIM, but report results to backend.
     if (!isResolve && _dispatchedSosAlertSessions.contains(sosId)) {
       debugPrint(
         '[SOS SMS] SOS alert SMS already dispatched for incident $sosId. Skipping duplicate cellular dispatch.',

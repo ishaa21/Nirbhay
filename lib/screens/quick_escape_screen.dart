@@ -9,18 +9,6 @@ import 'safety_timer_screen.dart';
 import 'live_tracking_screen.dart';
 import '../l10n/app_localizations.dart';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// QuickEscapeScreen
-//
-// A high-stress, discreet escape hub:
-//   • 1-Tap Trigger for Fake Call (discreet exit from uncomfortable situations).
-//   • Fast shortcut to Safety Timer (cloud-persisted watchdog).
-//   • Fast shortcut to Live Location Sharing.
-//   • Explicitly DISTINCT Emergency SOS action with confirmation guard
-//     to prevent accidental alerts (Requirement 7).
-//   • Decoy / Disguise view for instant privacy.
-// ─────────────────────────────────────────────────────────────────────────────
-
 class QuickEscapeScreen extends StatefulWidget {
   const QuickEscapeScreen({super.key});
 
@@ -29,7 +17,6 @@ class QuickEscapeScreen extends StatefulWidget {
 }
 
 class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
-  // ── Color tokens ──────────────────────────────────────────────────────────
   static const Color _primary = Color(0xFF301427);
   static const Color _surface = Color(0xFFFCF8F9);
   static const Color _cardBg = Color(0xFFFFFFFF);
@@ -45,7 +32,6 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
   bool _showDecoyView = false;
 
   Future<void> _handleEmergencySos() async {
-    // Show explicit confirmation dialog to keep real SOS distinct from simulated actions
     final confirmed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -160,7 +146,6 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
               _buildHeader(),
               const SizedBox(height: 16),
 
-              // ── Quick Action 1: Fake Call ─────────────────────────────
               _buildActionCard(
                 title: l10n.translate('simulateFakeCall'),
                 subtitle: l10n.translate('simulateFakeCallSub'),
@@ -178,7 +163,6 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
               ),
               const SizedBox(height: 14),
 
-              // ── Quick Action 2: Safety Timer ──────────────────────────
               _buildActionCard(
                 title: l10n.safetyTimer,
                 subtitle: l10n.translate('safetyTimerWatchdog'),
@@ -198,7 +182,6 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
               ),
               const SizedBox(height: 14),
 
-              // ── Quick Action 3: Live Location Sharing ─────────────────
               _buildActionCard(
                 title: l10n.translate('liveLocationSharing'),
                 subtitle: l10n.translate('liveLocationSharingSub'),
@@ -218,11 +201,9 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
               ),
               const SizedBox(height: 24),
 
-              // ── Real Emergency SOS (Kept Distinct per Requirement 7) ──
               _buildDistinctSosSection(),
               const SizedBox(height: 20),
 
-              // ── Decoy Mode ────────────────────────────────────────────
               _buildDecoyButton(),
             ],
           ),
@@ -495,7 +476,6 @@ class _QuickEscapeScreenState extends State<QuickEscapeScreen> {
     );
   }
 
-  // ── Decoy Screen (Innocent Notes App Disguise) ────────────────────────────
   Widget _buildDecoyScreen() {
     return Scaffold(
       backgroundColor: const Color(0xFFFBFBFB),

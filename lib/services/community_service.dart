@@ -11,8 +11,6 @@ class CommunityService {
   factory CommunityService() => _instance;
   CommunityService._internal();
 
-  // ── Helpers ────────────────────────────────────────────────────────────────
-
   Future<Map<String, String>> _headers({bool requireAuth = false}) async {
     final token = await AuthService().getToken();
     return {
@@ -64,8 +62,6 @@ class CommunityService {
       };
     }
   }
-
-  // ── Feed & Posts ───────────────────────────────────────────────────────────
 
   /// Fetch paginated community posts with category and sort filters.
   Future<Map<String, dynamic>> getPosts({
@@ -592,8 +588,6 @@ class CommunityService {
       };
     }
   }
-
-  // ── Safety Hotspots & Route Warnings ──────────────────────────────────────
 
   /// Fetch active safety hotspots within a bounding box or radius (or all reports).
   Future<Map<String, dynamic>> getSafetyHotspots({

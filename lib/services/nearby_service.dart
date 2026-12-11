@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-// foundation unused
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import '../models/nearby_place_model.dart';
@@ -130,11 +129,9 @@ class NearbyService {
   factory NearbyService() => _instance;
   NearbyService._internal();
 
-  // Client-side cache for places: `${gridLat}_${gridLng}_${category}_${radius}`
   final Map<String, _CachedPlacesResult> _placesCache = {};
   final Map<String, Future<Map<String, dynamic>>> _inflightPlaces = {};
 
-  // Client-side cache for reverse geocoding: `${gridLat}_${gridLng}`
   final Map<String, _CachedReverseResult> _reverseCache = {};
   final Map<String, Future<Map<String, dynamic>>> _inflightReverse = {};
 
@@ -187,7 +184,6 @@ class NearbyService {
         );
       }
 
-      // Fast cached fallback - only evaluated if forceFresh is false
       Position? fallback;
       if (!forceFresh) {
         try {
@@ -199,7 +195,6 @@ class NearbyService {
               'Lng=${lastKnown.longitude.toStringAsFixed(7)}, Accuracy=${lastKnown.accuracy}m, '
               'Age=${age.inSeconds}s, Timestamp=${lastKnown.timestamp.toIso8601String()}',
             );
-            // Must be within 2 minutes and accuracy <= 50 meters
             if (age <= const Duration(minutes: 2) && lastKnown.accuracy <= 50.0) {
               fallback = lastKnown;
               debugPrint('[GPS_DIAGNOSTIC] Cached fix is valid and eligible as fallback.');
@@ -214,7 +209,6 @@ class NearbyService {
         }
       }
 
-      // 1. Try fresh high-accuracy position with ~12-second timeout
       try {
         debugPrint('[GPS_DIAGNOSTIC] Requesting fresh high-accuracy fix (timeout 12s)...');
         final fresh = await Geolocator.getCurrentPosition(
@@ -249,7 +243,6 @@ class NearbyService {
         }
       }
 
-      // 2. Fallback to balanced accuracy with 5-second timeout
       try {
         debugPrint('[GPS_DIAGNOSTIC] Retrying fresh balanced fix (timeout 5s)...');
         final balanced = await Geolocator.getCurrentPosition(
@@ -308,7 +301,6 @@ class NearbyService {
     required double lng,
     http.Client? client,
   }) async {
-    // 300m grid key
     final gridLat = (lat * 300).round() / 300;
     final gridLng = (lng * 300).round() / 300;
     final cacheKey = 'rev_${gridLat}_$gridLng';
@@ -382,7 +374,6 @@ class NearbyService {
         }
       }
 
-      // Fallback coordinate representation if upstream returned error
       final fallbackFormatted =
           'GPS: ${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}';
       return {

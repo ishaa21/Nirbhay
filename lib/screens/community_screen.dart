@@ -78,16 +78,11 @@ class _SafetyReportMarkerData {
 
 /// Pure calculation utilities and named constants for Phase 2 Heatmap Density
 class HeatmapDensityCalculator {
-  // Phase 2: Heatmap Density Named Constants
-  // Report score = 1 + 0.25 x confirmations, with maximum 2.0.
   static const double confirmationWeight = 0.25;
   static const double maxReportScore = 2.0;
 
-  // Real Haversine density radius R = 250 m
   static const double heatmapRadiusMeters = 250.0;
 
-  // Fixed score thresholds (never normalised by dataset maximum)
-  // Score below 2: Green (Low). 2 to below 4: Yellow (Moderate). 4 to below 7: Orange (Elevated). 7 or more: Red (High).
   static const double thresholdGreenMax = 2.0;
   static const double thresholdYellowMax = 4.0;
   static const double thresholdOrangeMax = 7.0;
@@ -152,7 +147,6 @@ class CommunityScreen extends StatefulWidget {
 
 class _CommunityScreenState extends State<CommunityScreen>
     with SingleTickerProviderStateMixin {
-  // ── Color tokens matching design spec ────────────────────────────────────────
   static const Color _primary = Color(0xFF301427);
   static const Color _surface = Color(0xFFFCF8F9);
   static const Color _cardBg = Color(0xFFFFFFFF);
@@ -163,7 +157,6 @@ class _CommunityScreenState extends State<CommunityScreen>
   static const Color _cardBorder = Color(0x1A301427);
   static const Color _border = Color(0xFFD1C3C9);
 
-  // ── Phase 2: Heatmap Density Named Constants & Helpers (forwarded from HeatmapDensityCalculator) ─
   static const double heatmapRadiusMeters =
       HeatmapDensityCalculator.heatmapRadiusMeters;
   static const Color colorLowGreen = HeatmapDensityCalculator.colorLowGreen;
@@ -182,7 +175,6 @@ class _CommunityScreenState extends State<CommunityScreen>
   static Color getColorForRiskLevel(HotspotRiskLevel level) =>
       HeatmapDensityCalculator.getColorForRiskLevel(level);
 
-  // ── State variables ─────────────────────────────────────────────────────────
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
 
@@ -194,13 +186,11 @@ class _CommunityScreenState extends State<CommunityScreen>
   int _currentPage = 1;
   bool _hasMore = false;
 
-  // Filter & Tab State
   String _selectedCategory = 'ALL';
   String _selectedSort = 'latest'; // 'latest', 'nearby', 'most_upvoted'
   CommunityTab _activeTab = CommunityTab.alerts;
   bool get _isMyPostsView => _activeTab == CommunityTab.myReports;
 
-  // Heatmap State
   final MapController _heatMapController = MapController();
   List<SafetyHotspotModel> _hotspots = [];
   bool _isLoadingHotspots = false;
@@ -235,8 +225,6 @@ class _CommunityScreenState extends State<CommunityScreen>
       }
     }
   }
-
-  // ── Data Fetching ──────────────────────────────────────────────────────────
 
   Future<void> _fetchFeed({bool resetPage = false}) async {
     if (resetPage) {
@@ -350,8 +338,6 @@ class _CommunityScreenState extends State<CommunityScreen>
     }
   }
 
-  // ── Upvote Handler ─────────────────────────────────────────────────────────
-
   Future<void> _handleToggleUpvote(CommunityPost post) async {
     final oldUpvoted = post.hasUpvoted;
     final oldCount = post.upvotesCount;
@@ -363,7 +349,6 @@ class _CommunityScreenState extends State<CommunityScreen>
         ? post.confirmationsCount + 1
         : (post.confirmationsCount > 0 ? post.confirmationsCount - 1 : 0);
 
-    // Optimistic UI update
     setState(() {
       final index = _posts.indexWhere((p) => p.id == post.id);
       if (index != -1) {
@@ -379,7 +364,6 @@ class _CommunityScreenState extends State<CommunityScreen>
     if (!mounted) return;
 
     if (res['success'] != true) {
-      // Revert optimistic update on failure
       setState(() {
         final index = _posts.indexWhere((p) => p.id == post.id);
         if (index != -1) {
@@ -394,7 +378,6 @@ class _CommunityScreenState extends State<CommunityScreen>
         SnackBar(content: Text(res['message'] ?? 'Could not update vote.')),
       );
     } else {
-      // Confirm with exact server counts
       setState(() {
         final index = _posts.indexWhere((p) => p.id == post.id);
         if (index != -1) {
@@ -411,8 +394,6 @@ class _CommunityScreenState extends State<CommunityScreen>
       });
     }
   }
-
-  // ── Safety Heatmap Logic ───────────────────────────────────────────────────
 
   Future<void> _fetchSafetyHotspots({bool resetZoom = false}) async {
     setState(() => _isLoadingHotspots = true);
@@ -578,12 +559,9 @@ class _CommunityScreenState extends State<CommunityScreen>
   List<_SafetyReportMarkerData> _getAllSafetyReports() {
     final Map<String, _SafetyReportMarkerData> reportMap = {};
 
-    // 1. Process reports from backend safety hotspots
     for (final hotspot in _hotspots) {
       if (hotspot.reports.isNotEmpty) {
         for (final r in hotspot.reports) {
-          // STRICT RULE: Require original report coordinates.
-          // Never substitute hotspot centroid coordinates for individual reports.
           if (r.latitude == null || r.longitude == null) {
             debugPrint(
               '[CommunityScreen] Data error: Report ${r.id} missing original coordinates. Skipping.',
@@ -612,22 +590,18 @@ class _CommunityScreenState extends State<CommunityScreen>
           );
         }
       } else {
-        // Hotspot centroid without individual report decomposition:
-        // Do NOT create fake report pins from centroid coordinates.
         debugPrint(
           '[CommunityScreen] Hotspot ${hotspot.id} contains no individual report objects. Centroid coordinates will not be displayed as an individual incident marker.',
         );
       }
     }
 
-    // 2. Process all geotagged feed posts
     for (final post in _posts) {
       if (post.latitude == null || post.longitude == null) continue;
       final postId = post.id;
       final confCount = post.confirmationsCount;
       if (reportMap.containsKey(postId)) {
         final existing = reportMap[postId]!;
-        // Maintain exact stored coordinates from post and attach post object
         reportMap[postId] = _SafetyReportMarkerData(
           id: existing.id,
           latitude: post.latitude!,
@@ -678,7 +652,6 @@ class _CommunityScreenState extends State<CommunityScreen>
           .toList();
     }
 
-    // Phase 2: Compute real density score for each report point = sum of scores within R = 250m
     const distanceCalc = Distance();
     final List<_SafetyReportMarkerData> scoredList = [];
 
@@ -771,7 +744,6 @@ class _CommunityScreenState extends State<CommunityScreen>
 
     return Stack(
       children: [
-        // 1. FlutterMap with OSM raster tiles
         FlutterMap(
           mapController: _heatMapController,
           options: MapOptions(
@@ -799,15 +771,12 @@ class _CommunityScreenState extends State<CommunityScreen>
               userAgentPackageName: ApiConfig.mapUserAgentPackage,
               maxZoom: 19,
             ),
-            // 1. Continuous Organic Thermal Heatmap Cloud (KDE Density Field)
             if (effectiveHotspots.isNotEmpty)
               ThermalHeatmapLayer(hotspots: effectiveHotspots),
-            // Centroid markers & user location
             MarkerLayer(markers: _buildHeatmapMarkers()),
           ],
         ),
 
-        // 2. Category Filter Pills across the top
         Positioned(
           top: 10,
           left: 12,
@@ -815,7 +784,6 @@ class _CommunityScreenState extends State<CommunityScreen>
           child: _buildHeatmapCategoryBar(),
         ),
 
-        // 3. Floating map buttons (Re-center, Fit all hotspots, Refresh, Fullscreen)
         Positioned(
           right: 14,
           top: _isMapFullscreen ? 16 : 56,
@@ -892,7 +860,6 @@ class _CommunityScreenState extends State<CommunityScreen>
           ),
         ),
 
-        // 3b. Fullscreen Exit floating pill
         if (_isMapFullscreen)
           Positioned(
             top: 16,
@@ -933,7 +900,6 @@ class _CommunityScreenState extends State<CommunityScreen>
             ),
           ),
 
-        // 3c. Empty State Overlay when no reports exist in selected view
         if (effectiveHotspots.isEmpty && !_isLoadingHotspots)
           Positioned(
             top: _isMapFullscreen ? 70 : 110,
@@ -978,7 +944,6 @@ class _CommunityScreenState extends State<CommunityScreen>
             ),
           ),
 
-        // 4. Bottom Legend and Status Summary Pill
         Positioned(
           left: 14,
           right: 76,
@@ -986,7 +951,6 @@ class _CommunityScreenState extends State<CommunityScreen>
           child: _buildHeatmapLegendCard(),
         ),
 
-        // 5. Loading overlay
         if (_isLoadingHotspots)
           Positioned(
             top: 56,
@@ -1040,7 +1004,6 @@ class _CommunityScreenState extends State<CommunityScreen>
   List<Marker> _buildHeatmapMarkers() {
     final markers = <Marker>[];
 
-    // User location marker
     if (_currentPosition != null) {
       markers.add(
         Marker(
@@ -1093,12 +1056,8 @@ class _CommunityScreenState extends State<CommunityScreen>
       );
     }
 
-    // Safety report markers - unclustered individual report markers
     final allReports = _getAllSafetyReports();
 
-    // Group reports ONLY when their geographical coordinates are 100% strictly identical
-    // (exact same double values). Do NOT snap or shift nearby markers.
-    // If coordinates are identical, a selection bottom sheet is provided on tap.
     final Map<String, List<_SafetyReportMarkerData>> coLocatedGroupsMap = {};
 
     for (final report in allReports) {
@@ -1124,9 +1083,6 @@ class _CommunityScreenState extends State<CommunityScreen>
           ),
         );
       } else {
-        // Co-located overlapping reports at the exact same geographical coordinate.
-        // Render a distinct stacked pin marker at their exact coordinate that opens
-        // the disambiguation selection bottom sheet.
         final exactPoint = LatLng(group.first.latitude, group.first.longitude);
         debugPrint(
           '[REPORT_COORD_PIPELINE] FLUTTER_COLOCATED_STACK_RENDER: Count=${group.length}, '
@@ -1188,7 +1144,6 @@ class _CommunityScreenState extends State<CommunityScreen>
     required LatLng point,
     required List<_SafetyReportMarkerData> reports,
   }) {
-    // Highest severity color in the co-located group
     Color pinColor = reports.first.color;
     for (final r in reports) {
       if (r.riskLevel == HotspotRiskLevel.red) {
@@ -1213,7 +1168,6 @@ class _CommunityScreenState extends State<CommunityScreen>
             clipBehavior: Clip.none,
             alignment: Alignment.center,
             children: [
-              // Subtle back-shadow layer representing stack
               Positioned(
                 top: -2,
                 right: -2,
@@ -1227,7 +1181,6 @@ class _CommunityScreenState extends State<CommunityScreen>
                   ),
                 ),
               ),
-              // Front pin
               Container(
                 width: 28,
                 height: 28,
@@ -1251,7 +1204,6 @@ class _CommunityScreenState extends State<CommunityScreen>
                   ),
                 ),
               ),
-              // Count badge
               Positioned(
                 bottom: -3,
                 right: -5,
@@ -1694,7 +1646,6 @@ class _CommunityScreenState extends State<CommunityScreen>
           ),
           const SizedBox(height: 6),
 
-          // Continuous Thermal Density Gradient Bar
           Container(
             height: 6,
             width: double.infinity,
@@ -1762,8 +1713,6 @@ class _CommunityScreenState extends State<CommunityScreen>
     );
   }
 
-  // ── Build UI ───────────────────────────────────────────────────────────────
-
   @override
   Widget build(BuildContext context) {
     final isFullscreenHeatmap =
@@ -1822,7 +1771,6 @@ class _CommunityScreenState extends State<CommunityScreen>
                             ),
                           ],
 
-                          // Post Feed List
                           if (_isLoading)
                             const SliverFillRemaining(
                               hasScrollBody: false,
@@ -1909,8 +1857,6 @@ class _CommunityScreenState extends State<CommunityScreen>
             ),
     );
   }
-
-  // ── Header & Navigation ────────────────────────────────────────────────────
 
   Widget _buildHeader() {
     return Row(
@@ -2329,8 +2275,6 @@ class _CommunityScreenState extends State<CommunityScreen>
     );
   }
 
-  // ── Post Card ──────────────────────────────────────────────────────────────
-
   Widget _buildPostCard(CommunityPost post) {
     final catColor = post.category.color;
 
@@ -2357,7 +2301,6 @@ class _CommunityScreenState extends State<CommunityScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top Meta Row
                 Row(
                   children: [
                     Flexible(
@@ -2481,7 +2424,6 @@ class _CommunityScreenState extends State<CommunityScreen>
                 ),
                 const SizedBox(height: 10),
 
-                // Post Title
                 Text(
                   post.title,
                   style: const TextStyle(
@@ -2493,7 +2435,6 @@ class _CommunityScreenState extends State<CommunityScreen>
                 ),
                 const SizedBox(height: 6),
 
-                // Post Description
                 Text(
                   post.description,
                   style: const TextStyle(
@@ -2506,7 +2447,6 @@ class _CommunityScreenState extends State<CommunityScreen>
                 ),
                 const SizedBox(height: 10),
 
-                // Location Badge (if coarse location was attached)
                 if (post.locationName != null ||
                     post.distanceKm != null ||
                     (post.latitude != null && post.longitude != null)) ...[
@@ -2582,7 +2522,6 @@ class _CommunityScreenState extends State<CommunityScreen>
                 const Divider(height: 1, color: _cardBorder),
                 const SizedBox(height: 8),
 
-                // Footer Row: Author, Upvote, Comments
                 Row(
                   children: [
                     const Icon(
@@ -2605,7 +2544,6 @@ class _CommunityScreenState extends State<CommunityScreen>
                     ),
                     const SizedBox(width: 8),
                     const Spacer(),
-                    // Upvote button
                     InkWell(
                       borderRadius: BorderRadius.circular(12),
                       onTap: () => _handleToggleUpvote(post),
@@ -2643,7 +2581,6 @@ class _CommunityScreenState extends State<CommunityScreen>
                       ),
                     ),
                     const SizedBox(width: 12),
-                    // Comments button
                     InkWell(
                       borderRadius: BorderRadius.circular(12),
                       onTap: () => _openPostDetailsModal(post),
@@ -2680,8 +2617,6 @@ class _CommunityScreenState extends State<CommunityScreen>
       ),
     );
   }
-
-  // ── Modals & Dialogs ───────────────────────────────────────────────────────
 
   void _openPostDetailsModal(CommunityPost post) {
     showModalBottomSheet(
@@ -2933,8 +2868,6 @@ class _CommunityScreenState extends State<CommunityScreen>
     );
   }
 
-  // ── Empty & Error States ───────────────────────────────────────────────────
-
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
@@ -3034,10 +2967,6 @@ class _CommunityScreenState extends State<CommunityScreen>
     return '${dt.day}/${dt.month}/${dt.year}';
   }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Post Details & Comments Bottom Sheet
-// ─────────────────────────────────────────────────────────────────────────────
 
 class _PostDetailsSheet extends StatefulWidget {
   final CommunityPost initialPost;
@@ -3143,7 +3072,6 @@ class _PostDetailsSheetState extends State<_PostDetailsSheet> {
       ),
       child: Column(
         children: [
-          // Drag handle
           Container(
             margin: const EdgeInsets.only(top: 12, bottom: 8),
             width: 40,
@@ -3154,12 +3082,10 @@ class _PostDetailsSheetState extends State<_PostDetailsSheet> {
             ),
           ),
 
-          // Scrollable Post details & comments list
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               children: [
-                // Category & Time
                 Row(
                   children: [
                     Flexible(
@@ -3212,7 +3138,6 @@ class _PostDetailsSheetState extends State<_PostDetailsSheet> {
                 ),
                 const SizedBox(height: 12),
 
-                // Title
                 Text(
                   _post.title,
                   style: const TextStyle(
@@ -3223,7 +3148,6 @@ class _PostDetailsSheetState extends State<_PostDetailsSheet> {
                 ),
                 const SizedBox(height: 8),
 
-                // Description
                 Text(
                   _post.description,
                   style: const TextStyle(
@@ -3234,7 +3158,6 @@ class _PostDetailsSheetState extends State<_PostDetailsSheet> {
                 ),
                 const SizedBox(height: 14),
 
-                // Location Banner (if coarsened location exists)
                 if (_post.locationName != null || _post.latitude != null) ...[
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -3301,7 +3224,6 @@ class _PostDetailsSheetState extends State<_PostDetailsSheet> {
                   const SizedBox(height: 16),
                 ],
 
-                // Author & Upvotes info
                 Row(
                   children: [
                     const Icon(
@@ -3345,7 +3267,6 @@ class _PostDetailsSheetState extends State<_PostDetailsSheet> {
                 ),
                 const Divider(height: 32),
 
-                // Comments Header
                 Row(
                   children: [
                     Text(
@@ -3368,7 +3289,6 @@ class _PostDetailsSheetState extends State<_PostDetailsSheet> {
                 ),
                 const SizedBox(height: 12),
 
-                // Comments List
                 if (_isLoadingComments)
                   const Center(
                     child: Padding(
@@ -3397,7 +3317,6 @@ class _PostDetailsSheetState extends State<_PostDetailsSheet> {
             ),
           ),
 
-          // Comment Input Bar
           Container(
             padding: EdgeInsets.only(
               left: 16,
@@ -3528,10 +3447,6 @@ class _PostDetailsSheetState extends State<_PostDetailsSheet> {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Create Safety Report Sheet
-// ─────────────────────────────────────────────────────────────────────────────
-
 class _CreatePostSheet extends StatefulWidget {
   final ValueChanged<CommunityPost> onPostCreated;
   final Position? initialPosition;
@@ -3594,7 +3509,6 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
         _attachLocation = true;
       });
 
-      // Reverse geocode locality name
       try {
         final rev = await NearbyService().reverseGeocode(
           lat: pos.latitude,
@@ -3911,7 +3825,6 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
                 ),
                 const SizedBox(height: 12),
 
-                // ── Location Details & Options ─────────────────────────────
                 Row(
                   children: [
                     const Icon(
@@ -3941,7 +3854,6 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
                 ),
                 const SizedBox(height: 10),
 
-                // 2 Action Buttons: [ Use My Current Location ] & [ Pinpoint / Adjust on Map ]
                 Row(
                   children: [
                     Expanded(
@@ -4072,7 +3984,6 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
                 ),
                 const SizedBox(height: 10),
 
-                // Attached Location Card (shows GPS or Pinpointed coordinates)
                 if (_attachLocation &&
                     ((!_isExactPinpoint && _acquiredPosition != null) ||
                         (_isExactPinpoint && _pinpointLocation != null))) ...[
@@ -4212,7 +4123,6 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
                   const SizedBox(height: 8),
                 ],
 
-                // Landmark or Location Name TextField
                 TextField(
                   controller: _locationController,
                   maxLength: 255,
@@ -4244,7 +4154,6 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
                 ],
                 const SizedBox(height: 20),
 
-                // Submit Button
                 ElevatedButton(
                   onPressed: _isSubmitting ? null : _submitPost,
                   style: ElevatedButton.styleFrom(
@@ -4280,10 +4189,6 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
     );
   }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Edit Safety Report Sheet
-// ─────────────────────────────────────────────────────────────────────────────
 
 class _EditPostSheet extends StatefulWidget {
   final CommunityPost post;
@@ -4529,7 +4434,6 @@ class _EditPostSheetState extends State<_EditPostSheet> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                // Location Adjustment with Confirmation
                 const Text(
                   'Incident Location',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
@@ -4645,9 +4549,6 @@ class _EditPostSheetState extends State<_EditPostSheet> {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Thermal Heatmap Layer (Multi-Pass Spatial KDE Density Radiations)
-// ─────────────────────────────────────────────────────────────────────────────
 class ThermalHeatmapLayer extends StatelessWidget {
   final List<SafetyHotspotModel> hotspots;
 
@@ -4682,7 +4583,6 @@ class _ThermalHeatmapPainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(viewport);
 
-    // 1. Project each report to screen space with real Haversine radius R = 250m
     final List<
       ({Offset center, double radius, HotspotRiskLevel level, double score})
     >
@@ -4692,7 +4592,6 @@ class _ThermalHeatmapPainter extends CustomPainter {
       final point = LatLng(h.latitude, h.longitude);
       final center = camera.getOffsetFromOrigin(point);
 
-      // Convert real Haversine radius R = 250m to screen pixels at current camera zoom
       final offsetPoint = _distance.offset(
         point,
         _CommunityScreenState.heatmapRadiusMeters,
@@ -4701,7 +4600,6 @@ class _ThermalHeatmapPainter extends CustomPainter {
       final edge = camera.getOffsetFromOrigin(offsetPoint);
       final double geoPixels = (edge - center).distance;
 
-      // Zoom-adaptive clamping ensures smooth pan/zoom without degenerate 0px or infinite bounds
       final double minPx = (camera.zoom * 2.2).clamp(16.0, 48.0);
       final double maxPx = (camera.zoom * 14.0).clamp(40.0, 320.0);
       final double radiusPixels = geoPixels.clamp(minPx, maxPx);
@@ -4718,18 +4616,10 @@ class _ThermalHeatmapPainter extends CustomPainter {
       }
     }
 
-    // 2. Multi-pass rendering strictly adhering to the 4-tier risk scale:
-    //    Score below 2: Green (Low)
-    //    2 to below 4: Yellow (Moderate)
-    //    4 to below 7: Orange (Elevated)
-    //    7 or more: Red (High)
-
-    // Pass 1: Low Density - Soft Green Field (all visible reports)
     for (final n in visibleNodes) {
       _drawGreenField(canvas, n.center, n.radius, 0.40);
     }
 
-    // Pass 2: Moderate - Warm Yellow Field (score >= 2.0)
     for (final n in visibleNodes) {
       if (n.level == HotspotRiskLevel.yellow ||
           n.level == HotspotRiskLevel.orange ||
@@ -4739,7 +4629,6 @@ class _ThermalHeatmapPainter extends CustomPainter {
       }
     }
 
-    // Pass 3: Elevated - Vivid Orange Field (score >= 4.0)
     for (final n in visibleNodes) {
       if (n.level == HotspotRiskLevel.orange ||
           n.level == HotspotRiskLevel.red) {
@@ -4748,7 +4637,6 @@ class _ThermalHeatmapPainter extends CustomPainter {
       }
     }
 
-    // Pass 4: High - Crimson Core Epicenter (score >= 7.0)
     for (final n in visibleNodes) {
       if (n.level == HotspotRiskLevel.red) {
         final factor = (n.score / 10.0).clamp(0.60, 1.0);

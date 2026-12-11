@@ -16,7 +16,6 @@ class SafetyTimerService {
   factory SafetyTimerService() => _instance;
   SafetyTimerService._internal();
 
-  // ── Location helper (reuses geolocator, same pattern as SosService) ────────
   Future<Position?> tryGetLocation() async {
     try {
       bool enabled = await Geolocator.isLocationServiceEnabled();
@@ -29,7 +28,6 @@ class SafetyTimerService {
       }
       if (perm == LocationPermission.deniedForever) return null;
 
-      // Fast: try cached last-known first
       Position? last;
       try {
         last = await Geolocator.getLastKnownPosition();
@@ -58,8 +56,6 @@ class SafetyTimerService {
       if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
     };
   }
-
-  // ── API calls ───────────────────────────────────────────────────────────────
 
   /// Start a new safety timer for the given duration (5, 15, 30, or 60 minutes).
   Future<Map<String, dynamic>> startTimer(int durationMinutes) async {

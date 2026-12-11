@@ -190,7 +190,6 @@ class _DashboardScreenState extends State<DashboardScreen>
         _isLoadingActiveSos = false;
         if (res['success'] == true && res['active'] == true) {
           _activeSosIncident = res['incident'];
-          // Resume location tracking if we have an active incident on app reopen
           final incident = res['incident'] as SosIncidentModel?;
           if (incident != null) {
             LocationUpdateService().start(sosId: incident.id);
@@ -208,8 +207,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     _sosAnimController.dispose();
     AuthService().currentUserNotifier.removeListener(_onAuthUserChanged);
     _shakeEventsSub?.cancel();
-    // Do NOT stop LocationUpdateService here — active SOS tracking must persist
-    // across dashboard navigation and screen transitions until resolved/cancelled.
     super.dispose();
   }
 
@@ -403,7 +400,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-  // ── colour tokens (dynamically reactive to light / dark theme) ────
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _bg => _isDark ? const Color(0xFF130912) : const Color(0xFFF7F3F5);
   Color get _cardBg => _isDark ? const Color(0xFF221320) : Colors.white;
@@ -423,13 +419,10 @@ class _DashboardScreenState extends State<DashboardScreen>
       body: SafeArea(
         child: Column(
           children: [
-            // ── Top App Bar ──────────────────────────────────────
             _buildTopBar(),
 
-            // ── Scrollable Body ──────────────────────────────────
             Expanded(child: _buildBody()),
 
-            // ── Bottom Navigation ────────────────────────────────
             _buildBottomNav(),
           ],
         ),
@@ -437,16 +430,12 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Top Bar
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildTopBar() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Logo text
           Text(
             AppLocalizations.of(context).appName.toUpperCase(),
             style: const TextStyle(
@@ -470,7 +459,6 @@ class _DashboardScreenState extends State<DashboardScreen>
                 padding: const EdgeInsets.only(right: 12),
                 constraints: const BoxConstraints(),
               ),
-              // Notification bell
               NotificationBellButton(iconColor: _textPrimary, iconSize: 24),
             ],
           ),
@@ -479,9 +467,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Greeting
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildGreeting() {
     final l10n = AppLocalizations.of(context);
     final name = _currentUser?.fullName.split(' ').first ?? l10n.defaultUser;
@@ -560,9 +545,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  SOS Button
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildSOSButton() {
     return Center(
       child: GestureDetector(
@@ -685,7 +667,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (res['success'] == true) {
       final incident = res['incident'] as SosIncidentModel;
       setState(() => _activeSosIncident = incident);
-      // Start periodic location uploads for this new SOS incident
       LocationUpdateService().start(sosId: incident.id);
       _showSosSuccessModal(incident, res['notifications']);
     } else if (res['alreadyActive'] == true) {
@@ -935,9 +916,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Section Label
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildSectionLabel(String label) {
     return Text(
       label,
@@ -950,9 +928,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Safety Suite Grid
-  // ─────────────────────────────────────────────────────────────────
   static const List<Map<String, dynamic>> _features = [
     {
       'icon': Icons.timer_outlined,
@@ -1052,9 +1027,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Map Card (Live interactive safety map with OpenStreetMap tiles)
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildMapCard() {
     final center = _currentPosition != null
         ? LatLng(_currentPosition!.latitude, _currentPosition!.longitude)
@@ -1084,7 +1056,6 @@ class _DashboardScreenState extends State<DashboardScreen>
         clipBehavior: Clip.antiAlias,
         child: Stack(
           children: [
-            // Live FlutterMap with raster tiles
             Positioned.fill(
               child: IgnorePointer(
                 child: FlutterMap(
@@ -1153,7 +1124,6 @@ class _DashboardScreenState extends State<DashboardScreen>
               ),
             ),
 
-            // Map label top-left
             Positioned(
               top: 8,
               left: 10,
@@ -1206,7 +1176,6 @@ class _DashboardScreenState extends State<DashboardScreen>
               ),
             ),
 
-            // "Live Map" shortcut bottom-right
             Positioned(
               bottom: 8,
               right: 10,
@@ -1249,9 +1218,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Bottom Navigation
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildBottomNav() {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
     return Container(
@@ -1355,7 +1321,6 @@ class _DashboardScreenState extends State<DashboardScreen>
               style: const TextStyle(fontSize: 12, color: Color(0xFFBBAFB5)),
             ),
           ],
-          // ── Tracking Link Button ──────────────────────────────────
           if (trackingUrl != null) ...[
             const SizedBox(height: 12),
             Material(
@@ -1678,14 +1643,11 @@ class _DashboardScreenState extends State<DashboardScreen>
         children: [
           const SizedBox(height: 16),
 
-          // Greeting
           _buildGreeting(),
 
-          // Active Emergency Banner (if active SOS incident present)
           if (_activeSosIncident != null)
             _buildActiveSosCard(_activeSosIncident!),
 
-          // Active Safety Timer Banner (if active timer present)
           if (_activeSafetyTimer != null) ...[
             const SizedBox(height: 12),
             _buildActiveSafetyTimerCard(_activeSafetyTimer!),
@@ -1693,15 +1655,12 @@ class _DashboardScreenState extends State<DashboardScreen>
 
           const SizedBox(height: 28),
 
-          // SOS Button
           _buildSOSButton(),
           const SizedBox(height: 20),
 
-          // Shake-to-SOS Quick Status & Toggle Card
           _buildShakeSosCard(),
           const SizedBox(height: 28),
 
-          // Safety Suite
           _buildSectionLabel(
             AppLocalizations.of(context).translate('quickActions'),
           ),
@@ -1709,7 +1668,6 @@ class _DashboardScreenState extends State<DashboardScreen>
           _buildSafetyGrid(),
           const SizedBox(height: 32),
 
-          // Currently Safe Area
           _buildSectionLabel(
             AppLocalizations.of(
               context,
@@ -1724,9 +1682,6 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 }
 
-// ─────────────────────────────────────────────────────────────────
-//  Safety Feature Card
-// ─────────────────────────────────────────────────────────────────
 class _SafetyCard extends StatefulWidget {
   final IconData icon;
   final String title;
@@ -1787,10 +1742,8 @@ class _SafetyCardState extends State<_SafetyCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Icon at top
               Icon(widget.icon, size: 22, color: iconColor),
               const SizedBox(height: 6),
-              // Text block in middle
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1820,7 +1773,6 @@ class _SafetyCardState extends State<_SafetyCard> {
                   ],
                 ),
               ),
-              // Arrow at bottom-right
               const Align(
                 alignment: Alignment.centerRight,
                 child: Icon(
@@ -1837,9 +1789,6 @@ class _SafetyCardState extends State<_SafetyCard> {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────
-//  Curved Navigation Bar Widget
-// ─────────────────────────────────────────────────────────────────
 class CurvedNavigationBar extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -1895,7 +1844,6 @@ class _CurvedNavigationBarState extends State<CurvedNavigationBar> {
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOutCubic,
           builder: (context, animatedIndex, child) {
-            // Calculate center X coordinates based on sidePadding
             final double usableWidth = width - 2 * sidePadding;
             final double activeX =
                 sidePadding +
@@ -1907,7 +1855,6 @@ class _CurvedNavigationBarState extends State<CurvedNavigationBar> {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  // 1. Painted background with shadow and moving dip
                   CustomPaint(
                     size: Size(width, totalHeight),
                     painter: _NavBarPainter(
@@ -1919,7 +1866,6 @@ class _CurvedNavigationBarState extends State<CurvedNavigationBar> {
                     ),
                   ),
 
-                  // 2. Inactive/Flat Icons
                   Positioned(
                     left: 0,
                     right: 0,
@@ -1954,7 +1900,6 @@ class _CurvedNavigationBarState extends State<CurvedNavigationBar> {
                     ),
                   ),
 
-                  // 3. Floating/Raised Active Circle containing the active icon
                   Positioned(
                     left: activeX - circleRadius,
                     top: topPadding - circleRadius,
@@ -1998,9 +1943,6 @@ class _CurvedNavigationBarState extends State<CurvedNavigationBar> {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────
-//  Curved Navigation Bar Custom Painter
-// ─────────────────────────────────────────────────────────────────
 class _NavBarPainter extends CustomPainter {
   final double activeX;
   final double topPadding;
@@ -2028,10 +1970,8 @@ class _NavBarPainter extends CustomPainter {
     final double dipStart = activeX - dipWidth / 2;
     final double dipEnd = activeX + dipWidth / 2;
 
-    // Draw top edge to dip start
     path.lineTo(dipStart, topPadding);
 
-    // Draw dip (left half)
     path.cubicTo(
       dipStart + 14,
       topPadding,
@@ -2041,7 +1981,6 @@ class _NavBarPainter extends CustomPainter {
       topPadding + dipDepth,
     );
 
-    // Draw dip (right half)
     path.cubicTo(
       activeX + 14,
       topPadding + dipDepth,
@@ -2051,40 +1990,32 @@ class _NavBarPainter extends CustomPainter {
       topPadding,
     );
 
-    // Draw top edge to top-right corner
     path.lineTo(width - R, topPadding);
 
-    // Top-right corner
     path.arcToPoint(
       Offset(width, topPadding + R),
       radius: const Radius.circular(R),
       clockwise: true,
     );
 
-    // Right edge
     path.lineTo(width, bottom - R);
 
-    // Bottom-right corner
     path.arcToPoint(
       Offset(width - R, bottom),
       radius: const Radius.circular(R),
       clockwise: true,
     );
 
-    // Bottom edge
     path.lineTo(R, bottom);
 
-    // Bottom-left corner
     path.arcToPoint(
       Offset(0, bottom - R),
       radius: const Radius.circular(R),
       clockwise: true,
     );
 
-    // Left edge
     path.lineTo(0, topPadding + R);
 
-    // Top-left corner
     path.arcToPoint(
       Offset(R, topPadding),
       radius: const Radius.circular(R),
@@ -2093,10 +2024,8 @@ class _NavBarPainter extends CustomPainter {
 
     path.close();
 
-    // Paint shadow
     canvas.drawShadow(path, Colors.black.withOpacity(0.08), 6.0, true);
 
-    // Paint background
     final paint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.fill;

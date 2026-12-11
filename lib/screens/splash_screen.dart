@@ -27,10 +27,8 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
 
-    // Remove the static web bootstrap splash overlay if we are on Web
     removeWebSplash();
 
-    // 1. Set up the animations for fade-in and scale-in
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
@@ -43,7 +41,6 @@ class _SplashScreenState extends State<SplashScreen>
 
     _scaleAnimation = CurvedAnimation(
       parent: _animationController,
-      // Custom ease out cubic/bezier approximation using Curves.easeOutCubic
       curve: const Interval(
         0.0,
         1.0,
@@ -53,7 +50,6 @@ class _SplashScreenState extends State<SplashScreen>
 
     _animationController.forward();
 
-    // 2. Simulate loading progress non-linearly (every 30ms)
     _startProgressSimulation();
   }
 
@@ -64,7 +60,6 @@ class _SplashScreenState extends State<SplashScreen>
         return;
       }
 
-      // Non-linear speed to feel more natural/organic
       final double increment =
           _random.nextDouble() * 0.02; // Random increment up to 2%
 
@@ -88,7 +83,6 @@ class _SplashScreenState extends State<SplashScreen>
         const Duration(seconds: 5),
       );
     } catch (_) {
-      // If server check times out on splash, default to false/login screen or stored local session
       final user = await AuthService().getCurrentUser();
       isLoggedIn = user != null;
     }
@@ -119,7 +113,6 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    // Determine screen size for responsiveness (matching md breakpoint in tailwind = 768)
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isDesktop = screenWidth >= 768;
     final double logoSize = isDesktop ? 256.0 : 192.0;
@@ -143,12 +136,10 @@ class _SplashScreenState extends State<SplashScreen>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Logo section with Fade & Scale Animation
               AnimatedBuilder(
                 animation: _animationController,
                 builder: (context, child) {
                   return Transform.scale(
-                    // Scale from 0.92 to 1.0
                     scale: 0.92 + (0.08 * _scaleAnimation.value),
                     child: Opacity(opacity: _fadeAnimation.value, child: child),
                   );
@@ -160,7 +151,6 @@ class _SplashScreenState extends State<SplashScreen>
                     'assets/images/splashscreen_logo.png',
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) {
-                      // Graceful fallback if the asset is missing
                       return const Icon(
                         Icons.shield,
                         size: 96,
@@ -171,7 +161,6 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
               ),
               const SizedBox(height: 48), // mt-12 in tailwind spacing
-              // Progress Bar Section
               AnimatedBuilder(
                 animation: _animationController,
                 builder: (context, child) {

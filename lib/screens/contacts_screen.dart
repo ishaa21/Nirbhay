@@ -3,9 +3,6 @@ import '../models/emergency_contact_model.dart';
 import '../services/contact_service.dart';
 import '../l10n/app_localizations.dart';
 
-// ─────────────────────────────────────────────────────────────────
-//  Emergency Contacts Screen (Connected to Backend)
-// ─────────────────────────────────────────────────────────────────
 class ContactsScreen extends StatefulWidget {
   const ContactsScreen({super.key});
 
@@ -14,7 +11,6 @@ class ContactsScreen extends StatefulWidget {
 }
 
 class _ContactsScreenState extends State<ContactsScreen> {
-  // ── Color tokens (match design system) ─────────────────────────
   static const Color _primary = Color(0xFF301427);
   static const Color _surface = Color(0xFFFCF8F9);
   static const Color _secondaryContainer = Color(0xFFF2D9E4);
@@ -66,7 +62,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
     final index = _contacts.indexWhere((c) => c.id == contact.id);
     if (index == -1) return;
 
-    // Optimistic UI update
     final oldAutoAlert = contact.autoAlert;
     setState(() {
       _contacts[index] = contact.copyWith(autoAlert: newValue);
@@ -80,7 +75,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
     if (!mounted) return;
 
     if (res['success'] != true) {
-      // Revert on failure
       setState(() {
         _contacts[index] = contact.copyWith(autoAlert: oldAutoAlert);
       });
@@ -182,11 +176,9 @@ class _ContactsScreenState extends State<ContactsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Section Header ───────────────────────────────────
               _buildSectionHeader(context),
               const SizedBox(height: 24),
 
-              // ── State Handling ───────────────────────────────────
               if (_isLoading)
                 _buildLoadingState()
               else if (_errorMessage != null)
@@ -202,14 +194,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Section Header
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildSectionHeader(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Title + subtitle
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,7 +223,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
             ],
           ),
         ),
-        // Add New button
         GestureDetector(
           onTap: () => _showAddEditContactSheet(context),
           child: AnimatedContainer(
@@ -274,9 +261,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Loading State
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildLoadingState() {
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 48),
@@ -284,9 +268,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Error State
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildErrorState() {
     return Container(
       width: double.infinity,
@@ -336,9 +317,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Empty State
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildEmptyState(BuildContext context) {
     return Container(
       width: double.infinity,
@@ -401,9 +379,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Contacts List
-  // ─────────────────────────────────────────────────────────────────
   Widget _buildContactsList() {
     return Column(
       children: _contacts.asMap().entries.map((entry) {
@@ -422,9 +397,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Add/Edit Contact Bottom Sheet
-  // ─────────────────────────────────────────────────────────────────
   void _showAddEditContactSheet(
     BuildContext context, {
     EmergencyContactModel? contact,
@@ -439,9 +411,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────
-//  Contact Card
-// ─────────────────────────────────────────────────────────────────
 class _ContactCard extends StatefulWidget {
   final EmergencyContactModel contact;
   final ValueChanged<bool> onToggleChanged;
@@ -501,11 +470,9 @@ class _ContactCardState extends State<_ContactCard> {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            // ── Avatar ──────────────────────────────────────────
             _buildAvatar(),
             const SizedBox(width: 14),
 
-            // ── Name + Phone + Relationship ──────────────────────
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -565,7 +532,6 @@ class _ContactCardState extends State<_ContactCard> {
               ),
             ),
 
-            // ── Quick Actions (Edit / Delete) ───────────────────
             PopupMenuButton<String>(
               icon: const Icon(
                 Icons.more_vert,
@@ -622,7 +588,6 @@ class _ContactCardState extends State<_ContactCard> {
 
             const SizedBox(width: 4),
 
-            // ── Auto-alert Toggle ────────────────────────────────
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -674,9 +639,6 @@ class _ContactCardState extends State<_ContactCard> {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────
-//  Custom Toggle Switch (matches HTML slider style)
-// ─────────────────────────────────────────────────────────────────
 class _NirbhayToggle extends StatelessWidget {
   final bool value;
   final Color activeColor;
@@ -738,9 +700,6 @@ class _NirbhayToggle extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────
-//  Add / Edit Contact Bottom Sheet
-// ─────────────────────────────────────────────────────────────────
 class _AddEditContactSheet extends StatefulWidget {
   final EmergencyContactModel? contact;
   final VoidCallback onSaved;
@@ -865,7 +824,6 @@ class _AddEditContactSheetState extends State<_AddEditContactSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Handle
               Center(
                 child: Container(
                   width: 40,
@@ -960,7 +918,6 @@ class _AddEditContactSheetState extends State<_AddEditContactSheet> {
               ),
               const SizedBox(height: 16),
 
-              // Auto alert setting row
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

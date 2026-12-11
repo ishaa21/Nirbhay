@@ -1,16 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 class ApiConfig {
-  // ─────────────────────────────────────────────────────────────────────────
-  // Production backend deployed on Render (HTTPS — works on any network/device)
-  // ─────────────────────────────────────────────────────────────────────────
   static const String _productionUrl = 'https://nirbhay-9d5i.onrender.com/api';
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Local development override (only used in debug builds when non-empty).
-  // Set this to your PC's LAN IP if you need to test against a local server,
-  // e.g. 'http://10.142.35.163:5000/api'. Leave empty for production.
-  // ─────────────────────────────────────────────────────────────────────────
   static const String _localDevUrl = '';
 
   static String get baseUrl {
@@ -29,9 +21,6 @@ class ApiConfig {
     return api.replaceAll(RegExp(r'/api/?$'), '');
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Map Provider Configuration (OpenFreeMap & OpenStreetMap)
-  // ─────────────────────────────────────────────────────────────────────────
   /// OpenFreeMap vector MapLibre style URL (Liberty / Positron)
   static const String openFreeMapStyleUrl =
       'https://tiles.openfreemap.org/styles/liberty';

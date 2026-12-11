@@ -29,7 +29,6 @@ const createSos = async (req, res) => {
   const userId = req.userId;
   const { latitude, longitude, address, customMessage } = req.body;
 
-  // Validate coordinates if provided
   const coordError = validateCoordinates(latitude, longitude);
   if (coordError) {
     return res.status(400).json({ message: coordError });
@@ -39,7 +38,6 @@ const createSos = async (req, res) => {
   const cleanLng = (longitude !== undefined && longitude !== null && longitude !== '') ? Number(longitude) : null;
 
   try {
-    // 1. Check for existing active incident to prevent duplicates
     const activeCheck = await db.query(
       `SELECT * FROM sos_incidents WHERE user_id = $1 AND status = 'ACTIVE' LIMIT 1`,
       [userId]
@@ -57,10 +55,8 @@ const createSos = async (req, res) => {
       });
     }
 
-    // 2. Generate a secure tracking token for guardian map link
     const trackingToken = crypto.randomBytes(24).toString('hex');
 
-    // 3. Create new SOS incident
     const insertQuery = `
       INSERT INTO sos_incidents (user_id, status, latitude, longitude, activated_at, notification_status, tracking_token)
       VALUES ($1, 'ACTIVE', $2, $3, CURRENT_TIMESTAMP, 'PENDING', $4)
@@ -69,11 +65,9 @@ const createSos = async (req, res) => {
     const result = await db.query(insertQuery, [userId, cleanLat, cleanLng, trackingToken]);
     const newIncident = result.rows[0];
 
-    // 4. Build tracking URL for guardians
     const backendBaseUrl = (process.env.BACKEND_BASE_URL || 'https://nirbhay-9d5i.onrender.com').replace(/\/+$/, '');
     const trackingUrl = `${backendBaseUrl}/track/${trackingToken}`;
 
-    // 5. Dispatch notifications asynchronously (or await notification dispatch)
     const notificationSummary = await sendSosAlerts({
       sosId: newIncident.id,
       userId,
@@ -85,7 +79,6 @@ const createSos = async (req, res) => {
       customMessage,
     });
 
-    // Re-fetch updated incident to get final notification_status
     const updatedIncidentRes = await db.query(
       `SELECT * FROM sos_incidents WHERE id = $1`,
       [newIncident.id]
@@ -101,7 +94,6 @@ const createSos = async (req, res) => {
   } catch (error) {
     console.error('Error creating SOS incident:', error);
 
-    // Handle unique constraint violation from partial index idx_sos_incidents_user_active if concurrent request
     if (error.code === '23505') {
       return res.status(409).json({
         message: 'An active SOS incident is already in progress.',
@@ -207,7 +199,6 @@ const resolveSos = async (req, res) => {
   const { id } = req.params;
 
   try {
-    // Check ownership and current status
     const existing = await db.query(
       `SELECT * FROM sos_incidents WHERE id = $1 AND user_id = $2`,
       [id, userId]
@@ -235,7 +226,6 @@ const resolveSos = async (req, res) => {
     const result = await db.query(updateQuery, [id, userId]);
     const resolvedIncident = result.rows[0];
 
-    // Dispatch "User is Safe Now" notification to emergency contacts
     const { sendSosResolvedAlerts } = require('../services/notificationService');
     const resolutionNotifications = await sendSosResolvedAlerts({
       sosId: id,
@@ -270,7 +260,6 @@ const cancelSos = async (req, res) => {
   const { id } = req.params;
 
   try {
-    // Check ownership and current status
     const existing = await db.query(
       `SELECT * FROM sos_incidents WHERE id = $1 AND user_id = $2`,
       [id, userId]
@@ -348,7 +337,6 @@ const testSms = async (req, res) => {
     let targetPhone = phone;
 
     if (isTestMode) {
-      // In safe test mode, strictly enforce dispatch ONLY to SMS_TEST_PHONE_NUMBER
       if (!testPhoneNumber) {
         return res.status(400).json({
           success: false,
@@ -359,7 +347,6 @@ const testSms = async (req, res) => {
       }
       targetPhone = testPhoneNumber;
     } else {
-      // If test mode is not enabled, use passed phone or user profile phone
       if (!targetPhone) {
         const userRes = await db.query(`SELECT phone FROM users WHERE id = $1`, [userId]);
         if (userRes.rows.length > 0 && userRes.rows[0].phone) {
@@ -384,7 +371,6 @@ const testSms = async (req, res) => {
     });
 
     if (result.success) {
-      // An accepted message enters state "Pending" on the gateway. Never describe as delivered.
       const initialStatus = result.state?.toUpperCase() === 'SENT' ? 'SENT' : 'PENDING';
 
       return res.status(200).json({
@@ -557,6 +543,4 @@ module.exports = {
   handleGatewayWebhook,
   reportDeviceSmsResults,
 };
-
-
 

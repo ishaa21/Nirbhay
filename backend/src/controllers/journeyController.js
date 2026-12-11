@@ -46,7 +46,6 @@ const startJourney = async (req, res) => {
       const activeRow = existing.rows[0];
       const hoursElapsed = (Date.now() - new Date(activeRow.started_at).getTime()) / (1000 * 60 * 60);
 
-      // Auto-complete stale journey older than 12 hours, or forceNew if requested
       if (hoursElapsed > 12 || forceNew) {
         await db.query(
           `UPDATE journeys SET status = 'COMPLETED', ended_at = NOW() WHERE id = $1`,
@@ -189,7 +188,6 @@ const uploadJourneyLocation = async (req, res) => {
       return res.status(400).json({ message: `Journey is already ${journey.status}.` });
     }
 
-    // Backfill start coordinates on first fix if journey started without GPS
     if (journey.start_latitude == null || journey.start_longitude == null) {
       await db.query(
         `UPDATE journeys SET start_latitude = $1, start_longitude = $2 WHERE id = $3`,
@@ -311,7 +309,6 @@ const getActiveJourney = async (req, res) => {
     const startedAt = new Date(journey.started_at);
     const hoursElapsed = (Date.now() - startedAt.getTime()) / (1000 * 60 * 60);
 
-    // If journey has been open for > 12 hours, auto-complete it
     if (hoursElapsed > 12) {
       try {
         await db.query(

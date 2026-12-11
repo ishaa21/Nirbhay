@@ -22,7 +22,6 @@ const authenticateToken = (req, res, next) => {
       });
     }
 
-    // Attach authenticated user ID to request
     req.userId = decoded.userId;
     next();
   } catch (error) {

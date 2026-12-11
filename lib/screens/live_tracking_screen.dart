@@ -195,7 +195,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     return dt.toLocal().toString().split('.')[0].substring(11, 16);
   }
 
-  // ── Color Palette (Matching Nirbhay Design System) ────────────────────────
   static const Color _primary = Color(0xFF301427);
   static const Color _surface = Color(0xFFFCF8F9);
   static const Color _cardBg = Colors.white;
@@ -257,19 +256,15 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 const LinearProgressIndicator(minHeight: 2, color: _primary),
                 const SizedBox(height: 8),
               ],
-              // 1. Active Safety Status Banner
               _buildStatusBanner(),
               const SizedBox(height: 16),
 
-              // 2. Interactive Map Container with Markers & SOS
               _buildMapContainer(),
               const SizedBox(height: 16),
 
-              // 3. Telemetry & Ride Specs Card
               _buildTelemetryCard(),
               const SizedBox(height: 16),
 
-              // 4. Primary Journey Actions (Share & Stop)
               _buildPrimaryActions(),
               const SizedBox(height: 80),
             ],
@@ -279,9 +274,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 1. Active Safety Status Banner
-  // ──────────────────────────────────────────────────────────────────────────
   Widget _buildStatusBanner() {
     final tracking = LocationUpdateService();
     final pos = tracking.lastPosition;
@@ -352,7 +344,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    // Pulsing active dot
                     Container(
                       width: 12,
                       height: 12,
@@ -399,7 +390,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              // Battery & GPS Status Pill
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -438,7 +428,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Active Guardians Row
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -497,9 +486,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 2. Map Display Container with Floating SOS Trigger
-  // ──────────────────────────────────────────────────────────────────────────
   Widget _buildMapContainer() {
     final tracking = LocationUpdateService();
     final pos = tracking.lastPosition;
@@ -535,7 +521,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // Real OpenStreetMap Interactive View (always visible)
           Positioned.fill(
             child: FlutterMap(
               mapController: _mapController,
@@ -648,7 +633,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             ),
           ),
 
-          // Navigation Waypoint / Staleness Badge Top-Left
           Positioned(
             top: 12,
             left: 12,
@@ -714,7 +698,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             ),
           ),
 
-          // Recenter / Refresh Map Button Top-Right
           Positioned(
             top: 12,
             right: 12,
@@ -755,7 +738,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             ),
           ),
 
-          // Open in Google Maps Button Bottom-Left
           Positioned(
             bottom: 14,
             left: 14,
@@ -791,7 +773,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             ),
           ),
 
-          // Proactive Route Safety Alert Heads-Up Banner
           ValueListenableBuilder<SafetyHotspotModel?>(
             valueListenable: ProactiveRouteAlertService().activeAlertNotifier,
             builder: (context, activeAlert, _) {
@@ -914,7 +895,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             },
           ),
 
-          // Coordinates Badge Bottom-Center
           Positioned(
             bottom: 14,
             left: 140,
@@ -941,7 +921,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             ),
           ),
 
-          // Floating SOS Pulse Button Bottom-Right
           Positioned(
             bottom: 14,
             right: 14,
@@ -1010,9 +989,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 3. Telemetry & Ride Specs Card
-  // ──────────────────────────────────────────────────────────────────────────
   Widget _buildTelemetryCard() {
     final tracking = LocationUpdateService();
     final pos = tracking.lastPosition;
@@ -1123,7 +1099,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Telemetry Badges Grid (3 Stats)
           Row(
             children: [
               Expanded(
@@ -1154,7 +1129,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Route Deviation Alarm Toggle
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -1205,7 +1179,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   activeTrackColor: _primary,
                   onChanged: (val) {
                     setState(() => _routeDeviationAlarm = val);
-                    // Persist to backend if a journey is active
                     if (_activeJourney != null) {
                       JourneyService().updateDeviationAlarm(
                         journeyId: _activeJourney!.id,
@@ -1257,9 +1230,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // 4. Primary Journey Action Buttons
-  // ──────────────────────────────────────────────────────────────────────────
   Widget _buildPrimaryActions() {
     final hasActiveSos = _activeIncident != null;
     final hasActiveJourney = _activeJourney != null;
@@ -1268,7 +1238,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       children: [
         Row(
           children: [
-            // Share Live Link
             Expanded(
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
@@ -1292,7 +1261,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            // Resolve SOS / Stop journey
             Expanded(
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
@@ -1339,7 +1307,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           ],
         ),
         const SizedBox(height: 10),
-        // Share Journey options (only when no journey or SOS active)
         if (!hasActiveSos && !hasActiveJourney) ...[
           Container(
             width: double.infinity,
@@ -1929,7 +1896,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   }
 
   Future<void> _shareTrackingLink() async {
-    // Prefer journey tracking URL; fall back to SOS tracking URL
     final url = _activeJourney?.trackingUrl ?? _activeIncident?.trackingUrl;
     if (url != null && url.isNotEmpty) {
       final shared = await JourneyService().shareLinkNatively(
@@ -2010,7 +1976,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  // URL display & Copy box
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -2078,10 +2043,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  // Quick Share Action buttons
                   Row(
                     children: [
-                      // WhatsApp
                       Expanded(
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
@@ -2131,7 +2094,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      // SMS
                       Expanded(
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
@@ -2181,7 +2143,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      // Browser preview
                       Expanded(
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
@@ -2280,9 +2241,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     }
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // End Journey Confirmation Dialog
-  // ──────────────────────────────────────────────────────────────────────────
   void _showEndJourneyDialog() {
     showDialog(
       context: context,

@@ -57,10 +57,8 @@ class _ShakeCountdownDialogState extends State<ShakeCountdownDialog>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
-    // Initial warning vibration
     HapticFeedback.vibrate();
 
-    // Listen to native countdown events & remote cancellations
     _eventSubscription = ShakeSosService().shakeEvents.listen((event) {
       if (!mounted) return;
       if (event.type == ShakeSosEventType.countdownTick) {
@@ -75,7 +73,6 @@ class _ShakeCountdownDialogState extends State<ShakeCountdownDialog>
       }
     });
 
-    // Local fallback tick in case EventChannel ticks lag
     _localTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       if (_remainingSeconds > 1) {
@@ -169,7 +166,6 @@ class _ShakeCountdownDialogState extends State<ShakeCountdownDialog>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Warning Icon & Header
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -202,7 +198,6 @@ class _ShakeCountdownDialogState extends State<ShakeCountdownDialog>
                 ),
                 const SizedBox(height: 28),
 
-                // Pulsing Circular Countdown Timer
                 ScaleTransition(
                   scale: _pulseAnimation,
                   child: Stack(
@@ -247,7 +242,6 @@ class _ShakeCountdownDialogState extends State<ShakeCountdownDialog>
                 ),
                 const SizedBox(height: 32),
 
-                // Prominent Cancel SOS Button
                 SizedBox(
                   width: double.infinity,
                   height: 56,

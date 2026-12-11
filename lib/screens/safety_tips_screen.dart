@@ -123,7 +123,6 @@ class _SafetyTipsScreenState extends State<SafetyTipsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Hero Banner
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
@@ -169,7 +168,6 @@ class _SafetyTipsScreenState extends State<SafetyTipsScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Daily Safety Tip Notification Settings Card
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
@@ -306,7 +304,6 @@ class _SafetyTipsScreenState extends State<SafetyTipsScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Categories
               Text(
                 l10n.safetyTips,
                 style: const TextStyle(

@@ -127,13 +127,11 @@ class SosService {
         return await _getPersistedFallbackLocation();
       }
 
-      // Read last-known position immediately as instant candidate
       Position? cachedPosition;
       try {
         cachedPosition = await Geolocator.getLastKnownPosition();
       } catch (_) {}
 
-      // Attempt fresh high-accuracy GPS fix with bounded timeout
       try {
         final fresh = await Geolocator.getCurrentPosition(
           locationSettings: LocationSettings(
@@ -199,7 +197,6 @@ class SosService {
   /// and runs backend incident registration independently.
   Future<Map<String, dynamic>> createSos() async {
     try {
-      // 1. Deduplication: check if an active incident already exists locally
       if (_activeOfflineIncident != null && _activeOfflineIncident!.isActive) {
         return {
           'success': false,
@@ -212,17 +209,14 @@ class SosService {
       final now = DateTime.now();
       final localIncidentId = 'offline_sos_${now.millisecondsSinceEpoch}';
 
-      // 2. Acquire freshest GPS coordinates with bounded 4s timeout
       final locationResult = await getSosLocation();
 
-      // 3. Fetch emergency contacts (falls back to local cache if offline)
       final contacts = await EmergencyContactService().getLocalContacts();
       final alertContacts = contacts.where((c) => c.autoAlert).toList();
       final targetContacts = alertContacts.isNotEmpty
           ? alertContacts
           : contacts;
 
-      // 4. Try quick reverse geocoding if coordinates are available
       String? resolvedAddress;
       if (locationResult.latitude != null && locationResult.longitude != null) {
         try {
@@ -238,9 +232,6 @@ class SosService {
         } catch (_) {}
       }
 
-      // 5. Try registering with backend first so the SOS SMS includes the live
-      //    https://nirbhay-9d5i.onrender.com/track/<token> link.
-      //    If offline or backend fails, fall back immediately to direct SIM SMS.
       final token = await AuthService().getToken();
       if (token != null && token.isNotEmpty) {
         try {
@@ -272,7 +263,6 @@ class SosService {
             final serverIncident = SosIncidentModel.fromJson(data['incident']);
             _activeOfflineIncident = serverIncident;
 
-            // Start continuous GPS tracking for the server incident ID
             LocationUpdateService().start(sosId: serverIncident.id);
             NotificationHistoryService().addNotification(
               id: 'sos_history_${serverIncident.id}',
@@ -350,7 +340,6 @@ class SosService {
         }
       }
 
-      // 6. Offline / fallback path: dispatch direct Android SIM SMS immediately
       final messageBody = buildAlertMessage(
         activatedAt: now,
         location: locationResult,
@@ -383,7 +372,6 @@ class SosService {
       );
       _activeOfflineIncident = localIncident;
 
-      // Start continuous GPS tracking automatically
       LocationUpdateService().start(sosId: localIncident.id);
       NotificationHistoryService().addNotification(
         id: 'sos_history_${localIncident.id}',
@@ -683,7 +671,6 @@ class SosService {
         };
       }
     } catch (e) {
-      // If network fails while resolving online incident, dispatch "User is safe" SMS directly
       final contacts = await EmergencyContactService().getLocalContacts();
       final alertContacts = contacts.where((c) => c.autoAlert).toList();
       final targetContacts = alertContacts.isNotEmpty

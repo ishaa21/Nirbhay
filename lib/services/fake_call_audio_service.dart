@@ -68,7 +68,6 @@ class FakeCallAudioService {
   /// Start playing the bundled realistic ringtone and triggering haptic vibration.
   /// Stops any existing playback first to prevent overlapping or leaked audio instances.
   Future<void> startRingtone({double? volume}) async {
-    // 1. Immediately stop any active playback to prevent audio leaks or overlapping streams
     await stopRingtone();
 
     if (volume != null) {
@@ -77,18 +76,15 @@ class FakeCallAudioService {
 
     _isPlaying = true;
 
-    // 2. Play bundled ringtone asset with looping on speakerphone ringtone stream
     try {
       await _player.setAudioContext(_ringtoneAudioContext);
       await _player.setReleaseMode(ReleaseMode.loop);
       await _player.setVolume(_volume);
       await _player.play(AssetSource('audio/ringtone.wav'), volume: _volume);
     } catch (e) {
-      // In tests or headless environments, platform channel may not be registered
       debugPrint('[FakeCallAudioService] Audio playback caught: $e');
     }
 
-    // 3. Start synchronized haptic vibration pulses
     _startVibration();
   }
 

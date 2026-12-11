@@ -22,7 +22,6 @@ function parseTimestamp(rawTs) {
   if (!rawTs) return new Date();
   const d = new Date(rawTs);
   if (isNaN(d.getTime())) return new Date();
-  // Reject future timestamps more than 5 minutes ahead
   const fiveMinFromNow = Date.now() + 5 * 60 * 1000;
   if (d.getTime() > fiveMinFromNow) return new Date();
   return d;
@@ -38,7 +37,6 @@ const uploadLocation = async (req, res) => {
   const { id } = req.params;
 
   try {
-    // 1. Verify incident exists, belongs to user, and is still ACTIVE
     const incidentRes = await db.query(
       `SELECT id, status, latitude, longitude FROM sos_incidents WHERE id = $1 AND user_id = $2`,
       [id, userId]
@@ -55,7 +53,6 @@ const uploadLocation = async (req, res) => {
       });
     }
 
-    // 2. Normalize input items (single point or array in `updates`)
     let items = [];
     if (Array.isArray(req.body.updates) && req.body.updates.length > 0) {
       items = req.body.updates;
@@ -67,12 +64,10 @@ const uploadLocation = async (req, res) => {
       });
     }
 
-    // Cap batch size to 50 for safety
     if (items.length > 50) {
       items = items.slice(items.length - 50);
     }
 
-    // 3. Get latest recorded point to prevent duplicates and handle out-of-order updates
     const latestRes = await db.query(
       `SELECT latitude, longitude, recorded_at 
        FROM sos_location_updates 
@@ -92,7 +87,6 @@ const uploadLocation = async (req, res) => {
     for (const item of items) {
       const coordCheck = validateCoord(item.latitude, item.longitude);
       if (!coordCheck.valid) {
-        // If single item, fail immediately with 400
         if (items.length === 1) {
           return res.status(400).json({ message: coordCheck.error });
         }
@@ -105,7 +99,6 @@ const uploadLocation = async (req, res) => {
       const cleanAcc = (acc !== null && !isNaN(acc) && acc >= 0) ? acc : null;
       const recTime = parseTimestamp(item.recorded_at || item.timestamp);
 
-      // Duplicate suppression: if identical coords within 5 seconds of latest point, skip insert
       if (
         latestLat !== null &&
         latestLng !== null &&
@@ -128,14 +121,12 @@ const uploadLocation = async (req, res) => {
       latestLng = lng;
       latestRecordedAt = recTime;
 
-      // Track the newest coordinate timestamp for canonical update
       if (recTime.getTime() >= mostRecentFixTime.getTime()) {
         mostRecentFixTime = recTime;
         mostRecentFix = { lat, lng };
       }
     }
 
-    // 4. Update canonical lat/lng on the incident only if we have a fix newer than what was stored
     if (mostRecentFix) {
       await db.query(
         `UPDATE sos_incidents 
@@ -177,7 +168,6 @@ const getTrackingData = async (req, res) => {
   const cleanToken = token.trim();
 
   try {
-    // Fetch incident by tracking_token
     const incidentRes = await db.query(
       `SELECT i.id, i.status, i.latitude, i.longitude,
               i.activated_at, i.resolved_at, i.cancelled_at,
@@ -196,7 +186,6 @@ const getTrackingData = async (req, res) => {
 
     const incident = incidentRes.rows[0];
 
-    // Fetch the latest breadcrumb location if available
     const locationRes = await db.query(
       `SELECT latitude, longitude, accuracy, recorded_at
        FROM sos_location_updates
@@ -208,7 +197,6 @@ const getTrackingData = async (req, res) => {
 
     const latestUpdate = locationRes.rows[0] || null;
 
-    // Prefer the most recent breadcrumb; fall back to incident's canonical coords
     const lat = latestUpdate
       ? parseFloat(latestUpdate.latitude)
       : (incident.latitude ? parseFloat(incident.latitude) : null);
@@ -217,14 +205,12 @@ const getTrackingData = async (req, res) => {
       : (incident.longitude ? parseFloat(incident.longitude) : null);
     const lastUpdatedAt = latestUpdate ? latestUpdate.recorded_at : incident.activated_at;
 
-    // Only expose first name for privacy
     const firstName = (incident.user_name || 'User').trim().split(' ')[0];
 
     const isStale = lastUpdatedAt
       ? (Date.now() - new Date(lastUpdatedAt).getTime()) > 60000
       : false;
 
-    // If incident is resolved or cancelled, live location sharing session is expired/invalidated
     if (incident.status !== 'ACTIVE') {
       return res.status(200).json({
         active: false,

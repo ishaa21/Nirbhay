@@ -482,7 +482,6 @@ class RegionalHelplinesData {
         .trim();
     if (combined.isEmpty) return null;
 
-    // Special NCR / UT / city aliases
     if (combined.contains('delhi') ||
         combined.contains('new delhi') ||
         combined.contains('noida') ||
@@ -560,7 +559,6 @@ class RegionalHelplinesData {
       return 'Andaman and Nicobar Islands';
     }
 
-    // Match against canonical state/UT names
     for (final region in allRegions) {
       if (region == 'All India (National)') continue;
       if (combined.contains(region.toLowerCase())) {

@@ -330,11 +330,9 @@ class LocationUpdateService {
     };
 
     try {
-      // If the active SOS incident was created offline, attempt background sync first
       if (_activeSosId != null && _activeSosId!.startsWith('offline_')) {
         await SosService().syncPendingOfflineSos();
         if (_activeSosId != null && _activeSosId!.startsWith('offline_')) {
-          // Still offline — buffer fix and return
           if (_offlineQueue.length >= 20) {
             _offlineQueue.removeAt(0);
           }
@@ -354,7 +352,6 @@ class LocationUpdateService {
         'Authorization': 'Bearer $token',
       };
 
-      // Bundle pending offline fixes together with current fix for atomic replay
       final List<Map<String, dynamic>> payloadUpdates = [
         ..._offlineQueue,
         currentFix,
@@ -431,7 +428,6 @@ class LocationUpdateService {
         stop();
       }
     } catch (e) {
-      // Buffer fix into offline queue (capped at 20) for replay upon reconnection
       if (_offlineQueue.length >= 20) {
         _offlineQueue.removeAt(0);
       }
